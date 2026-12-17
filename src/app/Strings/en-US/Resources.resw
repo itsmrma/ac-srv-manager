@@ -39,6 +39,153 @@
   <data name="Nav_EntryList" xml:space="preserve">
     <value>Entry List</value>
   </data>
+  <data name="EntryList_Subtitle" xml:space="preserve">
+    <value>Every Entry Slot ([CAR_n]) of entry_list.ini: its car and skin, an optional reserved driver and handicaps. Drag slots to reorder them.</value>
+  </data>
+  <data name="EntryList_Add" xml:space="preserve">
+    <value>Add slot</value>
+  </data>
+  <data name="EntryList_Generate" xml:space="preserve">
+    <value>Auto-generate…</value>
+  </data>
+  <data name="EntryList_SlotCount" xml:space="preserve">
+    <value>{0} slots</value>
+  </data>
+  <data name="EntryList_Empty" xml:space="preserve">
+    <value>The Entry List is empty. Add slots one at a time, or generate them from the cars selected on Track &amp; Cars.</value>
+  </data>
+  <data name="EntryList_NoSelection" xml:space="preserve">
+    <value>Select a slot to edit it.</value>
+  </data>
+  <data name="EntryList_SlotTitle" xml:space="preserve">
+    <value>Slot {0}</value>
+  </data>
+  <data name="EntryList_Car" xml:space="preserve">
+    <value>Car</value>
+  </data>
+  <data name="EntryList_NoCar" xml:space="preserve">
+    <value>No car</value>
+  </data>
+  <data name="EntryList_Skin" xml:space="preserve">
+    <value>Skin</value>
+  </data>
+  <data name="EntryList_DefaultSkin" xml:space="preserve">
+    <value>Default skin</value>
+  </data>
+  <data name="EntryList_DriverName" xml:space="preserve">
+    <value>Driver name</value>
+  </data>
+  <data name="EntryList_Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="EntryList_Guid" xml:space="preserve">
+    <value>Steam64 GUID(s)</value>
+  </data>
+  <data name="EntryList_GuidPlaceholder" xml:space="preserve">
+    <value>Empty for an open slot; separate several GUIDs with ;</value>
+  </data>
+  <data name="EntryList_GuidInvalid" xml:space="preserve">
+    <value>Not a Steam64 GUID: {0}</value>
+  </data>
+  <data name="EntryList_Ballast" xml:space="preserve">
+    <value>Ballast (kg)</value>
+  </data>
+  <data name="EntryList_Restrictor" xml:space="preserve">
+    <value>Restrictor (%)</value>
+  </data>
+  <data name="EntryList_Spectator" xml:space="preserve">
+    <value>Spectator mode</value>
+  </data>
+  <data name="EntryList_SpectatorBadge" xml:space="preserve">
+    <value>Spectator</value>
+  </data>
+  <data name="EntryList_FixedSetup" xml:space="preserve">
+    <value>Fixed setup</value>
+  </data>
+  <data name="EntryList_FixedSetupPlaceholder" xml:space="preserve">
+    <value>Setup file name; empty lets the driver choose</value>
+  </data>
+  <data name="EntryList_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="EntryList_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="EntryList_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="EntryList_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="EntryList_OpenSlot" xml:space="preserve">
+    <value>Open slot</value>
+  </data>
+  <data name="EntryList_CarNotInstalled" xml:space="preserve">
+    <value>{0} (not installed)</value>
+  </data>
+  <data name="EntryList_CarNotInCars" xml:space="preserve">
+    <value>This car is not in the preset's car selection on Track &amp; Cars (CARS).</value>
+  </data>
+  <data name="EntryList_Capacity" xml:space="preserve">
+    <value>{0} of {1} pitboxes used on {2}.</value>
+  </data>
+  <data name="EntryList_Overflow" xml:space="preserve">
+    <value>{0} slots, but {1} has only {2} pitboxes.</value>
+  </data>
+  <data name="EntryList_GeneratorTitle" xml:space="preserve">
+    <value>Auto-generate Entry List</value>
+  </data>
+  <data name="EntryList_GeneratorSlots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="EntryList_GeneratorCapacity" xml:space="preserve">
+    <value>{0} has {1} pitboxes; slots are capped there.</value>
+  </data>
+  <data name="EntryList_GeneratorNoLayout" xml:space="preserve">
+    <value>The pitbox count of the selected Track Layout is unknown, so the slot count is not capped.</value>
+  </data>
+  <data name="EntryList_GeneratorCars" xml:space="preserve">
+    <value>Cars (they share the slots evenly and rotate through their skins)</value>
+  </data>
+  <data name="EntryList_GeneratorNoCars" xml:space="preserve">
+    <value>Select cars on Track &amp; Cars first.</value>
+  </data>
+  <data name="EntryList_GeneratorDrivers" xml:space="preserve">
+    <value>Reserved drivers (optional)</value>
+  </data>
+  <data name="EntryList_GeneratorDriversPlaceholder" xml:space="preserve">
+    <value>Paste a CSV (name, team, GUID) or Steam64 GUIDs separated by new lines or ;</value>
+  </data>
+  <data name="EntryList_GeneratorLoadCsv" xml:space="preserve">
+    <value>Load CSV file…</value>
+  </data>
+  <data name="EntryList_GeneratorDriverStatus" xml:space="preserve">
+    <value>{0} reserved drivers recognized.</value>
+  </data>
+  <data name="EntryList_GeneratorRejected" xml:space="preserve">
+    <value>Skipped (no valid Steam64 GUID): {0}</value>
+  </data>
+  <data name="EntryList_GeneratorReplace" xml:space="preserve">
+    <value>This replaces the current {0} slots.</value>
+  </data>
+  <data name="EntryList_GeneratorRun" xml:space="preserve">
+    <value>Generate</value>
+  </data>
+  <data name="EntryList_GeneratorPickerTitle" xml:space="preserve">
+    <value>Load reserved drivers</value>
+  </data>
+  <data name="EntryList_GeneratorFileError" xml:space="preserve">
+    <value>Could not read {0}.</value>
+  </data>
+  <data name="EntryList_Generated" xml:space="preserve">
+    <value>Generated {0} slots.</value>
+  </data>
+  <data name="EntryList_GeneratedCapped" xml:space="preserve">
+    <value>The slot count was capped at the {0} pitboxes of the Track Layout.</value>
+  </data>
+  <data name="EntryList_GeneratedUnplaced" xml:space="preserve">
+    <value>{0} reserved drivers did not get a slot.</value>
+  </data>
   <data name="Nav_Sessions" xml:space="preserve">
     <value>Sessions</value>
   </data>
