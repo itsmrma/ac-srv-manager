@@ -338,36 +338,55 @@ namespace ac_srv::core
     std::string PresetStore::create(std::string_view name)
     {
         const auto clean = clean_name(name);
-        const auto base = slug_of(clean);
+        return add_preset(clean, [&](const fs::path& staging) {
+            write_config(staging / kCommittedDir, default_preset_config(clean));
+        });
+    }
+
+    std::string PresetStore::duplicate(std::string_view id, std::string_view new_name)
+    {
+        const auto source = preset_dir(id);
+        const auto clean = clean_name(new_name);
+        return add_preset(clean, [&](const fs::path& staging) {
+            for (const auto state : {kCommittedDir, kDraftDir})
+            {
+                if (fs::is_directory(source / state))
+                {
+                    write_config(staging / state, read_config(source / state));
+                }
+            }
+        });
+    }
+
+    std::string PresetStore::add_preset(const std::string& name, const std::function<void(const fs::path&)>& fill)
+    {
+        fs::create_directories(m_root);
+        const auto base = slug_of(name);
         auto id = base;
         for (int n = 2; fs::exists(m_root / id); ++n)
         {
             id = base + "-" + std::to_string(n);
         }
 
-        // Build the preset under a hidden name, then reveal it with a single rename.
+        // Build the preset under a hidden name, then reveal it with a single rename, so a
+        // preset is either listed complete or not at all.
         const auto staging = m_root / ("." + id + ".new");
         std::error_code ec;
         fs::remove_all(staging, ec);
-        write_config(staging / kCommittedDir, default_preset_config(clean));
-        write_name(staging, clean);
+        fill(staging);
+        write_name(staging, name);
         fs::rename(staging, m_root / id);
         return id;
     }
 
-    std::string PresetStore::duplicate(std::string_view, std::string_view)
+    void PresetStore::rename(std::string_view id, std::string_view new_name)
     {
-        throw PresetStoreError{"not implemented"};
+        write_name(preset_dir(id), clean_name(new_name));
     }
 
-    void PresetStore::rename(std::string_view, std::string_view)
+    void PresetStore::remove(std::string_view id)
     {
-        throw PresetStoreError{"not implemented"};
-    }
-
-    void PresetStore::remove(std::string_view)
-    {
-        throw PresetStoreError{"not implemented"};
+        remove_directory(preset_dir(id));
     }
 
     PresetConfig PresetStore::committed(std::string_view id) const

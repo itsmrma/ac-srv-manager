@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -100,6 +101,7 @@ namespace ac_srv::core
 
     private:
         [[nodiscard]] std::filesystem::path preset_dir(std::string_view id) const;
+        std::string add_preset(const std::string& name, const std::function<void(const std::filesystem::path&)>& fill);
 
         std::filesystem::path m_root;
     };
