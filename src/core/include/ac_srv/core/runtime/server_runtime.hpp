@@ -2,7 +2,9 @@
 
 #include <ac_srv/core/preset_store.hpp>
 #include <ac_srv/core/runtime/console_stream.hpp>
+#include <ac_srv/core/runtime/live_monitor.hpp>
 
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -92,16 +94,27 @@ namespace ac_srv::core
         using std::runtime_error::runtime_error;
     };
 
+    struct RuntimeOptions
+    {
+        // The HTTP adapter polling each instance's INFO endpoint; null uses the Winsock client.
+        std::shared_ptr<HttpClient> http;
+        std::chrono::milliseconds poll_interval{2000};
+    };
+
     // Supervises concurrent Server Instances, one per Server Preset (ADR 0002). Starting a preset
     // restages its Runtime Stage and runs <Game Root>/server/acServer.exe in it with
     // "-c cfg/server_cfg.ini -e cfg/entry_list.ini"; the Game Root is never written. Output goes to
     // the preset's Console Stream, which lives as long as the runtime.
     //
+    // Every instance also gets a Live Monitor: the staged server_cfg.ini points acServer's UDP plugin
+    // endpoints at a loopback UDP Plugin Relay (the preset keeps the user's values and an
+    // External UDP Plugin it names keeps receiving every datagram), and HTTP INFO is polled.
+    //
     // Thread-safe. Destroying the runtime stops every instance.
     class ServerRuntime
     {
     public:
-        explicit ServerRuntime(std::unique_ptr<ProcessLauncher> launcher);
+        explicit ServerRuntime(std::unique_ptr<ProcessLauncher> launcher, RuntimeOptions options = {});
         ~ServerRuntime();
         ServerRuntime(const ServerRuntime&) = delete;
         ServerRuntime& operator=(const ServerRuntime&) = delete;
@@ -122,6 +135,24 @@ namespace ac_srv::core
 
         // The preset's Console Stream (created empty on first use), kept across restarts.
         [[nodiscard]] std::shared_ptr<ConsoleStream> console(std::string_view preset_id);
+
+        // Live telemetry of a running instance; nullopt when the preset is not running.
+        [[nodiscard]] std::optional<LiveSnapshot> live(std::string_view preset_id) const;
+        // Admin commands for a running instance; false when the preset is not running.
+        bool broadcast_chat(std::string_view preset_id, std::string_view text);
+        bool send_chat(std::string_view preset_id, int car_id, std::string_view text);
+        bool kick(std::string_view preset_id, int car_id);
+        bool next_session(std::string_view preset_id);
+        bool restart_session(std::string_view preset_id);
+        // Kicks the driver at once and bans their Steam64 GUID: added to the active Runtime Stage's
+        // blacklist.txt and to the preset's Blacklist (saved in its Draft State). Returns the GUID,
+        // or nullopt when the preset is not running or the driver's GUID is unknown (the driver is
+        // kicked all the same).
+        std::optional<std::string> ban(std::string_view preset_id, int car_id, PresetStore& store);
+        // Same, handing the banned GUID to `add_to_blacklist` instead of the store, for a caller
+        // that owns the preset's in-memory working copy.
+        std::optional<std::string> ban(std::string_view preset_id, int car_id,
+                                       const std::function<void(const std::string& guid)>& add_to_blacklist);
 
         // Called with the preset id after every status change, from any thread, without locks held.
         void on_change(std::function<void(const std::string&)> listener);

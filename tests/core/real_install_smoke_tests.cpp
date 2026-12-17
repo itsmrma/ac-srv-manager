@@ -14,7 +14,11 @@
 #include "zip_reader.hpp"
 
 #include <chrono>
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
+
+#pragma comment(lib, "ws2_32.lib")
 #include <iostream>
 #include <thread>
 
@@ -182,4 +186,84 @@ TEST_CASE("Real installation: two Server Instances of the Kunos preset run side 
     CHECK(runtime.running_count() == 0);
     CHECK(runtime.state("smoke-a").status == ac_srv::core::InstanceStatus::Stopped);
     CHECK_FALSE(ac_srv::core::is_os_port_in_use(ac_srv::core::PortProtocol::Tcp, 19611));
+}
+
+TEST_CASE("Real installation: live telemetry, HTTP INFO and the UDP Plugin Relay with a real acServer", "[.][smoke]")
+{
+    const auto root = smoke_game_root();
+    if (!root) SKIP("no Assetto Corsa installation found");
+    const auto presets = ac_srv::core::find_content_manager_presets(*root);
+    if (presets.empty()) SKIP("no server presets in server/presets");
+    auto config = ac_srv::core::import_content_manager_preset(presets.front().folder).config;
+
+    // An External UDP Plugin stand-in that must receive everything acServer says.
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+    SOCKET plugin = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
+    REQUIRE(::bind(plugin, reinterpret_cast<sockaddr*>(&address), sizeof address) == 0);
+    int length = sizeof address;
+    getsockname(plugin, reinterpret_cast<sockaddr*>(&address), &length);
+    const DWORD timeout_ms = 500;
+    setsockopt(plugin, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout_ms), sizeof timeout_ms);
+
+    auto cfg = ac_srv::core::IniDocument::parse(config.server_cfg);
+    cfg.set("SERVER", "NAME", "ac-srv-manager live smoke");
+    cfg.set("SERVER", "REGISTER_TO_LOBBY", "0");
+    cfg.set("SERVER", "UDP_PORT", "19621");
+    cfg.set("SERVER", "TCP_PORT", "19621");
+    cfg.set("SERVER", "HTTP_PORT", "18121");
+    cfg.set("SERVER", "UDP_PLUGIN_LOCAL_PORT", "19622");
+    cfg.set("SERVER", "UDP_PLUGIN_ADDRESS", "127.0.0.1:" + std::to_string(ntohs(address.sin_port)));
+    config.server_cfg = cfg.render();
+
+    TempDir tmp;
+    ac_srv::core::ServerRuntime runtime{ac_srv::core::make_process_launcher()};
+    runtime.start({"live-smoke", config, *root, tmp / "runtime"});
+    REQUIRE(runtime.state("live-smoke").status == ac_srv::core::InstanceStatus::Running);
+
+    bool healthy = false;
+    bool udp = false;
+    for (int i = 0; i < 40 && !(healthy && udp); ++i)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds{500});
+        const auto live = runtime.live("live-smoke");
+        if (live)
+        {
+            healthy = live->health == ac_srv::core::ServerHealth::Healthy;
+            udp = live->udp_active;
+        }
+    }
+    std::this_thread::sleep_for(std::chrono::seconds{2});
+    const auto live = runtime.live("live-smoke");
+    REQUIRE(live.has_value());
+    std::cout << "health " << static_cast<int>(live->health) << " udp " << live->udp_active << " session "
+              << live->session.name << "/" << live->session.track << " clients "
+              << (live->info ? live->info->clients : -1) << "\n";
+    CHECK(healthy);
+    CHECK(udp);
+    CHECK(live->session.known);
+
+    char buffer[2048];
+    int received = 0;
+    std::cout << "external plugin packet ids:";
+    for (int n = ::recv(plugin, buffer, sizeof buffer, 0); n > 0; n = ::recv(plugin, buffer, sizeof buffer, 0))
+    {
+        ++received;
+        std::cout << " " << int(static_cast<unsigned char>(buffer[0])) << "(" << n << ")";
+        if (n > 100)
+        {
+            std::cout << "[";
+            for (int i = 0; i < n; ++i) std::cout << (i ? "," : "") << int(static_cast<unsigned char>(buffer[i]));
+            std::cout << "]";
+        }
+    }
+    std::cout << "\n";
+    CHECK(received > 0);
+
+    runtime.stop_all();
+    closesocket(plugin);
+    WSACleanup();
 }

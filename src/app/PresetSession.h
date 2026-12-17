@@ -76,6 +76,8 @@ namespace AcSrvApp
         void Save();
         // Discards the Draft State and restores the Committed Snapshot.
         void Revert();
+        // Adds a banned Steam64 GUID to the preset's Blacklist (Draft State), whether or not it is active.
+        void AddToBlacklist(std::string const& id, std::string const& guid);
 
         std::int64_t Subscribe(Listener listener);
         void Unsubscribe(std::int64_t token);

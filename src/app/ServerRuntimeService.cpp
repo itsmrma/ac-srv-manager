@@ -71,6 +71,38 @@ namespace AcSrvApp
         return m_runtime->console(presetId);
     }
 
+    std::optional<ac_srv::core::LiveSnapshot> ServerRuntimeService::Live(std::string const& presetId) const
+    {
+        return m_runtime ? m_runtime->live(presetId) : std::nullopt;
+    }
+
+    bool ServerRuntimeService::BroadcastChat(std::string const& presetId, std::string_view text)
+    {
+        return m_runtime && m_runtime->broadcast_chat(presetId, text);
+    }
+
+    bool ServerRuntimeService::Kick(std::string const& presetId, int carId)
+    {
+        return m_runtime && m_runtime->kick(presetId, carId);
+    }
+
+    bool ServerRuntimeService::NextSession(std::string const& presetId)
+    {
+        return m_runtime && m_runtime->next_session(presetId);
+    }
+
+    bool ServerRuntimeService::RestartSession(std::string const& presetId)
+    {
+        return m_runtime && m_runtime->restart_session(presetId);
+    }
+
+    bool ServerRuntimeService::Ban(std::string const& presetId, int carId)
+    {
+        return m_runtime && m_runtime->ban(presetId, carId, [&presetId](std::string const& guid) {
+            PresetSession::Current().AddToBlacklist(presetId, guid);
+        }).has_value();
+    }
+
     void ServerRuntimeService::SetCloseAction(ac_srv::core::CloseAction action)
     {
         m_settings.close_action = action;

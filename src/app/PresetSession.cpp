@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "PresetSession.h"
 
+#include <ac_srv/core/config/blacklist.hpp>
+
 #include <algorithm>
 #include <chrono>
 
@@ -151,6 +153,29 @@ namespace AcSrvApp
         m_draftTimer.Stop();
         m_draftTimer.Start();
         Notify(wasModified != IsModified() ? PresetChange::Status | PresetChange::List : PresetChange::Status);
+    }
+
+    void PresetSession::AddToBlacklist(std::string const& id, std::string const& guid)
+    {
+        auto config = WorkingOf(id);
+        auto list = ac_srv::core::Blacklist::parse(config.blacklist);
+        if (list.add(guid) != ac_srv::core::BlacklistAddResult::Added)
+        {
+            return;
+        }
+        if (id == m_activeId)
+        {
+            Edit(&PresetConfig::blacklist, list.render());
+            FlushDraft();
+            Notify(PresetChange::Content);
+        }
+        else
+        {
+            config.blacklist = list.render();
+            m_store->save_draft(id, config);
+            RefreshList();
+            Notify(PresetChange::List);
+        }
     }
 
     void PresetSession::FlushDraft()

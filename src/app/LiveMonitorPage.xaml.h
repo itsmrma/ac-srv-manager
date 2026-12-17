@@ -3,8 +3,10 @@
 #include "LiveMonitorPage.g.h"
 
 #include <ac_srv/core/runtime/console_stream.hpp>
+#include <ac_srv/core/runtime/live_monitor.hpp>
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -31,6 +33,10 @@ namespace winrt::AcSrvApp::implementation
         fire_and_forget OnRestart();
         fire_and_forget OnSave();
         void OnCopy();
+        void PollLive();
+        void RenderLive(std::optional<ac_srv::core::LiveSnapshot> const& live);
+        fire_and_forget OnBan(int carId, std::string name);
+        void OnSendChat();
 
         std::string m_presetId;
         std::shared_ptr<ac_srv::core::ConsoleStream> m_console;
@@ -41,6 +47,7 @@ namespace winrt::AcSrvApp::implementation
         Microsoft::UI::Dispatching::DispatcherQueueTimer m_searchTimer{nullptr};
         winrt::event_token m_runtimeToken{};
         std::int64_t m_presetSubscription{};
+        std::string m_liveRenderedFor;
         bool m_updatingPicker{};
     };
 }

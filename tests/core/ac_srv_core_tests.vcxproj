@@ -178,6 +178,15 @@
     <ClCompile Include="console_stream_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="kunos_udp_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="udp_plugin_relay_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="live_monitor_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="server_runtime_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>

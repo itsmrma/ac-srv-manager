@@ -137,6 +137,12 @@
     <ClInclude Include="include\ac_srv\core\runtime\server_runtime.hpp" />
     <ClCompile Include="src\runtime\server_runtime.cpp" />
     <ClCompile Include="src\runtime\process_win32.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\kunos_udp.hpp" />
+    <ClCompile Include="src\runtime\kunos_udp.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\udp_plugin_relay.hpp" />
+    <ClCompile Include="src\runtime\udp_plugin_relay.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\live_monitor.hpp" />
+    <ClCompile Include="src\runtime\live_monitor.cpp" />
     <ClInclude Include="include\ac_srv\core\app_settings.hpp" />
     <ClCompile Include="src\app_settings.cpp" />
   </ItemGroup>

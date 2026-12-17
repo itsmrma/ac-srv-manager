@@ -5,7 +5,14 @@
 
 #include "library_fixtures.hpp"
 
+#include <ac_srv/core/config/blacklist.hpp>
+#include <ac_srv/core/config/server_settings.hpp>
+#include <ac_srv/core/preset_store.hpp>
+#include <ac_srv/core/runtime/kunos_udp.hpp>
 #include <ac_srv/core/runtime/server_runtime.hpp>
+
+#include <winsock2.h>
+#include <ws2tcpip.h>
 
 #include <atomic>
 #include <chrono>
@@ -408,6 +415,291 @@ TEST_CASE("Stop All and closing the runtime shut every Server Instance down clea
     REQUIRE(processes->launched.size() == 1);
     CHECK(processes->launched[0]->terminated);
     CHECK(processes->launched[0]->exited);
+}
+
+
+// ---- Live telemetry, HTTP INFO and the UDP Plugin Relay --------------------------------------
+
+namespace
+{
+    class LoopbackPeer
+    {
+    public:
+        explicit LoopbackPeer(std::uint16_t port = 0)
+        {
+            WSADATA data;
+            WSAStartup(MAKEWORD(2, 2), &data);
+            m_socket = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+            auto a = address(port);
+            REQUIRE(::bind(m_socket, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0);
+            int length = sizeof a;
+            getsockname(m_socket, reinterpret_cast<sockaddr*>(&a), &length);
+            m_port = ntohs(a.sin_port);
+            const DWORD t = 2000;
+            setsockopt(m_socket, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&t), sizeof t);
+        }
+        ~LoopbackPeer()
+        {
+            closesocket(m_socket);
+            WSACleanup();
+        }
+        std::uint16_t port() const { return m_port; }
+        void send(std::uint16_t to, const ac_srv::core::Datagram& d)
+        {
+            auto a = address(to);
+            ::sendto(m_socket, reinterpret_cast<const char*>(d.data()), static_cast<int>(d.size()), 0, reinterpret_cast<sockaddr*>(&a), sizeof a);
+        }
+        std::optional<ac_srv::core::Datagram> receive()
+        {
+            ac_srv::core::Datagram buffer(4096);
+            const int n = ::recvfrom(m_socket, reinterpret_cast<char*>(buffer.data()), 4096, 0, nullptr, nullptr);
+            if (n < 0) return std::nullopt;
+            buffer.resize(static_cast<std::size_t>(n));
+            return buffer;
+        }
+    private:
+        static sockaddr_in address(std::uint16_t port)
+        {
+            sockaddr_in a{};
+            a.sin_family = AF_INET;
+            a.sin_port = htons(port);
+            inet_pton(AF_INET, "127.0.0.1", &a.sin_addr);
+            return a;
+        }
+        SOCKET m_socket;
+        std::uint16_t m_port = 0;
+    };
+
+    class InfoResponder : public ac_srv::core::HttpClient
+    {
+    public:
+        std::atomic<int> polls{0};
+        std::atomic<unsigned> last_port{0};
+        std::optional<std::string> get(const std::string&, std::uint16_t port, const std::string& path) override
+        {
+            ++polls;
+            last_port = port;
+            if (path != "/INFO") return std::nullopt;
+            return std::string{R"({"name":"Club Race","clients":1,"maxclients":8,"session":0,"timeleft":300})"};
+        }
+    };
+
+    std::uint16_t free_udp_port()
+    {
+        LoopbackPeer probe;
+        return probe.port();
+    }
+
+    std::string staged_cfg(const InstanceLaunch& launch)
+    {
+        return read_file(launch.stage_folder / "cfg" / "server_cfg.ini");
+    }
+
+    std::uint16_t port_of(const std::string& value)
+    {
+        return static_cast<std::uint16_t>(std::stoi(value.substr(value.rfind(':') + 1)));
+    }
+
+    bool eventually(const std::function<bool()>& condition)
+    {
+        for (int i = 0; i < 300; ++i)
+        {
+            if (condition()) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds{10});
+        }
+        return false;
+    }
+
+    ac_srv::core::Datagram wide_text(std::uint8_t id, std::initializer_list<std::string_view> fields_after_car, int car)
+    {
+        // CHAT: id, car, wide string
+        ac_srv::core::Datagram d{id, static_cast<std::uint8_t>(car)};
+        for (const auto field : fields_after_car)
+        {
+            d.push_back(static_cast<std::uint8_t>(field.size()));
+            for (const char c : field)
+            {
+                d.insert(d.end(), {static_cast<std::uint8_t>(c), 0, 0, 0});
+            }
+        }
+        return d;
+    }
+
+    ac_srv::core::Datagram new_connection(int car, std::string_view name, std::string_view guid)
+    {
+        ac_srv::core::Datagram d{51};
+        auto wide = [&d](std::string_view text) {
+            d.push_back(static_cast<std::uint8_t>(text.size()));
+            for (const char c : text) d.insert(d.end(), {static_cast<std::uint8_t>(c), 0, 0, 0});
+        };
+        wide(name);
+        wide(guid);
+        d.push_back(static_cast<std::uint8_t>(car));
+        d.push_back(9);
+        for (const char c : std::string_view{"abarth500"}) d.push_back(static_cast<std::uint8_t>(c));
+        d.push_back(3);
+        for (const char c : std::string_view{"red"}) d.push_back(static_cast<std::uint8_t>(c));
+        return d;
+    }
+
+    struct LiveFixture : Fixture
+    {
+        std::shared_ptr<InfoResponder> info = std::make_shared<InfoResponder>();
+        ServerRuntime live_runtime{std::make_unique<FakeLauncher>(processes), ac_srv::core::RuntimeOptions{info, std::chrono::milliseconds{20}}};
+    };
+}
+
+TEST_CASE("The staged server_cfg.ini binds acServer to the UDP Plugin Relay without changing the preset", "[runtime][relay]")
+{
+    LiveFixture f;
+    auto launch = f.launch("club", "Club Race");
+    launch.config.server_cfg += "UDP_PLUGIN_LOCAL_PORT=0\nUDP_PLUGIN_ADDRESS=\nHTTP_PORT=8181\n";
+    const auto original = launch.config;
+
+    f.live_runtime.start(launch);
+
+    const auto staged = staged_cfg(launch);
+    const auto local = ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_LOCAL_PORT");
+    const auto address = ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_ADDRESS");
+    CHECK(local != "0");
+    CHECK(address.rfind("127.0.0.1:", 0) == 0);
+    CHECK(launch.config == original);
+
+    // HTTP INFO is polled on the preset's HTTP_PORT and shows up as live status.
+    REQUIRE(eventually([&] {
+        const auto live = f.live_runtime.live("club");
+        return live && live->health == ac_srv::core::ServerHealth::Healthy;
+    }));
+    CHECK(f.info->last_port == 8181);
+    CHECK(f.live_runtime.live("club")->info->time_left_s == 300);
+
+    f.live_runtime.stop("club");
+    CHECK_FALSE(f.live_runtime.live("club").has_value());
+}
+
+TEST_CASE("Live telemetry and admin commands flow through the relay of a running instance", "[runtime][relay]")
+{
+    LiveFixture f;
+    const auto launch = f.launch("club", "Club Race");
+    f.live_runtime.start(launch);
+    const auto staged = staged_cfg(launch);
+    LoopbackPeer acserver{port_of(":" + ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_LOCAL_PORT"))};
+    const auto relay_port = port_of(ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_ADDRESS"));
+
+    acserver.send(relay_port, new_connection(2, "Ann", "76561198000000001"));
+    acserver.send(relay_port, wide_text(57, {"hi all"}, 2));
+    REQUIRE(eventually([&] {
+        const auto live = f.live_runtime.live("club");
+        return live && live->drivers.size() == 1 && live->chat.size() == 1;
+    }));
+    CHECK(f.live_runtime.live("club")->drivers[0].name == "Ann");
+    CHECK(f.live_runtime.live("club")->chat[0].text == "hi all");
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info()); // asked for the running session
+
+    CHECK(f.live_runtime.next_session("club"));
+    CHECK(*acserver.receive() == ac_srv::core::encode_next_session());
+    CHECK(f.live_runtime.restart_session("club"));
+    CHECK(*acserver.receive() == ac_srv::core::encode_restart_session());
+    CHECK(f.live_runtime.broadcast_chat("club", "welcome"));
+    CHECK(*acserver.receive() == ac_srv::core::encode_broadcast_chat("welcome"));
+    CHECK(f.live_runtime.send_chat("club", 2, "psst"));
+    CHECK(*acserver.receive() == ac_srv::core::encode_send_chat(2, "psst"));
+    CHECK(f.live_runtime.kick("club", 2));
+    CHECK(*acserver.receive() == ac_srv::core::encode_kick_user(2));
+
+    CHECK_FALSE(f.live_runtime.kick("league", 2)); // not running
+    CHECK_FALSE(f.live_runtime.live("league").has_value());
+}
+
+TEST_CASE("An External UDP Plugin keeps working next to the built-in monitoring", "[runtime][relay]")
+{
+    LiveFixture f;
+    LoopbackPeer plugin;
+    const auto original_local_port = free_udp_port();
+    auto launch = f.launch("club", "Club Race");
+    launch.config.server_cfg += "UDP_PLUGIN_LOCAL_PORT=" + std::to_string(original_local_port) +
+                                "\nUDP_PLUGIN_ADDRESS=127.0.0.1:" + std::to_string(plugin.port()) + "\n";
+    const auto original = launch.config;
+    f.live_runtime.start(launch);
+    REQUIRE(f.live_runtime.state("club").status == InstanceStatus::Running);
+
+    const auto staged = staged_cfg(launch);
+    const auto staged_local = static_cast<std::uint16_t>(std::stoi(ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_LOCAL_PORT")));
+    const auto relay_port = port_of(ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_ADDRESS"));
+    CHECK(staged_local != original_local_port);
+    CHECK(launch.config == original); // the preset keeps the user's plugin endpoints
+
+    LoopbackPeer acserver{staged_local};
+    const ac_srv::core::Datagram unknown{250, 1, 2, 3};
+    acserver.send(relay_port, new_connection(0, "Bob", "76561198000000002"));
+    acserver.send(relay_port, unknown);
+    const auto first = plugin.receive();
+    const auto second = plugin.receive();
+    REQUIRE(first.has_value());
+    REQUIRE(second.has_value());
+    CHECK(*first == new_connection(0, "Bob", "76561198000000002"));
+    CHECK(*second == unknown);
+    REQUIRE(eventually([&] {
+        const auto live = f.live_runtime.live("club");
+        return live && live->drivers.size() == 1;
+    }));
+
+    // The plugin addresses acServer at the port it always used.
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info()); // the monitor's own first request
+    plugin.send(original_local_port, ac_srv::core::encode_send_chat(0, "from plugin"));
+    CHECK(*acserver.receive() == ac_srv::core::encode_send_chat(0, "from plugin"));
+}
+
+TEST_CASE("A plugin local port that is already taken leaves the preset in Error", "[runtime][relay]")
+{
+    LiveFixture f;
+    LoopbackPeer occupant;
+    LoopbackPeer plugin;
+    auto launch = f.launch("club", "Club Race");
+    launch.config.server_cfg += "UDP_PLUGIN_LOCAL_PORT=" + std::to_string(occupant.port()) +
+                                "\nUDP_PLUGIN_ADDRESS=127.0.0.1:" + std::to_string(plugin.port()) + "\n";
+
+    f.live_runtime.start(launch);
+
+    CHECK(f.live_runtime.state("club").status == InstanceStatus::Error);
+    CHECK(f.processes->launched.empty());
+    CHECK(f.live_runtime.state("club").error.find(std::to_string(occupant.port())) != std::string::npos);
+}
+
+TEST_CASE("Banning a connected driver kicks them and persists their GUID to the Blacklist and the active stage", "[runtime][relay]")
+{
+    LiveFixture f;
+    ac_srv::core::PresetStore store{f.presets.path() / "store"};
+    const auto id = store.create("Club Race");
+    auto launch = f.launch(id, "Club Race");
+    launch.stage_folder = store.runtime_stage_dir(id);
+    f.live_runtime.start(launch);
+    const auto staged = staged_cfg(launch);
+    LoopbackPeer acserver{port_of(":" + ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_LOCAL_PORT"))};
+    acserver.send(port_of(ac_srv::core::server_setting_value(staged, "UDP_PLUGIN_ADDRESS")),
+                  new_connection(4, "Cy", "76561198000000004"));
+    REQUIRE(eventually([&] {
+        const auto live = f.live_runtime.live(id);
+        return live && live->drivers.size() == 1;
+    }));
+
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info());
+
+    const auto guid = f.live_runtime.ban(id, 4, store);
+
+    REQUIRE(guid.has_value());
+    CHECK(*guid == "76561198000000004");
+    CHECK(*acserver.receive() == ac_srv::core::encode_kick_user(4)); // kicked at once
+    CHECK(ac_srv::core::Blacklist::parse(read_file(launch.stage_folder / "blacklist.txt")).entries() ==
+          std::vector<std::string>{"76561198000000004"});
+    CHECK(ac_srv::core::Blacklist::parse(store.working(id).blacklist).entries() ==
+          std::vector<std::string>{"76561198000000004"});
+
+    // A second ban of the same GUID does not duplicate it; an unknown car is only kicked.
+    CHECK(f.live_runtime.ban(id, 4, store).has_value());
+    CHECK(ac_srv::core::Blacklist::parse(store.working(id).blacklist).entries().size() == 1);
+    CHECK_FALSE(f.live_runtime.ban(id, 9, store).has_value());
+    CHECK_FALSE(f.live_runtime.ban("never-started", 1, store).has_value());
 }
 
 // ---- Win32 Process adapter -------------------------------------------------------------------
