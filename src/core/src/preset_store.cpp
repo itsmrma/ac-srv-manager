@@ -235,6 +235,8 @@ namespace ac_srv::core
                             "FORCE_VIRTUAL_MIRROR=1\n"
                             "REGISTER_TO_LOBBY=1\n"
                             "MAX_CLIENTS=18\n"
+                            "NUM_THREADS=2\n"
+                            "MAX_BALLAST_KG=0\n"
                             "UDP_PLUGIN_LOCAL_PORT=0\n"
                             "UDP_PLUGIN_ADDRESS=\n"
                             "AUTH_PLUGIN_ADDRESS=\n"

@@ -31,6 +31,8 @@ namespace ac_srv::core
             ServerSetting{"SEND_BUFFER_SIZE", Network, Integer, "0", 0, kMaxBuffer},
             ServerSetting{"RECV_BUFFER_SIZE", Network, Integer, "0", 0, kMaxBuffer},
             ServerSetting{"SLEEP_TIME", Network, Integer, "1", 0, 1000},
+            ServerSetting{"NUM_THREADS", Network, Integer, "2", 1, 64},
+            ServerSetting{"MAX_BALLAST_KG", Network, Integer, "0", 0, 1000},
             ServerSetting{"AUTH_PLUGIN_ADDRESS", Plugins, Text, "", 0, 0},
             ServerSetting{"UDP_PLUGIN_LOCAL_PORT", Plugins, Integer, "0", 0, kMaxPort},
             ServerSetting{"UDP_PLUGIN_ADDRESS", Plugins, Endpoint, "", 0, 0},
