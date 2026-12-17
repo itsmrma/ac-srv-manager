@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -268,4 +269,109 @@ TEST_CASE("Operations on unknown or malformed preset ids are rejected", "[preset
     CHECK_THROWS_AS(store.rename("missing", "x"), PresetStoreError);
     CHECK_THROWS_AS(store.save_draft("missing", PresetConfig{}), PresetStoreError);
     CHECK(store.list().size() == 1);
+}
+
+TEST_CASE("Preset files are replaced atomically and crash leftovers are ignored", "[preset]")
+{
+    TempDir dir;
+    const auto root = dir.path() / "nested" / "presets"; // created on demand
+    PresetStore store{root};
+    const auto id = store.create("Atomic");
+    auto draft = store.working(id);
+    draft.server_cfg += "MAX_BALLAST_KG=50\n";
+    store.save_draft(id, draft);
+    store.commit(id);
+    store.duplicate(id, "Atomic copy");
+
+    // Only final files remain: no temporary files or staging directories.
+    for (const auto& entry : fs::recursive_directory_iterator{root})
+    {
+        INFO(entry.path().string());
+        CHECK(entry.path().extension() != ".tmp");
+        CHECK_FALSE(entry.path().filename().string().starts_with("."));
+    }
+
+    // Simulate a crash in the middle of writes: a half-written temporary file next to the
+    // snapshot and a half-built preset directory.
+    {
+        std::ofstream torn{root / id / "committed" / "server_cfg.ini.tmp", std::ios::binary};
+        torn << "[SERV";
+    }
+    fs::create_directories(root / ".half-built.new" / "committed");
+
+    PresetStore restarted{root};
+    CHECK(restarted.list().size() == 2);
+    CHECK(restarted.committed(id) == draft);
+}
+
+TEST_CASE("The last selected preset is remembered across restarts", "[preset]")
+{
+    TempDir dir;
+    std::string first;
+    std::string second;
+    {
+        PresetStore store{dir.path()};
+        CHECK_FALSE(store.last_selected().has_value());
+        first = store.create("First");
+        second = store.create("Second");
+        store.remember_selection(second);
+    }
+
+    PresetStore restarted{dir.path()};
+    CHECK(restarted.last_selected() == second);
+
+    restarted.remove(second);
+    CHECK_FALSE(restarted.last_selected().has_value());
+    CHECK_THROWS_AS(restarted.remember_selection("missing"), PresetStoreError);
+}
+
+TEST_CASE("The preset diff compares every preset file against the Committed Snapshot", "[preset][diff]")
+{
+    PresetConfig committed;
+    committed.server_cfg = "[SERVER]\nNAME=Race\nMAX_CLIENTS=10\n";
+    committed.entry_list = "[CAR_0]\nMODEL=a\n";
+    auto draft = committed;
+    CHECK(ac_srv::core::diff_preset(committed, draft).empty());
+
+    draft.server_cfg = "[SERVER]\nNAME=Race\nMAX_CLIENTS=12\n";
+    draft.csp_extra_options = "[EXTRA_RULES]\nALLOW_WRONG_WAY=1\n";
+
+    CHECK(ac_srv::core::diff_preset(committed, draft) ==
+          "--- committed/server_cfg.ini\n"
+          "+++ draft/server_cfg.ini\n"
+          "@@ -1,3 +1,3 @@\n"
+          " [SERVER]\n"
+          " NAME=Race\n"
+          "-MAX_CLIENTS=10\n"
+          "+MAX_CLIENTS=12\n"
+          "--- committed/csp_extra_options.ini\n"
+          "+++ draft/csp_extra_options.ini\n"
+          "@@ -0,0 +1,2 @@\n"
+          "+[EXTRA_RULES]\n"
+          "+ALLOW_WRONG_WAY=1\n");
+}
+
+TEST_CASE("Preset files list the rendered configuration in display order", "[preset]")
+{
+    std::vector<std::string> files;
+    for (const auto& file : ac_srv::core::preset_files())
+    {
+        files.emplace_back(file.file_name);
+    }
+    CHECK(files == std::vector<std::string>{"server_cfg.ini", "entry_list.ini", "csp_extra_options.ini",
+                                            "welcome_message.txt", "blacklist.txt"});
+}
+
+TEST_CASE("Unicode preset names round-trip and foreign folders in the store are ignored", "[preset]")
+{
+    TempDir dir;
+    PresetStore store{dir.path()};
+    const std::string name = "Gara \xC3\x9C" "ber N\xC3\xBC" "rburgring"; // "Gara Über Nürburgring" in UTF-8
+    const auto id = store.create(name);
+    fs::create_directories(dir.path() / L"cartella \u00E8");
+    fs::create_directories(dir.path() / "not-a-preset");
+
+    REQUIRE(store.list().size() == 1);
+    CHECK(store.list()[0].id == id);
+    CHECK(store.list()[0].name == name);
 }

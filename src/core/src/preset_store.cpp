@@ -320,7 +320,17 @@ namespace ac_srv::core
         std::error_code ec;
         for (const auto& entry : fs::directory_iterator{m_root, ec})
         {
-            const auto id = entry.path().filename().string();
+            // Preset ids are ASCII; skip anything else without a lossy narrow conversion.
+            const auto wide = entry.path().filename().wstring();
+            if (!std::ranges::all_of(wide, [](wchar_t c) { return c < 0x80; }))
+            {
+                continue;
+            }
+            std::string id;
+            for (const wchar_t c : wide)
+            {
+                id += static_cast<char>(c);
+            }
             if (!entry.is_directory() || !is_valid_id(id) || !fs::is_regular_file(entry.path() / kMetadataFile))
             {
                 continue;
@@ -440,10 +450,19 @@ namespace ac_srv::core
 
     std::optional<std::string> PresetStore::last_selected() const
     {
-        return std::nullopt;
+        auto id = value_of(read_text(m_root / kStateFile), kLastSelectedKey);
+        if (!is_valid_id(id) || !fs::is_regular_file(m_root / id / kMetadataFile))
+        {
+            return std::nullopt;
+        }
+        return id;
     }
 
-    void PresetStore::remember_selection(std::string_view) {}
+    void PresetStore::remember_selection(std::string_view id)
+    {
+        (void)preset_dir(id); // rejects unknown presets
+        write_text_atomically(m_root / kStateFile, "[STATE]\n" + std::string{kLastSelectedKey} + std::string{id} + "\n");
+    }
 
     std::filesystem::path default_preset_store_root()
     {
