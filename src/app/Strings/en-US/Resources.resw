@@ -433,6 +433,420 @@
   <data name="Settings_GameRootSaveFailed" xml:space="preserve">
     <value>The Game Root could not be saved: {0}</value>
   </data>
+  <data name="Rules_Subtitle" xml:space="preserve">
+    <value>Driving assists, multipliers, cut and contact penalties, and voting, kick and Blacklist rules of this Server Preset.</value>
+  </data>
+  <data name="Rules_Group_Assists" xml:space="preserve">
+    <value>Driving assists</value>
+  </data>
+  <data name="Rules_Group_Multipliers" xml:space="preserve">
+    <value>Multipliers</value>
+  </data>
+  <data name="Rules_Group_Penalties" xml:space="preserve">
+    <value>Cut &amp; contact penalties</value>
+  </data>
+  <data name="Rules_Group_Voting" xml:space="preserve">
+    <value>Voting, kick &amp; Blacklist</value>
+  </data>
+  <data name="Rules_Assist_Denied" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="Rules_Assist_Factory" xml:space="preserve">
+    <value>Factory setting (car default)</value>
+  </data>
+  <data name="Rules_Assist_Forced" xml:space="preserve">
+    <value>Forced on</value>
+  </data>
+  <data name="Rules_Abs_Label" xml:space="preserve">
+    <value>ABS</value>
+  </data>
+  <data name="Rules_Abs_Description" xml:space="preserve">
+    <value>Anti-lock braking (ABS_ALLOWED).</value>
+  </data>
+  <data name="Rules_Tc_Label" xml:space="preserve">
+    <value>Traction control</value>
+  </data>
+  <data name="Rules_Tc_Description" xml:space="preserve">
+    <value>Traction control (TC_ALLOWED).</value>
+  </data>
+  <data name="Rules_Stability_Label" xml:space="preserve">
+    <value>Stability control</value>
+  </data>
+  <data name="Rules_Stability_Description" xml:space="preserve">
+    <value>Allow the stability control aid (STABILITY_ALLOWED).</value>
+  </data>
+  <data name="Rules_AutoClutch_Label" xml:space="preserve">
+    <value>Automatic clutch</value>
+  </data>
+  <data name="Rules_AutoClutch_Description" xml:space="preserve">
+    <value>Allow the automatic clutch (AUTOCLUTCH_ALLOWED).</value>
+  </data>
+  <data name="Rules_TyreBlankets_Label" xml:space="preserve">
+    <value>Tyre blankets</value>
+  </data>
+  <data name="Rules_TyreBlankets_Description" xml:space="preserve">
+    <value>Tyres start at optimal temperature when leaving the pits (TYRE_BLANKETS_ALLOWED).</value>
+  </data>
+  <data name="Rules_VirtualMirror_Label" xml:space="preserve">
+    <value>Force virtual mirror</value>
+  </data>
+  <data name="Rules_VirtualMirror_Description" xml:space="preserve">
+    <value>Always show the virtual mirror (FORCE_VIRTUAL_MIRROR).</value>
+  </data>
+  <data name="Rules_FuelRate_Label" xml:space="preserve">
+    <value>Fuel consumption (%)</value>
+  </data>
+  <data name="Rules_FuelRate_Description" xml:space="preserve">
+    <value>Fuel consumption rate; 100 is realistic, 0 disables fuel use (FUEL_RATE).</value>
+  </data>
+  <data name="Rules_Damage_Label" xml:space="preserve">
+    <value>Damage (%)</value>
+  </data>
+  <data name="Rules_Damage_Description" xml:space="preserve">
+    <value>Mechanical damage multiplier, 0 to 100 (DAMAGE_MULTIPLIER).</value>
+  </data>
+  <data name="Rules_TyreWear_Label" xml:space="preserve">
+    <value>Tyre wear (%)</value>
+  </data>
+  <data name="Rules_TyreWear_Description" xml:space="preserve">
+    <value>Tyre wear rate; 100 is realistic, 0 disables wear (TYRE_WEAR_RATE).</value>
+  </data>
+  <data name="Rules_TyresOut_Label" xml:space="preserve">
+    <value>Allowed tyres out</value>
+  </data>
+  <data name="Rules_TyresOut_Description" xml:space="preserve">
+    <value>Number of tyres allowed outside the track before a cut is penalised (ALLOWED_TYRES_OUT).</value>
+  </data>
+  <data name="Rules_Contacts_Label" xml:space="preserve">
+    <value>Maximum contacts per km</value>
+  </data>
+  <data name="Rules_Contacts_Description" xml:space="preserve">
+    <value>Contacts per kilometre before a driver is kicked; -1 disables the limit (MAX_CONTACTS_PER_KM).</value>
+  </data>
+  <data name="Rules_GasPenalty_Label" xml:space="preserve">
+    <value>Disable gas cut penalty</value>
+  </data>
+  <data name="Rules_GasPenalty_Description" xml:space="preserve">
+    <value>Don&apos;t penalise cuts by cutting the throttle during races (RACE_GAS_PENALTY_DISABLED).</value>
+  </data>
+  <data name="Rules_KickQuorum_Label" xml:space="preserve">
+    <value>Kick vote quorum (%)</value>
+  </data>
+  <data name="Rules_KickQuorum_Description" xml:space="preserve">
+    <value>Share of drivers that must vote to kick a driver (KICK_QUORUM).</value>
+  </data>
+  <data name="Rules_VotingQuorum_Label" xml:space="preserve">
+    <value>Session vote quorum (%)</value>
+  </data>
+  <data name="Rules_VotingQuorum_Description" xml:space="preserve">
+    <value>Share of drivers that must vote to restart or skip a session (VOTING_QUORUM).</value>
+  </data>
+  <data name="Rules_VoteDuration_Label" xml:space="preserve">
+    <value>Vote duration (s)</value>
+  </data>
+  <data name="Rules_VoteDuration_Description" xml:space="preserve">
+    <value>How long a vote stays open, in seconds (VOTE_DURATION).</value>
+  </data>
+  <data name="Rules_BlacklistMode_Label" xml:space="preserve">
+    <value>Kicked drivers</value>
+  </data>
+  <data name="Rules_BlacklistMode_Description" xml:space="preserve">
+    <value>What happens to a kicked driver (BLACKLIST_MODE).</value>
+  </data>
+  <data name="Rules_BlacklistMode_Kick" xml:space="preserve">
+    <value>Can rejoin</value>
+  </data>
+  <data name="Rules_BlacklistMode_UntilRestart" xml:space="preserve">
+    <value>Banned until the server restarts</value>
+  </data>
+  <data name="Rules_BlacklistMode_Blacklist" xml:space="preserve">
+    <value>Added to the Blacklist</value>
+  </data>
+  <data name="Sessions_Subtitle" xml:space="preserve">
+    <value>Session flow rules and the Booking, Practice, Qualifying and Race sessions of this Server Preset.</value>
+  </data>
+  <data name="Sessions_Group_Flow" xml:space="preserve">
+    <value>Session flow</value>
+  </data>
+  <data name="Sessions_JoinMode" xml:space="preserve">
+    <value>Join mode</value>
+  </data>
+  <data name="Sessions_JoinMode_Description" xml:space="preserve">
+    <value>Pickup mode lets drivers join any free Entry Slot; booking mode reserves slots during a Booking session.</value>
+  </data>
+  <data name="Sessions_JoinMode_Pickup" xml:space="preserve">
+    <value>Pickup mode</value>
+  </data>
+  <data name="Sessions_JoinMode_Booking" xml:space="preserve">
+    <value>Booking mode</value>
+  </data>
+  <data name="Sessions_LoopMode" xml:space="preserve">
+    <value>Loop mode</value>
+  </data>
+  <data name="Sessions_LoopMode_Description" xml:space="preserve">
+    <value>Restart the Session Schedule after the last session ends.</value>
+  </data>
+  <data name="Sessions_LockedEntryList" xml:space="preserve">
+    <value>Locked entry list</value>
+  </data>
+  <data name="Sessions_LockedEntryList_Description" xml:space="preserve">
+    <value>Only drivers listed in the Entry List can join (pickup mode only).</value>
+  </data>
+  <data name="Sessions_StartRule" xml:space="preserve">
+    <value>Race start</value>
+  </data>
+  <data name="Sessions_StartRule_Description" xml:space="preserve">
+    <value>How jump starts are handled.</value>
+  </data>
+  <data name="Sessions_StartRule_CarLocked" xml:space="preserve">
+    <value>Car locked until the green light</value>
+  </data>
+  <data name="Sessions_StartRule_Teleport" xml:space="preserve">
+    <value>Jump start teleports to the pits</value>
+  </data>
+  <data name="Sessions_StartRule_DriveThrough" xml:space="preserve">
+    <value>Jump start earns a drive-through</value>
+  </data>
+  <data name="Sessions_PitWindowStart" xml:space="preserve">
+    <value>Mandatory pit window opens</value>
+  </data>
+  <data name="Sessions_PitWindowStart_Description" xml:space="preserve">
+    <value>Lap (or minute, for timed races) at which the mandatory pit stop window opens; 0 for no mandatory pit stop.</value>
+  </data>
+  <data name="Sessions_PitWindowEnd" xml:space="preserve">
+    <value>Mandatory pit window closes</value>
+  </data>
+  <data name="Sessions_PitWindowEnd_Description" xml:space="preserve">
+    <value>Lap (or minute) at which the mandatory pit stop window closes.</value>
+  </data>
+  <data name="Sessions_ReversedGrid" xml:space="preserve">
+    <value>Reversed grid positions</value>
+  </data>
+  <data name="Sessions_ReversedGrid_Description" xml:space="preserve">
+    <value>Reverse the top positions of the first race for the second race; 0 is off, -1 reverses the whole grid.</value>
+  </data>
+  <data name="Sessions_RaceOverTime" xml:space="preserve">
+    <value>Race over time (s)</value>
+  </data>
+  <data name="Sessions_RaceOverTime_Description" xml:space="preserve">
+    <value>Seconds the race stays open for other drivers after the winner finishes.</value>
+  </data>
+  <data name="Sessions_ResultScreenTime" xml:space="preserve">
+    <value>Result screen time (s)</value>
+  </data>
+  <data name="Sessions_ResultScreenTime_Description" xml:space="preserve">
+    <value>Seconds the results are shown before the next session.</value>
+  </data>
+  <data name="Sessions_QualifyMaxWait" xml:space="preserve">
+    <value>Qualifying wait limit (%)</value>
+  </data>
+  <data name="Sessions_QualifyMaxWait_Description" xml:space="preserve">
+    <value>After qualifying ends, drivers can finish their lap within this share of the session leader&apos;s best lap.</value>
+  </data>
+  <data name="Sessions_Group_Booking" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Sessions_BookingEnabled" xml:space="preserve">
+    <value>Booking session</value>
+  </data>
+  <data name="Sessions_BookingEnabled_Description" xml:space="preserve">
+    <value>Lets drivers book Entry Slots before the event. Available in booking mode only.</value>
+  </data>
+  <data name="Sessions_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Sessions_Minutes" xml:space="preserve">
+    <value>Duration (minutes)</value>
+  </data>
+  <data name="Sessions_Group_Practice" xml:space="preserve">
+    <value>Practice</value>
+  </data>
+  <data name="Sessions_Group_Qualify" xml:space="preserve">
+    <value>Qualifying</value>
+  </data>
+  <data name="Sessions_Group_Race" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="Sessions_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Sessions_CanJoin" xml:space="preserve">
+    <value>Drivers can join</value>
+  </data>
+  <data name="Sessions_CanJoin_Description" xml:space="preserve">
+    <value>Whether drivers may join while the session runs.</value>
+  </data>
+  <data name="Sessions_RaceLength" xml:space="preserve">
+    <value>Race length</value>
+  </data>
+  <data name="Sessions_RaceLength_Description" xml:space="preserve">
+    <value>A race runs for a number of laps or for a fixed time, never both.</value>
+  </data>
+  <data name="Sessions_RaceLength_Laps" xml:space="preserve">
+    <value>Laps</value>
+  </data>
+  <data name="Sessions_RaceLength_Timed" xml:space="preserve">
+    <value>Timed</value>
+  </data>
+  <data name="Sessions_Laps" xml:space="preserve">
+    <value>Laps</value>
+  </data>
+  <data name="Sessions_ExtraLap" xml:space="preserve">
+    <value>Extra lap</value>
+  </data>
+  <data name="Sessions_ExtraLap_Description" xml:space="preserve">
+    <value>Add one more lap after the time runs out (timed races only).</value>
+  </data>
+  <data name="Sessions_WaitTime" xml:space="preserve">
+    <value>Grid wait time (s)</value>
+  </data>
+  <data name="Sessions_WaitTime_Description" xml:space="preserve">
+    <value>Seconds drivers wait on the grid before the start.</value>
+  </data>
+  <data name="Sessions_RaceJoin_Description" xml:space="preserve">
+    <value>Whether drivers may join the race.</value>
+  </data>
+  <data name="Sessions_RaceJoin_Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Sessions_RaceJoin_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Sessions_RaceJoin_CloseAtStart" xml:space="preserve">
+    <value>Open until the start</value>
+  </data>
+  <data name="Weather_Subtitle" xml:space="preserve">
+    <value>Time of day, Dynamic Track grip and Weather Slots of this Server Preset.</value>
+  </data>
+  <data name="Weather_Group_Time" xml:space="preserve">
+    <value>Time of day</value>
+  </data>
+  <data name="Weather_SunAngle" xml:space="preserve">
+    <value>Time of day</value>
+  </data>
+  <data name="Weather_SunAngle_Description" xml:space="preserve">
+    <value>Sun position, from 08:00 to 18:00 (SUN_ANGLE).</value>
+  </data>
+  <data name="Weather_TimeMult" xml:space="preserve">
+    <value>Time multiplier</value>
+  </data>
+  <data name="Weather_TimeMult_Description" xml:space="preserve">
+    <value>How fast time passes during sessions; 1 is real time (TIME_OF_DAY_MULT).</value>
+  </data>
+  <data name="Weather_Group_DynamicTrack" xml:space="preserve">
+    <value>Dynamic Track</value>
+  </data>
+  <data name="Weather_DynamicTrack" xml:space="preserve">
+    <value>Dynamic Track</value>
+  </data>
+  <data name="Weather_DynamicTrack_Description" xml:space="preserve">
+    <value>Grip builds up as cars lap the track.</value>
+  </data>
+  <data name="Weather_GripStart" xml:space="preserve">
+    <value>Starting grip (%)</value>
+  </data>
+  <data name="Weather_GripStart_Description" xml:space="preserve">
+    <value>Grip at the start of the first session.</value>
+  </data>
+  <data name="Weather_GripRandomness" xml:space="preserve">
+    <value>Randomness (%)</value>
+  </data>
+  <data name="Weather_GripRandomness_Description" xml:space="preserve">
+    <value>Random variation of the starting grip.</value>
+  </data>
+  <data name="Weather_GripTransfer" xml:space="preserve">
+    <value>Session transfer (%)</value>
+  </data>
+  <data name="Weather_GripTransfer_Description" xml:space="preserve">
+    <value>Share of the grip gained that carries over to the next session.</value>
+  </data>
+  <data name="Weather_GripLapGain" xml:space="preserve">
+    <value>Laps per 1% grip</value>
+  </data>
+  <data name="Weather_GripLapGain_Description" xml:space="preserve">
+    <value>Laps all cars together must drive to gain 1% grip.</value>
+  </data>
+  <data name="Weather_AddSlot" xml:space="preserve">
+    <value>Add Weather Slot</value>
+  </data>
+  <data name="Weather_RemoveSlot" xml:space="preserve">
+    <value>Remove Weather Slot</value>
+  </data>
+  <data name="Weather_SlotTitle" xml:space="preserve">
+    <value>Weather Slot {0}</value>
+  </data>
+  <data name="Weather_Profile" xml:space="preserve">
+    <value>Weather Profile</value>
+  </data>
+  <data name="Weather_Profile_Description" xml:space="preserve">
+    <value>A Weather Profile from the Mod Library, or any Weather Profile id (for example a Sol or Pure weather).</value>
+  </data>
+  <data name="Weather_Ambient" xml:space="preserve">
+    <value>Ambient temperature (°C)</value>
+  </data>
+  <data name="Weather_Ambient_Description" xml:space="preserve">
+    <value>Base air temperature.</value>
+  </data>
+  <data name="Weather_Road" xml:space="preserve">
+    <value>Road temperature offset (°C)</value>
+  </data>
+  <data name="Weather_Road_Description" xml:space="preserve">
+    <value>Road temperature above the ambient temperature.</value>
+  </data>
+  <data name="Weather_AmbientVariation" xml:space="preserve">
+    <value>Ambient temperature variation (°C)</value>
+  </data>
+  <data name="Weather_RoadVariation" xml:space="preserve">
+    <value>Road temperature variation (°C)</value>
+  </data>
+  <data name="Weather_WindMin" xml:space="preserve">
+    <value>Minimum wind speed (km/h)</value>
+  </data>
+  <data name="Weather_WindMax" xml:space="preserve">
+    <value>Maximum wind speed (km/h)</value>
+  </data>
+  <data name="Weather_WindSpeed_Description" xml:space="preserve">
+    <value>Wind speed varies between the minimum and maximum.</value>
+  </data>
+  <data name="Weather_WindDirection" xml:space="preserve">
+    <value>Wind direction (°)</value>
+  </data>
+  <data name="Weather_WindDirection_Description" xml:space="preserve">
+    <value>Direction the wind blows from, 0 to 359 degrees.</value>
+  </data>
+  <data name="Weather_WindVariation" xml:space="preserve">
+    <value>Wind direction variation (°)</value>
+  </data>
+  <data name="Weather_Extended" xml:space="preserve">
+    <value>CSP/Sol/Pure dynamic weather</value>
+  </data>
+  <data name="Weather_Extended_Description" xml:space="preserve">
+    <value>Adds Custom Shaders Patch weather parameters to the Weather Profile (GRAPHICS), as Content Manager does.</value>
+  </data>
+  <data name="Weather_CspType" xml:space="preserve">
+    <value>CSP weather type</value>
+  </data>
+  <data name="Weather_CspType_Description" xml:space="preserve">
+    <value>Optional CSP weather type id; leave empty to use the Weather Profile.</value>
+  </data>
+  <data name="Weather_CspTime" xml:space="preserve">
+    <value>Start time</value>
+  </data>
+  <data name="Weather_CspTime_Description" xml:space="preserve">
+    <value>Time of day the weather starts at.</value>
+  </data>
+  <data name="Weather_CspMult" xml:space="preserve">
+    <value>Time progression multiplier</value>
+  </data>
+  <data name="Weather_CspMult_Description" xml:space="preserve">
+    <value>How fast CSP advances the time of day and weather.</value>
+  </data>
+  <data name="Weather_CspStart" xml:space="preserve">
+    <value>Start date (Unix time)</value>
+  </data>
+  <data name="Weather_CspStart_Description" xml:space="preserve">
+    <value>Optional date of the session as a Unix timestamp; leave empty for the current date.</value>
+  </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>

@@ -15,6 +15,10 @@
 #include <ac_srv/core/product.hpp>
 #include <ac_srv/core/shell_sections.hpp>
 
+#include "RealismRulesPage.xaml.h"
+#include "SessionSchedulePage.xaml.h"
+#include "WeatherGripPage.xaml.h"
+
 #include <winrt/Microsoft.UI.Input.h>
 
 using namespace winrt;
@@ -187,6 +191,14 @@ namespace winrt::AcSrvApp::implementation
         auto const tag = to_string(unbox_value<hstring>(item.Tag()));
         if (auto const* section = ac_srv::core::find_shell_section(tag))
         {
+            // Session Schedule, Weather & Grip, Realism & Rules.
+            if (section->id == ShellSection::Sessions || section->id == ShellSection::Conditions || section->id == ShellSection::Rules)
+            {
+                ContentFrame().Navigate(section->id == ShellSection::Sessions     ? xaml_typename<AcSrvApp::SessionSchedulePage>()
+                                        : section->id == ShellSection::Conditions ? xaml_typename<AcSrvApp::WeatherGripPage>()
+                                                                                  : xaml_typename<AcSrvApp::RealismRulesPage>());
+                return;
+            }
             if (section->id == ShellSection::Dashboard)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::DashboardPage>());

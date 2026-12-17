@@ -93,5 +93,15 @@
     </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
+  <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
+    <ClInclude Include="src\config\ini_text.hpp" />
+    <ClCompile Include="src\config\ini_text.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
+    <ClCompile Include="src\config\session_schedule.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />
+    <ClCompile Include="src\config\weather_grip.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\realism_rules.hpp" />
+    <ClCompile Include="src\config\realism_rules.cpp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
