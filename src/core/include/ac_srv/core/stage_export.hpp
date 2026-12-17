@@ -22,6 +22,7 @@ namespace ac_srv::core
     //   content/cars/<car>/data.acd      or the car's unpacked data/ folder
     //   content/tracks/<track>/...       models*.ini, data/surfaces.ini, data/drs_zones.ini
     //   system/data/surfaces.ini
+    //   setups/<FIXED_SETUP>             fixed setups named by Entry Slots, from <Game Root>/server/setups
     //   results/
     // Server Packages add the acServer binary and a launch script.
 
@@ -101,6 +102,12 @@ namespace ac_srv::core
 
     // Writes the plan into `folder`, which must not exist or be empty (throws StageError otherwise).
     void write_stage_folder(const StagePlan& plan, const std::filesystem::path& folder);
+
+    // Brings a Runtime Stage up to date with the plan: everything in `folder` is replaced except
+    // results/, where acServer keeps the session results of earlier runs. The folder may not exist
+    // yet. Throws StageError when the old stage cannot be moved away (a Server Instance still runs
+    // in it); the old stage is then left untouched.
+    void refresh_runtime_stage(const StagePlan& plan, const std::filesystem::path& folder);
 
     // Writes the plan as a ZIP archive, replacing `zip_file` only once the archive is complete.
     void write_stage_zip(const StagePlan& plan, const std::filesystem::path& zip_file);

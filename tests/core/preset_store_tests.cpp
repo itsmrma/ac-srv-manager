@@ -375,3 +375,27 @@ TEST_CASE("Unicode preset names round-trip and foreign folders in the store are 
     CHECK(store.list()[0].id == id);
     CHECK(store.list()[0].name == name);
 }
+
+TEST_CASE("Each Server Preset owns its Runtime Stage folder, which copies and deletes leave alone", "[preset][runtime]")
+{
+    TempDir dir;
+    PresetStore store{dir.path()};
+    const auto id = store.create("Club Race");
+    const auto other = store.create("League Night");
+
+    const auto stage = store.runtime_stage_dir(id);
+    CHECK(stage == dir.path() / id / "runtime");
+    CHECK(store.runtime_stage_dir(other) != stage);
+    CHECK_THROWS_AS(store.runtime_stage_dir("missing"), PresetStoreError);
+
+    fs::create_directories(stage / "results");
+    std::ofstream{stage / "results" / "race.json"} << "{}";
+
+    // A staged server is not part of the preset's configuration: a copy starts without one.
+    const auto copy = store.duplicate(id, "Club Race (copy)");
+    CHECK_FALSE(fs::exists(store.runtime_stage_dir(copy)));
+    CHECK(names(store) == std::vector<std::string>{"Club Race", "Club Race (copy)", "League Night"});
+
+    store.remove(id);
+    CHECK_FALSE(fs::exists(stage));
+}

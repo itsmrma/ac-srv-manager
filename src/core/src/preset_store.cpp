@@ -396,6 +396,11 @@ namespace ac_srv::core
         return id;
     }
 
+    std::filesystem::path PresetStore::runtime_stage_dir(std::string_view id) const
+    {
+        return preset_dir(id) / "runtime";
+    }
+
     void PresetStore::rename(std::string_view id, std::string_view new_name)
     {
         write_name(preset_dir(id), clean_name(new_name));

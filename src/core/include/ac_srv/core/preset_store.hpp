@@ -62,6 +62,7 @@ namespace ac_srv::core
     //   <root>/<id>/preset.ini      name of the preset
     //   <root>/<id>/committed/...   Committed Snapshot (the PresetConfig files)
     //   <root>/<id>/draft/...       Draft State, present only while it differs from the snapshot
+    //   <root>/<id>/runtime/...     Runtime Stage of its Server Instance (see stage_export.hpp)
     // Every file is written atomically (temporary file + rename), so a crash leaves either
     // the previous or the new content, never a torn file. The store never touches the Game Root.
     //
@@ -97,6 +98,10 @@ namespace ac_srv::core
         void commit(std::string_view id);
         // Discards the Draft State, rolling back to the Committed Snapshot.
         void revert(std::string_view id);
+
+        // The preset's Runtime Stage folder, <root>/<id>/runtime (ADR 0002). It may not exist yet;
+        // duplicates start without one and remove() deletes it with the preset.
+        [[nodiscard]] std::filesystem::path runtime_stage_dir(std::string_view id) const;
 
         // The preset selected when the application last ran, if it still exists.
         [[nodiscard]] std::optional<std::string> last_selected() const;
