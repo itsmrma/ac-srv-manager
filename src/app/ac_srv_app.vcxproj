@@ -96,6 +96,43 @@
   <ItemGroup>
     <Manifest Include="app.manifest" />
   </ItemGroup>
+  <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules pages">
+    <Page Include="SessionSchedulePage.xaml" />
+    <Page Include="WeatherGripPage.xaml" />
+    <Page Include="RealismRulesPage.xaml" />
+    <Midl Include="SessionSchedulePage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="WeatherGripPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="RealismRulesPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="SettingsCards.h" />
+    <ClInclude Include="SessionSchedulePage.xaml.h">
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="WeatherGripPage.xaml.h">
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="RealismRulesPage.xaml.h">
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="SettingsCards.cpp" />
+    <ClCompile Include="SessionSchedulePage.xaml.cpp">
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="WeatherGripPage.xaml.cpp">
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="RealismRulesPage.xaml.cpp">
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
     <Page Include="MainWindow.xaml" />
