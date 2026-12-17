@@ -14,7 +14,7 @@ namespace ac_srv::core::library::detail
     namespace
     {
         // Bump when the stored item documents change shape: older caches are discarded.
-        constexpr const char* kSchemaVersion = "1";
+        constexpr const char* kSchemaVersion = "2";
 
         class Statement
         {

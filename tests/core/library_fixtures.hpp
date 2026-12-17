@@ -7,10 +7,13 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace library_fixtures
 {
@@ -99,5 +102,47 @@ namespace library_fixtures
     inline void touch_later(const fs::path& file, std::chrono::seconds by = std::chrono::seconds{5})
     {
         fs::last_write_time(file, fs::last_write_time(file) + by);
+    }
+
+    // Packs files the way Kunos data.acd archives are laid out: an optional -1111 header,
+    // then per file an int32 name length, the name, an int32 byte count and one int32 per
+    // byte, each byte offset by the matching character of the car's key.
+    inline std::string pack_acd(std::string_view key, const std::vector<std::pair<std::string, std::string>>& files,
+                                bool with_header = false)
+    {
+        std::string out;
+        auto put_int = [&](std::int32_t value) {
+            const auto bits = static_cast<std::uint32_t>(value);
+            for (int shift = 0; shift < 32; shift += 8) out.push_back(static_cast<char>((bits >> shift) & 0xFF));
+        };
+        if (with_header)
+        {
+            put_int(-1111);
+            put_int(0);
+        }
+        for (const auto& [name, data] : files)
+        {
+            put_int(static_cast<std::int32_t>(name.size()));
+            out += name;
+            put_int(static_cast<std::int32_t>(data.size()));
+            for (std::size_t i = 0; i < data.size(); ++i)
+            {
+                put_int(static_cast<std::uint8_t>(static_cast<std::uint8_t>(data[i]) +
+                                                  static_cast<std::uint8_t>(key[i % key.size()])));
+            }
+        }
+        return out;
+    }
+
+    // Keys of stock cars, as found by decoding the data.acd files Kunos ships.
+    inline constexpr std::string_view kAbarth500AcdKey = "7-248-6-221-246-250-21-49";
+    inline constexpr std::string_view kFerrari488Gt3AcdKey = "152-97-206-86-220-92-8-52";
+
+    // A minimal tyres.ini with one compound.
+    inline std::string single_compound_tyres(std::string_view short_name, std::string_view name)
+    {
+        return "[HEADER]\r\nVERSION=10\r\n\r\n[FRONT]\r\nNAME=" + std::string{name} + "\r\nSHORT_NAME=" +
+               std::string{short_name} + "\r\n\r\n[REAR]\r\nNAME=" + std::string{name} + "\r\nSHORT_NAME=" +
+               std::string{short_name} + "\r\n";
     }
 }

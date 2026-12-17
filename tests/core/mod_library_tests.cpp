@@ -32,7 +32,8 @@ namespace
         {
             make_game_root(root);
             add_car(root, "abarth500", R"({"name": "Abarth 500 EsseEsse", "brand": "Abarth", "class": "street", "tags": ["#small sports", "fwd"]})");
-            write_file(root / "content/cars/abarth500/data.acd", "packed");
+            write_file(root / "content/cars/abarth500/data.acd",
+                       pack_acd(kAbarth500AcdKey, {{"tyres.ini", single_compound_tyres("ST", "Street")}}));
             write_file(root / "content/cars/abarth500/ui/badge.png", "png");
             add_skin(root, "abarth500", "0_white_scorpion", R"({"skinname": "White Scorpion", "drivername": "", "number": "0"})");
             write_file(root / "content/cars/abarth500/skins/0_white_scorpion/preview.jpg", "jpg");

@@ -53,9 +53,11 @@ namespace ac_srv::core::library
                 skins.push_back({{"id", s.id}, {"name", s.name}, {"driver_name", s.driver_name}, {"team", s.team},
                                  {"number", s.number}, {"preview", path_json(s.preview)}});
             }
+            json compounds = json::array();
+            for (const auto& c : car.tyre_compounds) compounds.push_back({{"short_name", c.short_name}, {"name", c.name}});
             return {{"id", car.id}, {"name", car.name}, {"brand", car.brand}, {"class", car.car_class},
                     {"tags", car.tags}, {"badge", path_json(car.badge)}, {"data_acd", car.has_data_acd},
-                    {"data_folder", car.has_data_folder}, {"skins", std::move(skins)},
+                    {"data_folder", car.has_data_folder}, {"tyres", std::move(compounds)}, {"skins", std::move(skins)},
                     {"diagnostics", diagnostics_json(car.diagnostics)}};
         }
 
@@ -70,6 +72,10 @@ namespace ac_srv::core::library
             car.badge = json_path(j.at("badge"));
             car.has_data_acd = j.at("data_acd").get<bool>();
             car.has_data_folder = j.at("data_folder").get<bool>();
+            for (const auto& c : j.at("tyres"))
+            {
+                car.tyre_compounds.push_back({c.at("short_name").get<std::string>(), c.at("name").get<std::string>()});
+            }
             for (const auto& s : j.at("skins"))
             {
                 car.skins.push_back(Skin{s.at("id").get<std::string>(), s.at("name").get<std::string>(),
