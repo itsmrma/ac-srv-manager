@@ -32,6 +32,8 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <TreatWarningAsError>true</TreatWarningAsError>
+      <!-- Vendored header-only/amalgamated dependencies used by the implementation only. -->
+      <AdditionalIncludeDirectories>$(AcSrvRoot)third_party\nlohmann_json\include;$(AcSrvRoot)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
@@ -49,10 +51,12 @@
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\tolerant_json.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
+    <ClCompile Include="src\library\tolerant_json.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
