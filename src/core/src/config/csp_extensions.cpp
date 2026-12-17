@@ -2,8 +2,14 @@
 
 #include <ac_srv/core/config/ini_document.hpp>
 
+#include "ini_text.hpp"
+
+#include <algorithm>
+#include <array>
+
 #include <charconv>
 #include <optional>
+#include <stdexcept>
 #include <vector>
 
 namespace ac_srv::core
@@ -44,6 +50,65 @@ namespace ac_srv::core
                 bits >>= 6;
             } while (bits != 0);
             return text;
+        }
+
+        // ---- structured rules ----------------------------------------------------------
+
+        using Group = CspRuleGroup;
+        using Kind = CspRuleKind;
+
+        constexpr std::string_view kExtraRules = "EXTRA_RULES";
+        constexpr std::string_view kPitsSpeedLimiter = "PITS_SPEED_LIMITER";
+        constexpr std::string_view kChat = "CHAT";
+
+        constexpr std::array kSpeedingPenaltyChoices{
+            CspRuleChoice{"", "Csp_SpeedingPenalty_Default"},
+            CspRuleChoice{"DRIVE_THROUGH", "Csp_SpeedingPenalty_DriveThrough"},
+            CspRuleChoice{"TELEPORT_TO_PITS", "Csp_SpeedingPenalty_TeleportToPits"},
+        };
+
+        constexpr CspRule toggle(std::string_view section, std::string_view key, Group group, std::string_view label,
+                                 std::string_view description)
+        {
+            return {section, key, group, Kind::Toggle, "0", 0, 1, {}, label, description};
+        }
+
+        // Keys and meanings from the CSP "Server extra options" documentation.
+        constexpr std::array kRules{
+            toggle(kExtraRules, "ALLOW_WRONG_WAY", Group::Racing, "Csp_AllowWrongWay", "Csp_AllowWrongWay_Description"),
+            toggle(kExtraRules, "NO_BACK_TO_PITS", Group::Racing, "Csp_NoBackToPits", "Csp_NoBackToPits_Description"),
+            toggle(kExtraRules, "ENFORCE_BACK_TO_PITS_PENALTY", Group::Racing, "Csp_BackToPitsPenalty",
+                   "Csp_BackToPitsPenalty_Description"),
+            toggle(kExtraRules, "INVALIDATE_LAP_TIME_IN_PITS", Group::Racing, "Csp_InvalidateLapInPits",
+                   "Csp_InvalidateLapInPits_Description"),
+            toggle(kPitsSpeedLimiter, "DISABLE_FORCED", Group::PitLane, "Csp_DisableForcedLimiter",
+                   "Csp_DisableForcedLimiter_Description"),
+            CspRule{kPitsSpeedLimiter, "SPEED_KMH", Group::PitLane, Kind::Integer, "80", 5, 400, {}, "Csp_PitSpeed",
+                    "Csp_PitSpeed_Description"},
+            CspRule{kPitsSpeedLimiter, "SPEEDING_PENALTY", Group::PitLane, Kind::Choice, "", 0, 0, kSpeedingPenaltyChoices,
+                    "Csp_SpeedingPenalty", "Csp_SpeedingPenalty_Description"},
+            toggle(kPitsSpeedLimiter, "KEEP_COLLISIONS", Group::PitLane, "Csp_PitCollisions", "Csp_PitCollisions_Description"),
+            toggle(kExtraRules, "DISABLE_RAIN_PHYSICS", Group::Weather, "Csp_DisableRainPhysics",
+                   "Csp_DisableRainPhysics_Description"),
+            toggle(kChat, "SERVER_MESSAGES_ONLY", Group::ChatAndVisuals, "Csp_ServerMessagesOnly",
+                   "Csp_ServerMessagesOnly_Description"),
+            toggle(kExtraRules, "HIDE_MAP", Group::ChatAndVisuals, "Csp_HideMap", "Csp_HideMap_Description"),
+        };
+
+        bool iequals(std::string_view a, std::string_view b)
+        {
+            return std::ranges::equal(a, b, [](char x, char y) {
+                const auto lower = [](char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; };
+                return lower(x) == lower(y);
+            });
+        }
+
+        // "1 ; comment" -> "1".
+        std::string_view without_comment(std::string_view value)
+        {
+            value = value.substr(0, value.find(';'));
+            const auto last = value.find_last_not_of(" \t");
+            return last == std::string_view::npos ? std::string_view{} : value.substr(0, last + 1);
         }
 
         std::vector<std::string_view> split_parents(std::string_view value)
@@ -131,5 +196,67 @@ namespace ac_srv::core
         track.requirement = requirement;
         ini.set(kServer, kTrackKey, track.render());
         return ini.render();
+    }
+
+    std::span<const CspRule> csp_rules() noexcept
+    {
+        return kRules;
+    }
+
+    const CspRule* find_csp_rule(std::string_view section, std::string_view key) noexcept
+    {
+        const auto it = std::ranges::find_if(kRules, [&](const CspRule& rule) {
+            return iequals(rule.section, section) && iequals(rule.key, key);
+        });
+        return it == kRules.end() ? nullptr : &*it;
+    }
+
+    bool is_valid_csp_value(const CspRule& rule, std::string_view value)
+    {
+        switch (rule.kind)
+        {
+        case CspRuleKind::Toggle:
+            return value == "0" || value == "1";
+        case CspRuleKind::Choice:
+            return std::ranges::any_of(rule.choices, [&](const CspRuleChoice& choice) { return choice.value == value; });
+        case CspRuleKind::Integer:
+        default:
+        {
+            std::int64_t number = 0;
+            const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
+            return !value.empty() && error == std::errc{} && end == value.data() + value.size() && number >= rule.min &&
+                   number <= rule.max;
+        }
+        }
+    }
+
+    std::string csp_rule_value(std::string_view csp_extra_options, const CspRule& rule)
+    {
+        const auto value = detail::IniText{csp_extra_options}.get(rule.section, rule.key);
+        if (!value)
+        {
+            return std::string{rule.default_value};
+        }
+        const auto clean = without_comment(*value);
+        return is_valid_csp_value(rule, clean) ? std::string{clean} : std::string{rule.default_value};
+    }
+
+    std::string set_csp_rule(std::string_view csp_extra_options, const CspRule& rule, std::string_view value)
+    {
+        if (!is_valid_csp_value(rule, value))
+        {
+            throw std::invalid_argument{"Invalid value for " + std::string{rule.section} + "/" + std::string{rule.key} + ": " +
+                                        std::string{value}};
+        }
+        detail::IniText ini{csp_extra_options};
+        if (rule.kind == CspRuleKind::Choice && value.empty())
+        {
+            ini.erase(rule.section, rule.key);
+        }
+        else
+        {
+            ini.set_unless_default(rule.section, rule.key, value, rule.default_value);
+        }
+        return ini.str();
     }
 }

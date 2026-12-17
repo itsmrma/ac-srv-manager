@@ -61,4 +61,63 @@ namespace ac_srv::core
     // server_cfg.ini with the requirement encoded in [SERVER] TRACK. The Track id, every other
     // key and TRACK itself (when the requirement does not change) are kept as written.
     [[nodiscard]] std::string write_csp_requirement(std::string_view server_cfg, const CspRequirement& requirement);
+
+    // ---- Structured csp_extra_options.ini rules --------------------------------------------
+
+    // csp_extra_options.ini is the CSP server extra options file (Content Manager appends it,
+    // encoded, to the Welcome Message). The structured rules below edit it in place: the raw
+    // text stays the source of truth, so custom sections, unknown keys and comments survive and
+    // a raw edit is what the structured controls show next.
+
+    enum class CspRuleGroup
+    {
+        Racing,         // wrong way, back to pits, lap validity
+        PitLane,        // pit speed limiter and speeding penalties
+        Weather,        // rain physics
+        ChatAndVisuals, // chat and on-screen helpers
+    };
+
+    enum class CspRuleKind
+    {
+        Toggle,  // "0" or "1"
+        Choice,  // one of `choices`; the empty value removes the key
+        Integer, // decimal integer within [min, max]
+    };
+
+    struct CspRuleChoice
+    {
+        std::string_view value;
+        std::string_view label_resource_key; // Strings/<lang>/Resources.resw
+    };
+
+    struct CspRule
+    {
+        std::string_view section; // csp_extra_options.ini section
+        std::string_view key;
+        CspRuleGroup group;
+        CspRuleKind kind;
+        std::string_view default_value; // what CSP uses when the key is absent
+        std::int64_t min{};             // Integer only
+        std::int64_t max{};             // Integer only
+        std::span<const CspRuleChoice> choices; // Choice only
+        std::string_view label_resource_key;
+        std::string_view description_resource_key;
+    };
+
+    // The rules in display order, grouped.
+    [[nodiscard]] std::span<const CspRule> csp_rules() noexcept;
+
+    // nullptr when section/key (matched case-insensitively) is not a structured CSP rule.
+    [[nodiscard]] const CspRule* find_csp_rule(std::string_view section, std::string_view key) noexcept;
+
+    [[nodiscard]] bool is_valid_csp_value(const CspRule& rule, std::string_view value);
+
+    // The rule's value in csp_extra_options.ini (an inline "; comment" ignored), or its default
+    // when the key is absent or invalid.
+    [[nodiscard]] std::string csp_rule_value(std::string_view csp_extra_options, const CspRule& rule);
+
+    // csp_extra_options.ini with the rule set to `value`, in place; nothing else changes. An absent
+    // key stays absent while `value` is the default, and an empty Choice value removes the key.
+    // Throws std::invalid_argument for an invalid value.
+    [[nodiscard]] std::string set_csp_rule(std::string_view csp_extra_options, const CspRule& rule, std::string_view value);
 }
