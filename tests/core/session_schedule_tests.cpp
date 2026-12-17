@@ -147,3 +147,25 @@ TEST_CASE("Disabling a session removes its section and keeps everything else", "
                                                         "[FTP]\r\n"
                                                         "HOST=example\r\n");
 }
+TEST_CASE("Session flow keys missing from server_cfg.ini read as the values acServer.exe falls back to", "[sessions]")
+{
+    const auto schedule = read_session_schedule("[SERVER]\nNAME=x\n");
+
+    CHECK(schedule.race_over_time == 30);
+    CHECK(schedule.result_screen_time == 10);
+    CHECK(schedule.qualify_max_wait_percent == 120);
+}
+
+TEST_CASE("A result screen time that differs from acServer's fallback is written out", "[sessions]")
+{
+    auto server_cfg = default_preset_config("Test").server_cfg;
+    auto schedule = read_session_schedule(server_cfg);
+
+    schedule.result_screen_time = 60; // what the stock server preset used to ship; acServer itself falls back to 10
+    server_cfg = write_session_schedule(server_cfg, schedule);
+    CHECK(server_cfg.find("RESULT_SCREEN_TIME=60") != std::string::npos);
+    CHECK(read_session_schedule(server_cfg).result_screen_time == 60);
+
+    schedule.result_screen_time = 10;
+    CHECK(write_session_schedule(server_cfg, schedule).find("RESULT_SCREEN_TIME=10") != std::string::npos);
+}

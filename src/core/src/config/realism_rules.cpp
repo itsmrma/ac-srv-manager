@@ -63,7 +63,8 @@ namespace ac_srv::core
             integer("TYRE_WEAR_RATE", Group::Multipliers, "100", 0, 1000, "Rules_TyreWear_Label", "Rules_TyreWear_Description"),
 
             integer("ALLOWED_TYRES_OUT", Group::Penalties, "2", -1, 4, "Rules_TyresOut_Label", "Rules_TyresOut_Description"),
-            integer("MAX_CONTACTS_PER_KM", Group::Penalties, "-1", -1, 100, "Rules_Contacts_Label", "Rules_Contacts_Description"),
+            // acServer.exe falls back to 5 when the key is absent or 0, rejects values above 255 and -1 disables the limit.
+            integer("MAX_CONTACTS_PER_KM", Group::Penalties, "5", -1, 255, "Rules_Contacts_Label", "Rules_Contacts_Description"),
             toggle("RACE_GAS_PENALTY_DISABLED", Group::Penalties, "0", "Rules_GasPenalty_Label", "Rules_GasPenalty_Description"),
 
             integer("KICK_QUORUM", Group::Voting, "85", 0, 100, "Rules_KickQuorum_Label", "Rules_KickQuorum_Description"),

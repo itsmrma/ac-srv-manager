@@ -77,8 +77,8 @@ namespace ac_srv::core
         int pit_window_start = 0; // RACE_PIT_WINDOW_START (laps or minutes); 0 = no window
         int pit_window_end = 0;   // RACE_PIT_WINDOW_END
         int reversed_grid_positions = 0; // REVERSED_GRID_RACE_POSITIONS; 0 = off, -1 = all
-        int race_over_time = 180;        // RACE_OVER_TIME, seconds after the winner finishes
-        int result_screen_time = 60;     // RESULT_SCREEN_TIME, seconds
+        int race_over_time = 180;        // RACE_OVER_TIME, seconds after the winner finishes (acServer minimum: 30)
+        int result_screen_time = 60;     // RESULT_SCREEN_TIME, seconds (acServer falls back to 10 when absent)
         int qualify_max_wait_percent = 120; // QUALIFY_MAX_WAIT_PERC
 
         BookingSession booking;

@@ -9,6 +9,11 @@ namespace ac_srv::core
     namespace
     {
 
+        // What acServer.exe uses when the key is absent (taken from its own warnings and the stock preset).
+        constexpr int kAbsentRaceOverTime = 30;     // it also refuses anything below 30
+        constexpr int kAbsentResultScreenTime = 10;
+        constexpr int kAbsentQualifyMaxWaitPercent = 120;
+
         constexpr std::string_view kServer = "SERVER";
         constexpr std::string_view kBook = "BOOK";
         constexpr std::string_view kPractice = "PRACTICE";
@@ -83,9 +88,9 @@ namespace ac_srv::core
         schedule.pit_window_start = ini.get_int(kServer, "RACE_PIT_WINDOW_START", 0);
         schedule.pit_window_end = ini.get_int(kServer, "RACE_PIT_WINDOW_END", 0);
         schedule.reversed_grid_positions = ini.get_int(kServer, "REVERSED_GRID_RACE_POSITIONS", 0);
-        schedule.race_over_time = ini.get_int(kServer, "RACE_OVER_TIME", schedule.race_over_time);
-        schedule.result_screen_time = ini.get_int(kServer, "RESULT_SCREEN_TIME", schedule.result_screen_time);
-        schedule.qualify_max_wait_percent = ini.get_int(kServer, "QUALIFY_MAX_WAIT_PERC", schedule.qualify_max_wait_percent);
+        schedule.race_over_time = ini.get_int(kServer, "RACE_OVER_TIME", kAbsentRaceOverTime);
+        schedule.result_screen_time = ini.get_int(kServer, "RESULT_SCREEN_TIME", kAbsentResultScreenTime);
+        schedule.qualify_max_wait_percent = ini.get_int(kServer, "QUALIFY_MAX_WAIT_PERC", kAbsentQualifyMaxWaitPercent);
 
         schedule.booking.enabled = ini.has_section(kBook);
         if (schedule.booking.enabled)
@@ -133,8 +138,8 @@ namespace ac_srv::core
         ini.set_unless_default(kServer, "RACE_PIT_WINDOW_END", text(schedule.pit_window_end), "0");
         ini.set_unless_default(kServer, "REVERSED_GRID_RACE_POSITIONS", text(schedule.reversed_grid_positions), "0");
         ini.set(kServer, "RACE_OVER_TIME", text(schedule.race_over_time));
-        ini.set_unless_default(kServer, "RESULT_SCREEN_TIME", text(schedule.result_screen_time), "60");
-        ini.set_unless_default(kServer, "QUALIFY_MAX_WAIT_PERC", text(schedule.qualify_max_wait_percent), "120");
+        ini.set_unless_default(kServer, "RESULT_SCREEN_TIME", text(schedule.result_screen_time), text(kAbsentResultScreenTime));
+        ini.set_unless_default(kServer, "QUALIFY_MAX_WAIT_PERC", text(schedule.qualify_max_wait_percent), text(kAbsentQualifyMaxWaitPercent));
 
         const auto& race = schedule.race;
         const bool timed = race.length == RaceLength::Timed;

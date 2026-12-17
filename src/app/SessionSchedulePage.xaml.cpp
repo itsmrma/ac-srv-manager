@@ -113,10 +113,10 @@ namespace winrt::AcSrvApp::implementation
                        Cards::MakeNumber(schedule.reversed_grid_positions, -1, 99,
                                          [this](int v) { Apply([&](Schedule& s) { s.reversed_grid_positions = v; }); }));
         Cards::AddCard(flow, L"Sessions_RaceOverTime", L"Sessions_RaceOverTime_Description",
-                       Cards::MakeNumber(schedule.race_over_time, 0, 3600,
+                       Cards::MakeNumber(schedule.race_over_time, 30, 3600,
                                          [this](int v) { Apply([&](Schedule& s) { s.race_over_time = v; }); }, 10));
         Cards::AddCard(flow, L"Sessions_ResultScreenTime", L"Sessions_ResultScreenTime_Description",
-                       Cards::MakeNumber(schedule.result_screen_time, 0, 3600,
+                       Cards::MakeNumber(schedule.result_screen_time, 10, 3600,
                                          [this](int v) { Apply([&](Schedule& s) { s.result_screen_time = v; }); }, 10));
         Cards::AddCard(flow, L"Sessions_QualifyMaxWait", L"Sessions_QualifyMaxWait_Description",
                        Cards::MakeNumber(schedule.qualify_max_wait_percent, 0, 1000,

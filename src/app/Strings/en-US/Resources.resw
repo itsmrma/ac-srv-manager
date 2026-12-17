@@ -680,7 +680,7 @@
     <value>Maximum contacts per km</value>
   </data>
   <data name="Rules_Contacts_Description" xml:space="preserve">
-    <value>Contacts per kilometre before a driver is kicked; -1 disables the limit (MAX_CONTACTS_PER_KM).</value>
+    <value>Contacts per kilometre before a driver is kicked; -1 disables the limit, and acServer uses 5 when the key is absent (MAX_CONTACTS_PER_KM).</value>
   </data>
   <data name="Rules_GasPenalty_Label" xml:space="preserve">
     <value>Disable gas cut penalty</value>
