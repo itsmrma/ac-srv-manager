@@ -8,10 +8,13 @@
 #include <cmath>
 #include <cstdio>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::iequals;
 
         constexpr std::string_view kServer = "SERVER";
         constexpr std::string_view kDynamicTrack = "DYNAMIC_TRACK";
@@ -34,14 +37,6 @@ namespace ac_srv::core
             std::string_view{"WIND_VARIATION_DIRECTION"},
         };
 
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                const auto upper = [](char c) { return c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c; };
-                return upper(x) == upper(y);
-            });
-        }
-
         bool is_weather_key(std::string_view key)
         {
             return std::ranges::any_of(kWeatherKeys, [&](std::string_view known) { return iequals(known, key); });
@@ -60,13 +55,7 @@ namespace ac_srv::core
                 return std::nullopt;
             }
             const auto digits = section.substr(kWeatherPrefix.size());
-            std::size_t index = 0;
-            const auto [ptr, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), index);
-            if (ec != std::errc{} || ptr != digits.data() + digits.size())
-            {
-                return std::nullopt;
-            }
-            return index;
+            return util::parse_integer<std::size_t>(digits);
         }
 
         // Position of the `_key=` that starts the next descriptor parameter at or after `from`.

@@ -6,6 +6,8 @@
 #include <array>
 #include <charconv>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
@@ -42,9 +44,8 @@ namespace ac_srv::core
             {
                 return false;
             }
-            std::int64_t value{};
-            const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-            return error == std::errc{} && end == text.data() + text.size() && value >= min && value <= max;
+            const auto value = util::parse_integer<std::int64_t>(text);
+            return value && *value >= min && *value <= max;
         }
 
         bool is_endpoint(std::string_view text)

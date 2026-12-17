@@ -7,6 +7,8 @@
 #include <charconv>
 #include <stdexcept>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
@@ -89,13 +91,8 @@ namespace ac_srv::core
         {
             return std::ranges::any_of(rule.choices, [&](const RealismRuleChoice& c) { return c.value == value; });
         }
-        std::int64_t number = 0;
-        const auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), number);
-        if (value.empty() || ec != std::errc{} || ptr != value.data() + value.size())
-        {
-            return false;
-        }
-        return number >= rule.min && number <= rule.max;
+        const auto number = util::parse_integer<std::int64_t>(value);
+        return number && *number >= rule.min && *number <= rule.max;
     }
 
     std::string realism_rule_value(std::string_view server_cfg, std::string_view key)

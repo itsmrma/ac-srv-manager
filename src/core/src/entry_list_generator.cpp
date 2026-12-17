@@ -7,21 +7,13 @@
 #include <optional>
 #include <string>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t\r");
-            if (first == std::string_view::npos)
-            {
-                return {};
-            }
-            const auto last = text.find_last_not_of(" \t\r");
-            return text.substr(first, last - first + 1);
-        }
-
+        using util::trim;
         std::vector<std::string_view> split(std::string_view text, char separator)
         {
             std::vector<std::string_view> parts;

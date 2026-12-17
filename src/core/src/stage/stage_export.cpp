@@ -16,6 +16,8 @@
 #include <sstream>
 #include <system_error>
 
+#include "util/files.hpp"
+
 namespace fs = std::filesystem;
 
 namespace ac_srv::core
@@ -161,14 +163,12 @@ namespace ac_srv::core
 
         std::string read_binary(const fs::path& file)
         {
-            std::ifstream in{file, std::ios::binary};
-            if (!in)
+            auto bytes = util::read_file(file);
+            if (!bytes)
             {
                 throw StageError{"Cannot read " + file.string()};
             }
-            std::ostringstream bytes;
-            bytes << in.rdbuf();
-            return std::move(bytes).str();
+            return *std::move(bytes);
         }
 
         void write_binary(const fs::path& file, std::string_view bytes)

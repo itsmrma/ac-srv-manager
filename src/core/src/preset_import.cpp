@@ -9,32 +9,17 @@
 #include <sstream>
 #include <system_error>
 
+#include "util/files.hpp"
+
 namespace fs = std::filesystem;
 
 namespace ac_srv::core
 {
     namespace
     {
-        std::optional<std::string> read_file(const fs::path& file)
-        {
-            std::error_code ec;
-            if (!fs::is_regular_file(file, ec))
-            {
-                return std::nullopt;
-            }
-            std::ifstream in{file, std::ios::binary};
-            if (!in)
-            {
-                return std::nullopt;
-            }
-            std::ostringstream text;
-            text << in.rdbuf();
-            return std::move(text).str();
-        }
-
         std::string read_required(const fs::path& file)
         {
-            auto text = read_file(file);
+            auto text = util::read_file(file);
             if (!text)
             {
                 throw PresetImportError{"Cannot read " + file.string()};
@@ -67,12 +52,12 @@ namespace ac_srv::core
             const auto named = fs::path{std::u8string{value.begin(), value.end()}};
             if (named.is_absolute())
             {
-                return read_file(named).value_or("");
+                return util::read_file(named).value_or("");
             }
             auto folder = cfg_folder;
             for (int level = 0; level < 3 && !folder.empty(); ++level)
             {
-                if (auto text = read_file(folder / named))
+                if (auto text = util::read_file(folder / named))
                 {
                     return *std::move(text);
                 }
@@ -124,10 +109,10 @@ namespace ac_srv::core
     {
         ImportedPreset imported;
         imported.config.server_cfg = read_required(folder / "server_cfg.ini");
-        imported.config.entry_list = read_file(folder / "entry_list.ini").value_or("");
-        imported.config.csp_extra_options = read_file(folder / "csp_extra_options.ini").value_or("");
-        imported.config.cm_content = read_file(folder / "cm_content" / "content.json").value_or("");
-        imported.config.blacklist = read_file(folder / "blacklist.txt").value_or("");
+        imported.config.entry_list = util::read_file(folder / "entry_list.ini").value_or("");
+        imported.config.csp_extra_options = util::read_file(folder / "csp_extra_options.ini").value_or("");
+        imported.config.cm_content = util::read_file(folder / "cm_content" / "content.json").value_or("");
+        imported.config.blacklist = util::read_file(folder / "blacklist.txt").value_or("");
         adopt_welcome_message(imported.config, folder);
 
         imported.name = server_name(imported.config.server_cfg);
@@ -145,7 +130,7 @@ namespace ac_srv::core
         std::error_code ec;
         for (const auto& entry : fs::directory_iterator(root, ec))
         {
-            const auto server_cfg = read_file(entry.path() / "server_cfg.ini");
+            const auto server_cfg = util::read_file(entry.path() / "server_cfg.ini");
             if (!server_cfg)
             {
                 continue;

@@ -3,30 +3,18 @@
 #include <algorithm>
 #include <cctype>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core::library
 {
     namespace
     {
-        char lower(char ch)
-        {
-            return static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        }
-
-        std::string lowered(std::string_view text)
-        {
-            std::string result{text};
-            std::ranges::transform(result, result.begin(), lower);
-            return result;
-        }
-
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) { return lower(x) == lower(y); });
-        }
-
+        using util::lower_ascii;
+        using util::to_lower;
+        using util::iequals;
         bool iless(const std::string& a, const std::string& b)
         {
-            return std::ranges::lexicographical_compare(a, b, [](char x, char y) { return lower(x) < lower(y); });
+            return std::ranges::lexicographical_compare(a, b, [](char x, char y) { return lower_ascii(x) < lower_ascii(y); });
         }
 
         // Lower-cased whitespace-separated words of a search text.
@@ -39,7 +27,7 @@ namespace ac_srv::core::library
                 const auto start = search.find_first_not_of(" \t\r\n", pos);
                 if (start == std::string_view::npos) break;
                 const auto end = std::min(search.find_first_of(" \t\r\n", start), search.size());
-                result.push_back(lowered(search.substr(start, end - start)));
+                result.push_back(to_lower(search.substr(start, end - start)));
                 pos = end;
             }
             return result;
@@ -70,7 +58,7 @@ namespace ac_srv::core::library
             if (!filter.brand.empty() && !iequals(car.brand, filter.brand)) continue;
             if (!filter.car_class.empty() && !iequals(car.car_class, filter.car_class)) continue;
             if (!filter.tag.empty() && std::ranges::none_of(car.tags, [&](const auto& tag) { return iequals(tag, filter.tag); })) continue;
-            if (!matches_all(search_words, {lowered(car.id), lowered(car.name), lowered(car.brand)})) continue;
+            if (!matches_all(search_words, {to_lower(car.id), to_lower(car.name), to_lower(car.brand)})) continue;
             result.push_back(car);
         }
         return result;
@@ -95,12 +83,12 @@ namespace ac_srv::core::library
         std::vector<Track> result;
         for (const auto& track : tracks)
         {
-            std::vector<std::string> fields{lowered(track.id), lowered(track.name)};
+            std::vector<std::string> fields{to_lower(track.id), to_lower(track.name)};
             for (const auto& l : track.layouts)
             {
-                fields.push_back(lowered(l.id));
-                fields.push_back(lowered(l.name));
-                fields.push_back(lowered(l.country));
+                fields.push_back(to_lower(l.id));
+                fields.push_back(to_lower(l.name));
+                fields.push_back(to_lower(l.country));
             }
             if (matches_all(search_words, fields)) result.push_back(track);
         }

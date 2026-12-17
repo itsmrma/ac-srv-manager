@@ -8,10 +8,13 @@
 #include <optional>
 #include <stdexcept>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::iequals;
         using Json = nlohmann::ordered_json;
 
         constexpr std::string_view kCars = "cars";
@@ -20,14 +23,6 @@ namespace ac_srv::core
         constexpr std::string_view kUrl = "url";
         constexpr std::string_view kFile = "file";
         constexpr std::string_view kVersion = "version";
-
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                const auto lower = [](char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; };
-                return lower(x) == lower(y);
-            });
-        }
 
         bool is_blank(std::string_view text)
         {

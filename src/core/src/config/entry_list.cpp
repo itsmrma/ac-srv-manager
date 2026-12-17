@@ -6,10 +6,14 @@
 #include <array>
 #include <string>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::iequals;
+        using util::trim;
         constexpr std::array<std::string_view, 9> kKnownKeys{"MODEL",   "SKIN",    "SPECTATOR_MODE", "DRIVERNAME", "TEAM",
                                                              "GUID",    "BALLAST", "RESTRICTOR",     "FIXED_SETUP"};
 
@@ -18,28 +22,9 @@ namespace ac_srv::core
             return "CAR_" + std::to_string(index);
         }
 
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
-                return lower(x) == lower(y);
-            });
-        }
-
         bool is_known_key(std::string_view key)
         {
             return std::ranges::any_of(kKnownKeys, [&](std::string_view known) { return iequals(known, key); });
-        }
-
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t");
-            if (first == std::string_view::npos)
-            {
-                return {};
-            }
-            const auto last = text.find_last_not_of(" \t");
-            return text.substr(first, last - first + 1);
         }
 
         std::vector<std::string> split_guids(std::string_view value)

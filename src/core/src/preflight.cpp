@@ -27,6 +27,8 @@
 #include <array>
 #include <charconv>
 
+#include "util/strings.hpp"
+
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "iphlpapi.lib")
 
@@ -104,24 +106,13 @@ namespace ac_srv::core
             {"UDP_PLUGIN_LOCAL_PORT", PortProtocol::Udp}, // 0 = no plugin
         }};
 
-        std::optional<int> to_int(std::string_view text)
-        {
-            int value = 0;
-            const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-            if (text.empty() || error != std::errc{} || end != text.data() + text.size())
-            {
-                return std::nullopt;
-            }
-            return value;
-        }
-
         // The ports a preset listens on; keys with an invalid value are left out.
         std::vector<Listener> listeners_of(std::string_view server_cfg)
         {
             std::vector<Listener> listeners;
             for (const auto& [key, protocol] : kPortKeys)
             {
-                const auto port = to_int(server_setting_value(server_cfg, key));
+                const auto port = util::parse_integer<int>(server_setting_value(server_cfg, key));
                 if (port && *port > 0 && *port <= 65535)
                 {
                     listeners.push_back({key, protocol, *port});
@@ -195,7 +186,7 @@ namespace ac_srv::core
 
             std::optional<int> max_clients() const
             {
-                return to_int(server_setting_value(m_config.server_cfg, "MAX_CLIENTS"));
+                return util::parse_integer<int>(server_setting_value(m_config.server_cfg, "MAX_CLIENTS"));
             }
 
             void check_settings()

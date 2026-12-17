@@ -9,12 +9,18 @@
 #include <map>
 #include <system_error>
 
+#include "util/strings.hpp"
+
+#include "util/files.hpp"
+
 namespace ac_srv::core::library::detail
 {
     namespace fs = std::filesystem;
 
     namespace
     {
+        using util::iequals;
+        using util::trim;
         // ---- data.acd ----------------------------------------------------------------
 
         // 32-bit two's complement wrap-around, as the reference implementation computes in int.
@@ -107,22 +113,7 @@ namespace ac_srv::core::library::detail
             std::size_t m_pos = 0;
         };
 
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                return std::towlower(static_cast<unsigned char>(x)) == std::towlower(static_cast<unsigned char>(y));
-            });
-        }
-
         // ---- tyres.ini ---------------------------------------------------------------
-
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t\r\n");
-            if (first == std::string_view::npos) return {};
-            const auto last = text.find_last_not_of(" \t\r\n");
-            return text.substr(first, last - first + 1);
-        }
 
         // Index of a [PREFIX] or [PREFIX_<n>] section name, or nothing for any other section.
         std::optional<int> compound_index(std::string_view section, std::string_view prefix)
@@ -228,7 +219,7 @@ namespace ac_srv::core::library::detail
                                                   std::vector<LibraryDiagnostic>& diagnostics)
     {
         const auto unpacked = car_folder / "data" / "tyres.ini";
-        if (const auto ini = read_file(unpacked))
+        if (const auto ini = util::read_file(unpacked))
         {
             auto compounds = parse_tyre_compounds(*ini);
             if (compounds.empty()) diagnostics.push_back({unpacked, "tyres.ini declares no tyre compounds"});
@@ -236,7 +227,7 @@ namespace ac_srv::core::library::detail
         }
 
         const auto packed = car_folder / "data.acd";
-        const auto archive = read_file(packed);
+        const auto archive = util::read_file(packed);
         if (!archive) return {};
         if (const auto ini = read_acd_entry(*archive, car_id, "tyres.ini"); ini && looks_like_text(*ini))
         {

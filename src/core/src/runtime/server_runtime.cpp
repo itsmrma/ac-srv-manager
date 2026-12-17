@@ -11,6 +11,8 @@
 #include <map>
 #include <mutex>
 
+#include "util/files.hpp"
+
 namespace fs = std::filesystem;
 
 namespace ac_srv::core
@@ -438,14 +440,7 @@ namespace ac_srv::core
 
         // The active stage: acServer reads blacklist.txt from its working directory.
         const auto stage = state(preset_id).stage / "blacklist.txt";
-        std::string current;
-        {
-            std::ifstream in{stage, std::ios::binary};
-            std::ostringstream text;
-            text << in.rdbuf();
-            current = text.str();
-        }
-        auto staged = Blacklist::parse(current);
+        auto staged = Blacklist::parse(util::read_file(stage).value_or(""));
         staged.add(*guid);
         {
             std::ofstream out{stage, std::ios::binary | std::ios::trunc};

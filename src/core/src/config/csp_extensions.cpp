@@ -11,10 +11,13 @@
 #include <stdexcept>
 #include <vector>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::iequals;
         constexpr std::string_view kServer = "SERVER";
         constexpr std::string_view kTrackKey = "TRACK";
         constexpr std::string_view kCspPrefix = "csp/";
@@ -93,14 +96,6 @@ namespace ac_srv::core
                    "Csp_ServerMessagesOnly_Description"),
             toggle(kExtraRules, "HIDE_MAP", Group::ChatAndVisuals, "Csp_HideMap", "Csp_HideMap_Description"),
         };
-
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                const auto lower = [](char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; };
-                return lower(x) == lower(y);
-            });
-        }
 
         // "1 ; comment" -> "1".
         std::string_view without_comment(std::string_view value)
@@ -199,10 +194,8 @@ namespace ac_srv::core
         {
             return result;
         }
-        std::uint32_t version = 0;
-        const auto version_text = parts.front();
-        const auto [end, error] = std::from_chars(version_text.data(), version_text.data() + version_text.size(), version);
-        if (error != std::errc{} || end != version_text.data() + version_text.size())
+        const auto version = util::parse_integer<std::uint32_t>(parts.front());
+        if (!version)
         {
             return result;
         }
@@ -216,7 +209,7 @@ namespace ac_srv::core
             }
             options = *decoded;
         }
-        result.requirement = {version, options};
+        result.requirement = {*version, options};
         return result;
     }
 
@@ -280,10 +273,8 @@ namespace ac_srv::core
         case CspRuleKind::Integer:
         default:
         {
-            std::int64_t number = 0;
-            const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
-            return !value.empty() && error == std::errc{} && end == value.data() + value.size() && number >= rule.min &&
-                   number <= rule.max;
+            const auto number = util::parse_integer<std::int64_t>(value);
+            return number && *number >= rule.min && *number <= rule.max;
         }
         }
     }

@@ -1,31 +1,22 @@
 #include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
-#include <charconv>
+
+#include "util/strings.hpp"
 
 namespace ac_srv::core
 {
     namespace
     {
-        constexpr std::string_view kUtf8Bom = "\xEF\xBB\xBF";
+        using util::iequals;
 
+        // INI values and keys only ever trim spaces and tabs.
         std::string_view trim(std::string_view text)
         {
-            const auto first = text.find_first_not_of(" \t");
-            if (first == std::string_view::npos)
-            {
-                return {};
-            }
-            return text.substr(first, text.find_last_not_of(" \t") - first + 1);
+            return util::trim(text, util::kBlanks);
         }
 
-        bool equals_ignore_case(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                const auto lower = [](char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; };
-                return lower(x) == lower(y);
-            });
-        }
+        constexpr std::string_view kUtf8Bom = "\xEF\xBB\xBF";
 
         // "[NAME]" (surrounding spaces allowed) -> "NAME"; anything else -> nullopt.
         std::optional<std::string_view> section_of(std::string_view line)
@@ -139,7 +130,7 @@ namespace ac_srv::core
                 current = *header;
                 continue;
             }
-            if (const auto name = key_of(line.text); name && equals_ignore_case(current, section) && equals_ignore_case(*name, key))
+            if (const auto name = key_of(line.text); name && iequals(current, section) && iequals(*name, key))
             {
                 return std::string{trim(std::string_view{line.text}.substr(line.text.find('=') + 1))};
             }
@@ -161,7 +152,7 @@ namespace ac_srv::core
             auto& line = m_lines[i];
             if (const auto header = section_of(line.text))
             {
-                in_section = equals_ignore_case(*header, section);
+                in_section = iequals(*header, section);
                 if (in_section)
                 {
                     section_found = true;
@@ -173,7 +164,7 @@ namespace ac_srv::core
             {
                 continue;
             }
-            if (const auto name = key_of(line.text); name && equals_ignore_case(*name, key))
+            if (const auto name = key_of(line.text); name && iequals(*name, key))
             {
                 // Keep everything up to the value: indentation, key spelling, " = " spacing.
                 const auto eq = line.text.find('=');
@@ -235,7 +226,7 @@ namespace ac_srv::core
             {
                 return std::pair{header ? *header : std::string_view::npos, i};
             }
-            if (equals_ignore_case(*name, section))
+            if (iequals(*name, section))
             {
                 in_section = true;
                 header = i;
@@ -278,7 +269,7 @@ namespace ac_srv::core
         for (auto i = first; i < range->second; ++i)
         {
             const auto k = key_of(m_lines[i].text);
-            if (!k || std::ranges::any_of(result, [&](const auto& entry) { return equals_ignore_case(entry.first, *k); }))
+            if (!k || std::ranges::any_of(result, [&](const auto& entry) { return iequals(entry.first, *k); }))
             {
                 continue;
             }
@@ -304,19 +295,9 @@ namespace ac_srv::core
         {
             return fallback;
         }
-        int result = 0;
-        const auto* first = value->data();
-        const auto* last = value->data() + value->size();
-        if (*first == '+')
-        {
-            ++first;
-        }
-        const auto [ptr, ec] = std::from_chars(first, last, result);
-        if (ec != std::errc{} || ptr != last)
-        {
-            return fallback;
-        }
-        return result;
+        // from_chars rejects a leading plus sign.
+        const std::string_view digits = value->starts_with('+') ? std::string_view{*value}.substr(1) : std::string_view{*value};
+        return util::parse_integer<int>(digits).value_or(fallback);
     }
 
     void IniDocument::erase(std::string_view section, std::string_view key)
@@ -330,7 +311,7 @@ namespace ac_srv::core
         for (auto i = range->second; i > first; --i)
         {
             const auto k = key_of(m_lines[i - 1].text);
-            if (k && equals_ignore_case(*k, key))
+            if (k && iequals(*k, key))
             {
                 m_lines.erase(m_lines.begin() + static_cast<std::ptrdiff_t>(i - 1));
             }
