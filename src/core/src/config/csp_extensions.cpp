@@ -111,6 +111,65 @@ namespace ac_srv::core
             return last == std::string_view::npos ? std::string_view{} : value.substr(0, last + 1);
         }
 
+        // A zlib stream (RFC 1950) holding `data` in stored (uncompressed) deflate blocks: valid
+        // input for any inflater, without a compression library.
+        std::string zlib_stored(std::string_view data)
+        {
+            std::string out{"\x78\x01"};
+            std::size_t offset = 0;
+            do
+            {
+                const auto size = std::min<std::size_t>(data.size() - offset, 0xFFFF);
+                const bool last = offset + size == data.size();
+                out += static_cast<char>(last ? 1 : 0);
+                const auto len = static_cast<std::uint16_t>(size);
+                const auto nlen = static_cast<std::uint16_t>(~len);
+                out += static_cast<char>(len & 0xFF);
+                out += static_cast<char>(len >> 8);
+                out += static_cast<char>(nlen & 0xFF);
+                out += static_cast<char>(nlen >> 8);
+                out.append(data.substr(offset, size));
+                offset += size;
+            } while (offset < data.size());
+
+            std::uint32_t a = 1;
+            std::uint32_t b = 0;
+            for (const auto c : data)
+            {
+                a = (a + static_cast<unsigned char>(c)) % 65521;
+                b = (b + a) % 65521;
+            }
+            const auto adler = (b << 16) | a;
+            for (int shift = 24; shift >= 0; shift -= 8)
+            {
+                out += static_cast<char>((adler >> shift) & 0xFF);
+            }
+            return out;
+        }
+
+        std::string base64_unpadded(std::string_view data)
+        {
+            constexpr std::string_view kAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            std::string out;
+            std::uint32_t buffer = 0;
+            int bits = 0;
+            for (const auto c : data)
+            {
+                buffer = (buffer << 8) | static_cast<unsigned char>(c);
+                bits += 8;
+                while (bits >= 6)
+                {
+                    bits -= 6;
+                    out += kAlphabet[(buffer >> bits) & 63];
+                }
+            }
+            if (bits > 0)
+            {
+                out += kAlphabet[(buffer << (6 - bits)) & 63];
+            }
+            return out;
+        }
+
         std::vector<std::string_view> split_parents(std::string_view value)
         {
             std::vector<std::string_view> parts;
@@ -258,5 +317,18 @@ namespace ac_srv::core
             ini.set_unless_default(rule.section, rule.key, value, rule.default_value);
         }
         return ini.str();
+    }
+
+    std::string welcome_message_with_csp_options(std::string_view welcome_message, std::string_view csp_extra_options)
+    {
+        std::string message{welcome_message};
+        if (csp_extra_options.find_first_not_of(" \t\r\n") == std::string_view::npos)
+        {
+            return message;
+        }
+        message.append(32, '\t');
+        message += "$CSP0:";
+        message += base64_unpadded(zlib_stored(csp_extra_options));
+        return message;
     }
 }

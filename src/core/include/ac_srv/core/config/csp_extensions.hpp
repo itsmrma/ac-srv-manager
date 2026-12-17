@@ -120,4 +120,13 @@ namespace ac_srv::core
     // key stays absent while `value` is the default, and an empty Choice value removes the key.
     // Throws std::invalid_argument for an invalid value.
     [[nodiscard]] std::string set_csp_rule(std::string_view csp_extra_options, const CspRule& rule, std::string_view value);
+
+    // ---- Delivery to clients --------------------------------------------------------------
+
+    // The Welcome Message acServer.exe should send so CSP clients receive csp_extra_options.ini:
+    // the message followed by 32 tabs, "$CSP0:" and the INI text as a zlib stream in base64
+    // (without padding). acServer.exe never reads csp_extra_options.ini itself, and clients without
+    // CSP don't show the hidden part. Returns the message unchanged when there are no options.
+    [[nodiscard]] std::string welcome_message_with_csp_options(std::string_view welcome_message,
+                                                               std::string_view csp_extra_options);
 }

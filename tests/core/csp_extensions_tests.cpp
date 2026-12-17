@@ -158,3 +158,15 @@ TEST_CASE("Structured CSP edits reject unknown values", "[csp]")
     CHECK_THROWS_AS(ac_srv::core::set_csp_rule("", rule("PITS_SPEED_LIMITER", "SPEEDING_PENALTY"), "BAN"), std::invalid_argument);
     CHECK(ac_srv::core::find_csp_rule("EXTRA_RULES", "NOT_A_RULE") == nullptr);
 }
+
+TEST_CASE("csp_extra_options.ini reaches clients hidden at the end of the Welcome Message", "[csp]")
+{
+    // CSP reads the options from the Welcome Message: 32 tabs, "$CSP0:", then the zlib stream of
+    // the INI text in base64 without padding. Expected bytes from Python's zlib.compress(data, 0).
+    const std::string tabs(32, '\t');
+    CHECK(ac_srv::core::welcome_message_with_csp_options("Welcome!", "[EXTRA_RULES]\nALLOW_WRONG_WAY=1\n") ==
+          "Welcome!" + tabs + "$CSP0:eAEBIADf/1tFWFRSQV9SVUxFU10KQUxMT1dfV1JPTkdfV0FZPTEKoV4JZA");
+
+    // Without options the Welcome Message is left alone.
+    CHECK(ac_srv::core::welcome_message_with_csp_options("Welcome!", " \r\n") == "Welcome!");
+}
