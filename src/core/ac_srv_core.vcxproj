@@ -48,9 +48,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
+    <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
+    <ClCompile Include="src\shell_sections.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
