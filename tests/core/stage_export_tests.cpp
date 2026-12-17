@@ -5,7 +5,7 @@
 #include "library_fixtures.hpp"
 #include "zip_reader.hpp"
 
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
 #include <algorithm>
 #include <fstream>

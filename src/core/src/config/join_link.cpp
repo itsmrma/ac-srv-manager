@@ -3,20 +3,13 @@
 #include <algorithm>
 #include <string>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t\r\n");
-            if (first == std::string_view::npos)
-            {
-                return {};
-            }
-            return text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1);
-        }
-
+        using util::trim;
         // RFC 3986 percent-encoding of everything but unreserved characters.
         std::string percent_encode(std::string_view text)
         {

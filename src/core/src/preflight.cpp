@@ -8,9 +8,8 @@
 #include <ac_srv/core/config/mod_download_links.hpp>
 #include <ac_srv/core/config/server_settings.hpp>
 #include <ac_srv/core/library/content_queries.hpp>
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
-#include "config/ini_text.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -27,6 +26,8 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+
+#include "util/strings.hpp"
 
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "iphlpapi.lib")
@@ -105,24 +106,13 @@ namespace ac_srv::core
             {"UDP_PLUGIN_LOCAL_PORT", PortProtocol::Udp}, // 0 = no plugin
         }};
 
-        std::optional<int> to_int(std::string_view text)
-        {
-            int value = 0;
-            const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-            if (text.empty() || error != std::errc{} || end != text.data() + text.size())
-            {
-                return std::nullopt;
-            }
-            return value;
-        }
-
         // The ports a preset listens on; keys with an invalid value are left out.
         std::vector<Listener> listeners_of(std::string_view server_cfg)
         {
             std::vector<Listener> listeners;
             for (const auto& [key, protocol] : kPortKeys)
             {
-                const auto port = to_int(server_setting_value(server_cfg, key));
+                const auto port = util::parse_integer<int>(server_setting_value(server_cfg, key));
                 if (port && *port > 0 && *port <= 65535)
                 {
                     listeners.push_back({key, protocol, *port});
@@ -196,7 +186,7 @@ namespace ac_srv::core
 
             std::optional<int> max_clients() const
             {
-                return to_int(server_setting_value(m_config.server_cfg, "MAX_CLIENTS"));
+                return util::parse_integer<int>(server_setting_value(m_config.server_cfg, "MAX_CLIENTS"));
             }
 
             void check_settings()
@@ -396,7 +386,7 @@ namespace ac_srv::core
 
             void check_sessions()
             {
-                const detail::IniText ini{m_config.server_cfg};
+                const auto ini = IniDocument::parse(m_config.server_cfg);
                 bool any = false;
                 for (const auto section : {"BOOK", "PRACTICE", "QUALIFY"})
                 {
@@ -405,7 +395,7 @@ namespace ac_srv::core
                         continue;
                     }
                     any = true;
-                    if (detail::get_int(ini, section, "TIME", 0) <= 0)
+                    if (ini.get_int(section, "TIME", 0) <= 0)
                     {
                         add(SessionWithoutDuration, Error, ShellSection::Sessions, {section});
                     }
@@ -413,7 +403,7 @@ namespace ac_srv::core
                 if (ini.has_section("RACE"))
                 {
                     any = true;
-                    if (detail::get_int(ini, "RACE", "LAPS", 0) <= 0 && detail::get_int(ini, "RACE", "TIME", 0) <= 0)
+                    if (ini.get_int("RACE", "LAPS", 0) <= 0 && ini.get_int("RACE", "TIME", 0) <= 0)
                     {
                         add(RaceWithoutLength, Error, ShellSection::Sessions);
                     }
@@ -422,7 +412,7 @@ namespace ac_srv::core
                 {
                     add(NoSessions, Error, ShellSection::Sessions);
                 }
-                if (ini.has_section("BOOK") && detail::get_int(ini, "SERVER", "PICKUP_MODE_ENABLED", 1) != 0)
+                if (ini.has_section("BOOK") && ini.get_int("SERVER", "PICKUP_MODE_ENABLED", 1) != 0)
                 {
                     add(BookingIgnoredInPickupMode, Warning, ShellSection::Sessions);
                 }

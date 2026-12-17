@@ -37,7 +37,7 @@ TEST_CASE("Realism & Rules values are read from a new Server Preset, with defaul
     CHECK(realism_rule_value(server_cfg, "FORCE_VIRTUAL_MIRROR") == "1");
     CHECK(realism_rule_value(server_cfg, "TYRE_WEAR_RATE") == "100");
     CHECK(realism_rule_value(server_cfg, "BLACKLIST_MODE") == "1");
-    CHECK(realism_rule_value(server_cfg, "MAX_CONTACTS_PER_KM") == "-1"); // absent
+    CHECK(realism_rule_value(server_cfg, "MAX_CONTACTS_PER_KM") == "5"); // absent: acServer falls back to 5
     CHECK(realism_rule_value(server_cfg, "RACE_GAS_PENALTY_DISABLED") == "0"); // absent
 }
 
@@ -68,7 +68,7 @@ TEST_CASE("Every Realism & Rules setting survives a round trip through server_cf
 TEST_CASE("Setting a rule rewrites only its line", "[rules]")
 {
     const std::string original = "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 1\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n";
-    CHECK(set_realism_rule(original, "ABS_ALLOWED", "0") == "[SERVER]\r\nNAME=x\r\nABS_ALLOWED =0\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n");
+    CHECK(set_realism_rule(original, "ABS_ALLOWED", "0") == "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 0\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n");
     CHECK(set_realism_rule(original, "VOTE_DURATION", "25") ==
           "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 1\r\nCUSTOM=1\r\nVOTE_DURATION=25\r\n\r\n[RACE]\r\nLAPS=5\r\n");
 }
@@ -91,6 +91,8 @@ TEST_CASE("Realism & Rules values are validated against the rule", "[rules]")
     CHECK_FALSE(is_valid_realism_value(damage, ""));
 
     CHECK(is_valid_realism_value(*find_realism_rule("MAX_CONTACTS_PER_KM"), "-1"));
+    CHECK(is_valid_realism_value(*find_realism_rule("MAX_CONTACTS_PER_KM"), "255")); // acServer: "max 255"
+    CHECK_FALSE(is_valid_realism_value(*find_realism_rule("MAX_CONTACTS_PER_KM"), "256"));
     CHECK(find_realism_rule("NAME") == nullptr);
 
     const auto server_cfg = default_preset_config("Test").server_cfg;

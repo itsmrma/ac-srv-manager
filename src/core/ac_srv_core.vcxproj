@@ -33,7 +33,7 @@
     <ClCompile>
       <TreatWarningAsError>true</TreatWarningAsError>
       <!-- Vendored header-only/amalgamated dependencies used by the implementation only. -->
-      <AdditionalIncludeDirectories>$(AcSrvRoot)third_party\nlohmann_json\include;$(AcSrvRoot)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)src;$(AcSrvRoot)third_party\nlohmann_json\include;$(AcSrvRoot)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
@@ -68,6 +68,8 @@
     <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
     <ClInclude Include="include\ac_srv\core\library\mod_library.hpp" />
     <ClInclude Include="include\ac_srv\core\library\tolerant_json.hpp" />
+    <ClInclude Include="src\util\files.hpp" />
+    <ClInclude Include="src\util\strings.hpp" />
     <ClInclude Include="src\library\car_data.hpp" />
     <ClInclude Include="src\library\content_scanner.hpp" />
     <ClInclude Include="src\library\library_cache.hpp" />
@@ -112,8 +114,6 @@
     <ClCompile Include="src\entry_list_generator.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
-    <ClInclude Include="src\config\ini_text.hpp" />
-    <ClCompile Include="src\config\ini_text.cpp" />
     <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
     <ClCompile Include="src\config\session_schedule.cpp" />
     <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />
@@ -122,7 +122,7 @@
     <ClCompile Include="src\config\realism_rules.cpp" />
   </ItemGroup>
   <ItemGroup Label="Preflight, Import, Stage &amp; Export">
-    <ClInclude Include="include\ac_srv\core\stage_export.hpp" />
+    <ClInclude Include="include\ac_srv\core\stage\stage_export.hpp" />
     <ClCompile Include="src\stage\stage_export.cpp" />
     <ClInclude Include="src\stage\zip_writer.hpp" />
     <ClCompile Include="src\stage\zip_writer.cpp" />

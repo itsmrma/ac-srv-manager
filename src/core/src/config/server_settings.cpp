@@ -6,6 +6,8 @@
 #include <array>
 #include <charconv>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
@@ -29,6 +31,8 @@ namespace ac_srv::core
             ServerSetting{"SEND_BUFFER_SIZE", Network, Integer, "0", 0, kMaxBuffer},
             ServerSetting{"RECV_BUFFER_SIZE", Network, Integer, "0", 0, kMaxBuffer},
             ServerSetting{"SLEEP_TIME", Network, Integer, "1", 0, 1000},
+            ServerSetting{"NUM_THREADS", Network, Integer, "2", 1, 64},
+            ServerSetting{"MAX_BALLAST_KG", Network, Integer, "0", 0, 1000},
             ServerSetting{"AUTH_PLUGIN_ADDRESS", Plugins, Text, "", 0, 0},
             ServerSetting{"UDP_PLUGIN_LOCAL_PORT", Plugins, Integer, "0", 0, kMaxPort},
             ServerSetting{"UDP_PLUGIN_ADDRESS", Plugins, Endpoint, "", 0, 0},
@@ -42,9 +46,8 @@ namespace ac_srv::core
             {
                 return false;
             }
-            std::int64_t value{};
-            const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-            return error == std::errc{} && end == text.data() + text.size() && value >= min && value <= max;
+            const auto value = util::parse_integer<std::int64_t>(text);
+            return value && *value >= min && *value <= max;
         }
 
         bool is_endpoint(std::string_view text)

@@ -12,6 +12,8 @@
 #include <string_view>
 #include <system_error>
 
+#include "util/files.hpp"
+
 namespace ac_srv::core::library
 {
     namespace fs = std::filesystem;
@@ -41,15 +43,6 @@ namespace ac_srv::core::library
                 if (it->is_directory(ec)) ++count;
             }
             return count;
-        }
-
-        std::optional<std::string> read_text(const fs::path& file)
-        {
-            std::ifstream in{file, std::ios::binary};
-            if (!in) return std::nullopt;
-            std::ostringstream text;
-            text << in.rdbuf();
-            return text.str();
         }
 
         fs::path utf8_path(const std::string& text)
@@ -212,7 +205,7 @@ namespace ac_srv::core::library
             libraries.push_back(steam_path);
             for (const auto* vdf : {"steamapps/libraryfolders.vdf", "config/libraryfolders.vdf"})
             {
-                if (const auto text = read_text(steam_path / vdf))
+                if (const auto text = util::read_file(steam_path / vdf))
                 {
                     std::ranges::move(library_folders_from_vdf(*text), std::back_inserter(libraries));
                 }
@@ -233,7 +226,7 @@ namespace ac_srv::core::library
         {
             const auto steamapps = library / "steamapps";
             const auto manifest = steamapps / ("appmanifest_" + std::string{kAssettoCorsaAppId} + ".acf");
-            if (const auto acf = read_text(manifest))
+            if (const auto acf = util::read_file(manifest))
             {
                 if (const auto dir = manifest_install_dir(*acf); dir && !dir->empty())
                 {

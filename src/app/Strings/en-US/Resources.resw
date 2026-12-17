@@ -372,6 +372,18 @@
   <data name="Server_SLEEP_TIME_Description" xml:space="preserve">
     <value>Pause of the server loop between updates. Keep 1 unless you know you need more.</value>
   </data>
+  <data name="Server_NUM_THREADS" xml:space="preserve">
+    <value>Server threads</value>
+  </data>
+  <data name="Server_NUM_THREADS_Description" xml:space="preserve">
+    <value>Number of threads acServer uses for networking. Raise it only for large grids (NUM_THREADS).</value>
+  </data>
+  <data name="Server_MAX_BALLAST_KG" xml:space="preserve">
+    <value>Maximum ballast (kg)</value>
+  </data>
+  <data name="Server_MAX_BALLAST_KG_Description" xml:space="preserve">
+    <value>Largest ballast in kilograms an entry may be given. The stock server preset ships with 0 (MAX_BALLAST_KG).</value>
+  </data>
   <data name="Server_AUTH_PLUGIN_ADDRESS" xml:space="preserve">
     <value>Auth plugin URL</value>
   </data>
@@ -668,7 +680,7 @@
     <value>Maximum contacts per km</value>
   </data>
   <data name="Rules_Contacts_Description" xml:space="preserve">
-    <value>Contacts per kilometre before a driver is kicked; -1 disables the limit (MAX_CONTACTS_PER_KM).</value>
+    <value>Contacts per kilometre before a driver is kicked; -1 disables the limit, and acServer uses 5 when the key is absent (MAX_CONTACTS_PER_KM).</value>
   </data>
   <data name="Rules_GasPenalty_Label" xml:space="preserve">
     <value>Disable gas cut penalty</value>

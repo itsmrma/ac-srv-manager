@@ -40,6 +40,10 @@ namespace ac_srv::core
     {
     public:
         virtual ~ChildProcess() = default;
+        // Asks the process to shut down by itself (CTRL+C on its console, on Windows). Returns false when
+        // no such request could be delivered; the process then needs terminate(). `exited` follows
+        // once it complies.
+        virtual bool request_exit() { return false; }
         // Ends the process (and anything it started); `exited` follows, possibly before this returns.
         virtual void terminate() = 0;
     };
@@ -99,6 +103,8 @@ namespace ac_srv::core
         // The HTTP adapter polling each instance's INFO endpoint; null uses the Winsock client.
         std::shared_ptr<HttpClient> http;
         std::chrono::milliseconds poll_interval{2000};
+        // How long stop() lets acServer end by itself after a request_exit() before it is killed.
+        std::chrono::milliseconds stop_grace{4000};
     };
 
     // Supervises concurrent Server Instances, one per Server Preset (ADR 0002). Starting a preset

@@ -48,6 +48,9 @@ namespace
         std::atomic<bool> terminated{false};
         std::atomic<bool> exited{false};
         bool async_exit = false; // terminate() lets the exit arrive later from another thread
+        bool supports_exit_request = false; // request_exit() can be delivered
+        bool honors_exit_request = false;   // ...and the process then ends by itself
+        std::atomic<bool> exit_requested{false};
         std::thread exit_thread;
 
         void print(ConsoleSource source, std::string_view text) { events.output(source, text); }
@@ -71,6 +74,20 @@ namespace
             {
                 m_process->exit_thread.join();
             }
+        }
+
+        bool request_exit() override
+        {
+            if (!m_process->supports_exit_request)
+            {
+                return false;
+            }
+            m_process->exit_requested = true;
+            if (m_process->honors_exit_request)
+            {
+                m_process->exit(0);
+            }
+            return true;
         }
 
         void terminate() override
@@ -98,6 +115,8 @@ namespace
         std::vector<std::shared_ptr<FakeProcess>> launched;
         bool fail = false;
         bool async_exit = false;
+        bool supports_exit_request = false;
+        bool honors_exit_request = false;
     };
 
     class FakeLauncher : public ac_srv::core::ProcessLauncher
@@ -115,6 +134,8 @@ namespace
             process->spec = spec;
             process->events = std::move(events);
             process->async_exit = m_state->async_exit;
+            process->supports_exit_request = m_state->supports_exit_request;
+            process->honors_exit_request = m_state->honors_exit_request;
             m_state->launched.push_back(process);
             return std::make_unique<FakeChild>(process);
         }
@@ -764,12 +785,73 @@ TEST_CASE("The Win32 launcher delivers a real child process's stdout, stderr and
     CHECK(run.exit_code == 7);
 }
 
+TEST_CASE("Stopping a Server Instance first asks acServer to exit and only kills it when it does not follow", "[runtime]")
+{
+    Fixture f;
+    f.processes->supports_exit_request = true;
+
+    SECTION("a process that follows the request is not terminated")
+    {
+        f.processes->honors_exit_request = true;
+        f.runtime.start(f.launch("club", "Club Race"));
+
+        f.runtime.stop("club");
+
+        CHECK(f.processes->launched[0]->exit_requested);
+        CHECK_FALSE(f.processes->launched[0]->terminated);
+        CHECK(f.runtime.state("club").status == InstanceStatus::Stopped);
+        CHECK(f.runtime.state("club").error.empty());
+    }
+
+    SECTION("a process that ignores the request is terminated after the grace period")
+    {
+        ServerRuntime impatient{std::make_unique<FakeLauncher>(f.processes),
+                                ac_srv::core::RuntimeOptions{nullptr, std::chrono::milliseconds{2000}, std::chrono::milliseconds{50}}};
+        impatient.start(f.launch("club", "Club Race"));
+
+        impatient.stop("club");
+
+        CHECK(f.processes->launched[0]->exit_requested);
+        CHECK(f.processes->launched[0]->terminated);
+        CHECK(impatient.state("club").status == InstanceStatus::Stopped);
+    }
+}
+
+TEST_CASE("The Win32 launcher asks a real child process to exit with CTRL+C", "[runtime][process]")
+{
+    TempDir work;
+    auto launcher = ac_srv::core::make_process_launcher();
+    RecordedRun run;
+    auto child = launcher->launch({command_interpreter(), {"/d", "/c", "echo started & ping -t 127.0.0.1 > nul"}, work.path()},
+                                  run.events());
+
+    // Wait until the child runs, so its console exists.
+    for (int i = 0; i < 200; ++i)
+    {
+        {
+            std::scoped_lock lock{run.mutex};
+            if (run.out.find("started") != std::string::npos)
+            {
+                break;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds{50});
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds{300});
+
+    const auto begin = std::chrono::steady_clock::now();
+    CHECK(child->request_exit());
+    REQUIRE(run.wait(std::chrono::seconds{20}));
+    CHECK(std::chrono::steady_clock::now() - begin < std::chrono::seconds{10});
+    // The interrupt ended it by itself, not through the Job Object kill (exit code 1).
+    CHECK(run.exit_code != 1);
+}
 TEST_CASE("The Win32 launcher terminates a real child process on request", "[runtime][process]")
 {
     TempDir work;
     auto launcher = ac_srv::core::make_process_launcher();
     RecordedRun run;
-    auto child = launcher->launch({command_interpreter(), {"/d", "/c", "echo started & ping -n 60 127.0.0.1 > nul"}, work.path()},
+    auto child = launcher->launch({"C:\\Windows\\System32\\ping.exe", {"/d", "/c", "echo started & ping -n 60 127.0.0.1 > nul"}, work.path()},
                                   run.events());
 
     const auto begin = std::chrono::steady_clock::now();

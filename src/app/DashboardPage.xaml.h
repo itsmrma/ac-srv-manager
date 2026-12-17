@@ -4,7 +4,7 @@
 #include "PresetSession.h"
 
 #include <ac_srv/core/preset_import.hpp>
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
 namespace winrt::AcSrvApp::implementation
 {

@@ -39,7 +39,7 @@ TEST_CASE("General & Network settings cover identity, access, network, buffer an
 
     CHECK(identity == std::vector<std::string>{"NAME", "PASSWORD", "ADMIN_PASSWORD", "REGISTER_TO_LOBBY", "MAX_CLIENTS"});
     CHECK(network == std::vector<std::string>{"UDP_PORT", "TCP_PORT", "HTTP_PORT", "CLIENT_SEND_INTERVAL_HZ",
-                                              "SEND_BUFFER_SIZE", "RECV_BUFFER_SIZE", "SLEEP_TIME"});
+                                              "SEND_BUFFER_SIZE", "RECV_BUFFER_SIZE", "SLEEP_TIME", "NUM_THREADS", "MAX_BALLAST_KG"});
     CHECK(plugins == std::vector<std::string>{"AUTH_PLUGIN_ADDRESS", "UDP_PLUGIN_LOCAL_PORT", "UDP_PLUGIN_ADDRESS"});
     CHECK(find_server_setting("TRACK") == nullptr);
 }
@@ -55,6 +55,8 @@ TEST_CASE("A setting reads its [SERVER] value, or the acServer default when the 
     CHECK(server_setting_value(cfg, "HTTP_PORT") == "8081");
     CHECK(server_setting_value(cfg, "CLIENT_SEND_INTERVAL_HZ") == "18");
     CHECK(server_setting_value(cfg, "SLEEP_TIME") == "1");
+    CHECK(server_setting_value(cfg, "NUM_THREADS") == "2");
+    CHECK(server_setting_value(cfg, "MAX_BALLAST_KG") == "0");
     CHECK(server_setting_value(cfg, "REGISTER_TO_LOBBY") == "1");
     CHECK(server_setting_value(cfg, "SEND_BUFFER_SIZE") == "0");
     CHECK(server_setting_value(cfg, "UDP_PLUGIN_LOCAL_PORT") == "0");
@@ -74,6 +76,14 @@ TEST_CASE("Setting values are validated per kind and range", "[server-settings]"
     CHECK_FALSE(valid("MAX_CLIENTS", "0"));
     CHECK(valid("MAX_CLIENTS", "24"));
     CHECK_FALSE(valid("CLIENT_SEND_INTERVAL_HZ", "61"));
+
+    CHECK(valid("NUM_THREADS", "2"));
+    CHECK_FALSE(valid("NUM_THREADS", "0"));
+    CHECK_FALSE(valid("NUM_THREADS", "65"));
+    CHECK(valid("MAX_BALLAST_KG", "0"));
+    CHECK(valid("MAX_BALLAST_KG", "150"));
+    CHECK_FALSE(valid("MAX_BALLAST_KG", "-5"));
+    CHECK_FALSE(valid("MAX_BALLAST_KG", "1001"));
 
     CHECK(valid("REGISTER_TO_LOBBY", "0"));
     CHECK(valid("REGISTER_TO_LOBBY", "1"));

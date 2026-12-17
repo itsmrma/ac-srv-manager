@@ -4,24 +4,18 @@
 #include <charconv>
 #include <cstdint>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::trim;
         // SteamID64 of individual accounts: universe 1, type 1, instance 1, 32-bit account
         // number above 0 (76561197960265728 + account number).
         constexpr std::uint64_t kFirstIndividual = 76561197960265729ULL;
         constexpr std::uint64_t kLastIndividual = 76561202255233023ULL;
 
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t\r\n");
-            if (first == std::string_view::npos)
-            {
-                return {};
-            }
-            return text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1);
-        }
     }
 
     bool is_valid_steam64_guid(std::string_view text)

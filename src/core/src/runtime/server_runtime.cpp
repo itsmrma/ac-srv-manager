@@ -2,7 +2,7 @@
 
 #include <ac_srv/core/config/blacklist.hpp>
 #include <ac_srv/core/config/server_settings.hpp>
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
 #include <chrono>
 #include <condition_variable>
@@ -10,6 +10,8 @@
 #include <sstream>
 #include <map>
 #include <mutex>
+
+#include "util/files.hpp"
 
 namespace fs = std::filesystem;
 
@@ -267,7 +269,25 @@ namespace ac_srv::core
             generation = it->second.generation;
         }
 
-        child->terminate();
+        // Ask for a clean shutdown first; kill the process (and its job) only when it does not follow.
+        if (child->request_exit())
+        {
+            std::unique_lock lock{shared.mutex};
+            auto& inst = shared.instance(preset_id);
+            shared.process_ended.wait_for(lock, shared.options.stop_grace, [&] {
+                return inst.generation != generation || inst.state.status != InstanceStatus::Running;
+            });
+        }
+        bool still_running = true;
+        {
+            std::scoped_lock lock{shared.mutex};
+            const auto& inst = shared.instance(preset_id);
+            still_running = inst.generation == generation && inst.state.status == InstanceStatus::Running;
+        }
+        if (still_running)
+        {
+            child->terminate();
+        }
 
         std::unique_ptr<ChildProcess> ended;
         std::shared_ptr<LiveMonitor> dropped_monitor;
@@ -438,14 +458,7 @@ namespace ac_srv::core
 
         // The active stage: acServer reads blacklist.txt from its working directory.
         const auto stage = state(preset_id).stage / "blacklist.txt";
-        std::string current;
-        {
-            std::ifstream in{stage, std::ios::binary};
-            std::ostringstream text;
-            text << in.rdbuf();
-            current = text.str();
-        }
-        auto staged = Blacklist::parse(current);
+        auto staged = Blacklist::parse(util::read_file(stage).value_or(""));
         staged.add(*guid);
         {
             std::ofstream out{stage, std::ios::binary | std::ios::trunc};

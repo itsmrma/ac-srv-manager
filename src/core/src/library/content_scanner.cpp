@@ -13,12 +13,17 @@
 #include <optional>
 #include <system_error>
 
+#include "util/strings.hpp"
+
+#include "util/files.hpp"
+
 namespace ac_srv::core::library::detail
 {
     namespace fs = std::filesystem;
 
     namespace
     {
+        using util::trim;
         bool path_exists(const fs::path& p)
         {
             std::error_code ec;
@@ -101,7 +106,7 @@ namespace ac_srv::core::library::detail
         // Reads a metadata JSON file tolerantly, recording problems on diagnostics.
         nlohmann::json read_metadata(const fs::path& file, std::vector<LibraryDiagnostic>& diagnostics)
         {
-            const auto bytes = read_file(file);
+            const auto bytes = util::read_file(file);
             if (!bytes)
             {
                 diagnostics.push_back({file, "metadata file is missing; using the folder name"});
@@ -185,14 +190,6 @@ namespace ac_srv::core::library::detail
             return layout;
         }
 
-        std::string trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t\r\n");
-            if (first == std::string_view::npos) return {};
-            const auto last = text.find_last_not_of(" \t\r\n");
-            return std::string{text.substr(first, last - first + 1)};
-        }
-
         // NAME= of the [LAUNCHER] section of weather.ini, without its ';' comment.
         std::optional<std::string> launcher_name(std::string_view ini)
         {
@@ -212,7 +209,7 @@ namespace ac_srv::core::library::detail
                     auto value = std::string_view{line}.substr(5);
                     value = value.substr(0, value.find(';'));
                     auto name = trim(value);
-                    if (!name.empty()) return name;
+                    if (!name.empty()) return std::string{name};
                 }
             }
             return std::nullopt;
@@ -345,7 +342,7 @@ namespace ac_srv::core::library::detail
         WeatherProfile weather;
         weather.id = id;
         weather.name = id;
-        if (const auto ini = read_file(ini_file))
+        if (const auto ini = util::read_file(ini_file))
         {
             if (const auto name = launcher_name(*ini))
             {

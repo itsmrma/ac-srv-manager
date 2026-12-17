@@ -8,6 +8,8 @@
 #include <string_view>
 #include <utility>
 
+#include "util/files.hpp"
+
 namespace ac_srv::core
 {
     namespace
@@ -22,7 +24,7 @@ namespace ac_srv::core
 
         nlohmann::json read_settings(const std::filesystem::path& file)
         {
-            const auto bytes = library::detail::read_file(file);
+            const auto bytes = util::read_file(file);
             if (!bytes)
             {
                 return nlohmann::json::object();

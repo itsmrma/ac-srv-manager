@@ -10,15 +10,6 @@ namespace ac_srv::core::library::detail
 {
     namespace fs = std::filesystem;
 
-    std::optional<std::string> read_file(const fs::path& file)
-    {
-        std::ifstream in{file, std::ios::binary};
-        if (!in) return std::nullopt;
-        std::ostringstream bytes;
-        bytes << in.rdbuf();
-        return std::move(bytes).str();
-    }
-
     void write_file_atomically(const fs::path& file, std::string_view bytes)
     {
         if (file.has_parent_path()) fs::create_directories(file.parent_path());

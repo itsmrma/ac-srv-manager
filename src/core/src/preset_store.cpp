@@ -11,12 +11,17 @@
 #include <system_error>
 #include <utility>
 
+#include "util/strings.hpp"
+
+#include "util/files.hpp"
+
 namespace fs = std::filesystem;
 
 namespace ac_srv::core
 {
     namespace
     {
+        using util::to_lower;
         constexpr std::array kPresetFiles{
             PresetFile{"server_cfg.ini", &PresetConfig::server_cfg},
             PresetFile{"entry_list.ini", &PresetConfig::entry_list},
@@ -34,18 +39,6 @@ namespace ac_srv::core
         constexpr std::string_view kLastSelectedKey = "LAST_SELECTED=";
 
         // ---- files -------------------------------------------------------------------
-
-        std::string read_text(const fs::path& path)
-        {
-            std::ifstream in{path, std::ios::binary};
-            if (!in)
-            {
-                return {};
-            }
-            std::ostringstream text;
-            text << in.rdbuf();
-            return std::move(text).str();
-        }
 
         // Writes the whole file to a sibling temporary file, then renames it over the
         // target, so readers (and a crash) see either the old or the new content.
@@ -77,7 +70,7 @@ namespace ac_srv::core
             PresetConfig config;
             for (const auto& file : kPresetFiles)
             {
-                config.*file.text = read_text(dir / file.file_name);
+                config.*file.text = util::read_file(dir / file.file_name).value_or("");
             }
             return config;
         }
@@ -88,7 +81,7 @@ namespace ac_srv::core
             {
                 const auto path = dir / file.file_name;
                 const auto& text = config.*file.text;
-                if (!fs::exists(path) || read_text(path) != text)
+                if (!fs::exists(path) || util::read_file(path).value_or("") != text)
                 {
                     write_text_atomically(path, text);
                 }
@@ -198,14 +191,6 @@ namespace ac_srv::core
             return slug.empty() ? std::string{"preset"} : slug;
         }
 
-        std::string to_lower_ascii(std::string_view text)
-        {
-            std::string lower{text};
-            std::ranges::transform(lower, lower.begin(), [](char c) {
-                return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-            });
-            return lower;
-        }
     }
 
     std::span<const PresetFile> preset_files() noexcept
@@ -250,6 +235,8 @@ namespace ac_srv::core
                             "FORCE_VIRTUAL_MIRROR=1\n"
                             "REGISTER_TO_LOBBY=1\n"
                             "MAX_CLIENTS=18\n"
+                            "NUM_THREADS=2\n"
+                            "MAX_BALLAST_KG=0\n"
                             "UDP_PLUGIN_LOCAL_PORT=0\n"
                             "UDP_PLUGIN_ADDRESS=\n"
                             "AUTH_PLUGIN_ADDRESS=\n"
@@ -336,11 +323,11 @@ namespace ac_srv::core
             {
                 continue;
             }
-            presets.push_back({id, value_of(read_text(entry.path() / kMetadataFile), kNameKey), is_modified(id)});
+            presets.push_back({id, value_of(util::read_file(entry.path() / kMetadataFile).value_or(""), kNameKey), is_modified(id)});
         }
         std::ranges::sort(presets, [](const PresetSummary& a, const PresetSummary& b) {
-            const auto la = to_lower_ascii(a.name);
-            const auto lb = to_lower_ascii(b.name);
+            const auto la = to_lower(a.name);
+            const auto lb = to_lower(b.name);
             return la != lb ? la < lb : a.id < b.id;
         });
         return presets;
@@ -462,7 +449,7 @@ namespace ac_srv::core
 
     std::optional<std::string> PresetStore::last_selected() const
     {
-        auto id = value_of(read_text(m_root / kStateFile), kLastSelectedKey);
+        auto id = value_of(util::read_file(m_root / kStateFile).value_or(""), kLastSelectedKey);
         if (!is_valid_id(id) || !fs::is_regular_file(m_root / id / kMetadataFile))
         {
             return std::nullopt;

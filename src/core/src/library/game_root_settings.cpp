@@ -6,6 +6,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "util/files.hpp"
+
 namespace ac_srv::core::library
 {
     namespace
@@ -14,7 +16,7 @@ namespace ac_srv::core::library
 
         nlohmann::json read_settings(const std::filesystem::path& settings_file)
         {
-            const auto bytes = detail::read_file(settings_file);
+            const auto bytes = util::read_file(settings_file);
             if (!bytes) return nlohmann::json::object();
             auto settings = nlohmann::json::parse(*bytes, nullptr, /*allow_exceptions*/ false);
             return settings.is_object() ? settings : nlohmann::json::object();

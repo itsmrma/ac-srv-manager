@@ -10,6 +10,7 @@
 #include <windows.h>
 
 #include <array>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -122,6 +123,50 @@ namespace ac_srv::core
             line += L'"';
         }
 
+        // Delivers CTRL+C to the child, which runs on a console of its own (hidden), so nothing else
+        // receives it. Only a console can send it, so this process lends itself to the child's
+        // console for a moment and then returns to the console it had (a GUI application has none).
+        bool send_console_interrupt(DWORD process_id)
+        {
+            static std::mutex console_mutex;
+            std::scoped_lock lock{console_mutex};
+
+            DWORD own_console_peers[16]{};
+            const DWORD peer_count = GetConsoleProcessList(own_console_peers, 16);
+            DWORD peer = 0;
+            for (DWORD i = 0; i < peer_count && i < 16; ++i)
+            {
+                if (own_console_peers[i] != GetCurrentProcessId())
+                {
+                    peer = own_console_peers[i];
+                }
+            }
+
+            FreeConsole();
+            bool sent = false;
+            // A child that has only just started has not connected to its console yet.
+            bool attached = AttachConsole(process_id) != 0;
+            for (int retry = 0; !attached && GetLastError() == ERROR_INVALID_HANDLE && retry < 25; ++retry)
+            {
+                Sleep(20);
+                attached = AttachConsole(process_id) != 0;
+            }
+            if (attached)
+            {
+                SetConsoleCtrlHandler(nullptr, TRUE); // do not take the interrupt ourselves
+                sent = GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0) != 0;
+                // The event reaches this process too, asynchronously; stay ignoring until it did.
+                Sleep(100);
+                FreeConsole();
+                SetConsoleCtrlHandler(nullptr, FALSE);
+            }
+            if (peer != 0)
+            {
+                AttachConsole(peer);
+            }
+            return sent;
+        }
+
         class Win32Child final : public ChildProcess
         {
         public:
@@ -139,6 +184,8 @@ namespace ac_srv::core
                     m_waiter.join();
                 }
             }
+
+            bool request_exit() override { return send_console_interrupt(GetProcessId(m_process.get())); }
 
             void terminate() override { TerminateJobObject(m_job.get(), 1); }
 
@@ -216,7 +263,8 @@ namespace ac_srv::core
 
                 STARTUPINFOEXW startup{};
                 startup.StartupInfo.cb = sizeof(startup);
-                startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+                startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+                startup.StartupInfo.wShowWindow = SW_HIDE;
                 startup.StartupInfo.hStdInput = input.get();
                 startup.StartupInfo.hStdOutput = out_write.get();
                 startup.StartupInfo.hStdError = err_write.get();
@@ -233,7 +281,7 @@ namespace ac_srv::core
                 const auto directory = spec.working_directory.wstring();
                 PROCESS_INFORMATION info{};
                 if (!CreateProcessW(executable.c_str(), command_line.data(), nullptr, nullptr, TRUE,
-                                    CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT,
+                                    CREATE_NEW_CONSOLE | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT,
                                     nullptr, directory.empty() ? nullptr : directory.c_str(), &startup.StartupInfo, &info))
                 {
                     fail("Cannot start " + narrow(executable));

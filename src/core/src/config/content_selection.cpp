@@ -6,26 +6,15 @@
 #include <algorithm>
 #include <cctype>
 
+#include "util/strings.hpp"
+
 namespace ac_srv::core
 {
     namespace
     {
+        using util::iequals;
+        using util::trim;
         constexpr std::string_view kSection = "SERVER";
-
-        bool iequals(std::string_view a, std::string_view b)
-        {
-            return std::ranges::equal(a, b, [](char x, char y) {
-                return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
-            });
-        }
-
-        std::string_view trim(std::string_view text)
-        {
-            const auto first = text.find_first_not_of(" \t");
-            if (first == std::string_view::npos) return {};
-            const auto last = text.find_last_not_of(" \t");
-            return text.substr(first, last - first + 1);
-        }
 
         std::vector<std::string> split_list(std::string_view value)
         {
