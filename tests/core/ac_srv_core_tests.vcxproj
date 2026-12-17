@@ -59,6 +59,9 @@
     <ClCompile Include="blacklist_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="join_link_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(AcSrvRoot)third_party\catch2\catch_amalgamated.cpp">

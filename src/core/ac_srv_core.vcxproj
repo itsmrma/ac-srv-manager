@@ -53,6 +53,8 @@
     <ClCompile Include="src\config\server_settings.cpp" />
     <ClInclude Include="include\ac_srv\core\config\blacklist.hpp" />
     <ClCompile Include="src\config\blacklist.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\join_link.hpp" />
+    <ClCompile Include="src\config\join_link.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
