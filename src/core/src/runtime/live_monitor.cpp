@@ -417,6 +417,7 @@ namespace ac_srv::core
     void LiveMonitor::kick(int car_id) { m_impl->relay->send_to_server(encode_kick_user(static_cast<std::uint8_t>(car_id))); }
     void LiveMonitor::next_session() { m_impl->relay->send_to_server(encode_next_session()); }
     void LiveMonitor::restart_session() { m_impl->relay->send_to_server(encode_restart_session()); }
+    void LiveMonitor::admin_command(std::string_view command) { m_impl->relay->send_to_server(encode_admin_command(command)); }
 
     std::optional<std::string> LiveMonitor::driver_guid(int car_id) const
     {

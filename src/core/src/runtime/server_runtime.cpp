@@ -1,9 +1,13 @@
 #include <ac_srv/core/runtime/server_runtime.hpp>
 
+#include <ac_srv/core/config/blacklist.hpp>
+#include <ac_srv/core/config/server_settings.hpp>
 #include <ac_srv/core/stage_export.hpp>
 
 #include <chrono>
 #include <condition_variable>
+#include <fstream>
+#include <sstream>
 #include <map>
 #include <mutex>
 
@@ -21,11 +25,25 @@ namespace ac_srv::core
             return {text.begin(), text.end()};
         }
 
+        unsigned parse_port(const std::string& text)
+        {
+            unsigned value = 0;
+            for (const char c : text)
+            {
+                if (c < '0' || c > '9' || (value = value * 10 + static_cast<unsigned>(c - '0')) > 65535)
+                {
+                    return 0;
+                }
+            }
+            return value;
+        }
+
         struct Instance
         {
             InstanceState state;
             std::shared_ptr<ConsoleStream> console = std::make_shared<ConsoleStream>();
             std::unique_ptr<ChildProcess> process;
+            std::shared_ptr<LiveMonitor> monitor; // alive while the process runs
             std::uint64_t generation = 0; // identifies the current process in its events
             bool starting = false;        // a start is staging or launching
             bool stop_requested = false;
@@ -35,6 +53,7 @@ namespace ac_srv::core
     struct ServerRuntime::Shared
     {
         std::unique_ptr<ProcessLauncher> launcher;
+        RuntimeOptions options;
         mutable std::mutex mutex;
         std::condition_variable process_ended;
         std::map<std::string, Instance, std::less<>> instances;
@@ -65,6 +84,7 @@ namespace ac_srv::core
 
         void on_exit(const std::string& id, std::uint64_t generation, int code)
         {
+            std::shared_ptr<LiveMonitor> ended_monitor;
             {
                 std::scoped_lock lock{mutex};
                 auto& inst = instance(id);
@@ -72,6 +92,7 @@ namespace ac_srv::core
                 {
                     return;
                 }
+                ended_monitor = std::move(inst.monitor);
                 inst.console->flush();
                 inst.state.exit_code = code;
                 if (inst.stop_requested)
@@ -87,16 +108,19 @@ namespace ac_srv::core
                 }
                 process_ended.notify_all();
             }
+            ended_monitor.reset(); // frees the relay's loopback ports
             notify(id);
         }
 
         // Records a failed start and lets listeners know.
         void fail(const std::string& id, std::string error)
         {
+            std::shared_ptr<LiveMonitor> dropped;
             {
                 std::scoped_lock lock{mutex};
                 auto& inst = instance(id);
                 inst.starting = false;
+                dropped = std::move(inst.monitor);
                 inst.state.status = InstanceStatus::Error;
                 inst.state.error = std::move(error);
                 inst.console->append_line(ConsoleSource::Manager, "Error: " + inst.state.error);
@@ -105,23 +129,32 @@ namespace ac_srv::core
         }
     };
 
-    ServerRuntime::ServerRuntime(std::unique_ptr<ProcessLauncher> launcher) : m_shared{std::make_shared<Shared>()}
+    ServerRuntime::ServerRuntime(std::unique_ptr<ProcessLauncher> launcher, RuntimeOptions options)
+        : m_shared{std::make_shared<Shared>()}
     {
         m_shared->launcher = std::move(launcher);
+        m_shared->options = std::move(options);
+        if (!m_shared->options.http)
+        {
+            m_shared->options.http = make_http_client();
+        }
     }
 
     ServerRuntime::~ServerRuntime()
     {
         stop_all();
         std::vector<std::unique_ptr<ChildProcess>> processes;
+        std::vector<std::shared_ptr<LiveMonitor>> monitors;
         {
             std::scoped_lock lock{m_shared->mutex};
             m_shared->listener = nullptr;
             for (auto& [id, inst] : m_shared->instances)
             {
                 processes.push_back(std::move(inst.process));
+                monitors.push_back(std::move(inst.monitor));
             }
         }
+        monitors.clear();
         processes.clear(); // waits until no process delivers events any more
     }
 
@@ -145,12 +178,34 @@ namespace ac_srv::core
         previous.reset();
 
         console->append_line(ConsoleSource::Manager, "Staging the Runtime Stage in " + utf8(launch.stage_folder) + ".");
+        std::shared_ptr<LiveMonitor> monitor;
         try
         {
-            refresh_runtime_stage(plan_runtime_stage(launch.config, launch.game_root), launch.stage_folder);
+            auto plan = plan_runtime_stage(launch.config, launch.game_root);
+
+            // Live telemetry: acServer talks to the UDP Plugin Relay only, in the staged copy of
+            // server_cfg.ini; the preset's own plugin endpoints are honoured by the relay.
+            LiveMonitorOptions monitoring;
+            monitoring.relay.external_plugin_address = server_setting_value(launch.config.server_cfg, "UDP_PLUGIN_ADDRESS");
+            monitoring.relay.external_local_port =
+                static_cast<std::uint16_t>(parse_port(server_setting_value(launch.config.server_cfg, "UDP_PLUGIN_LOCAL_PORT")));
+            monitoring.http = shared.options.http;
+            monitoring.http_port = static_cast<std::uint16_t>(parse_port(server_setting_value(launch.config.server_cfg, "HTTP_PORT")));
+            monitoring.poll_interval = shared.options.poll_interval;
+            monitor = std::make_shared<LiveMonitor>(monitoring);
+            for (auto& text : plan.texts)
+            {
+                if (text.path == fs::path{"cfg"} / "server_cfg.ini")
+                {
+                    text.text = set_server_setting(text.text, "UDP_PLUGIN_LOCAL_PORT", std::to_string(monitor->server_plugin_port()));
+                    text.text = set_server_setting(text.text, "UDP_PLUGIN_ADDRESS", "127.0.0.1:" + std::to_string(monitor->relay_port()));
+                }
+            }
+            refresh_runtime_stage(plan, launch.stage_folder);
         }
         catch (const std::exception& e)
         {
+            monitor.reset();
             shared.fail(id, std::string{"The Runtime Stage could not be prepared: "} + e.what());
             return;
         }
@@ -167,7 +222,9 @@ namespace ac_srv::core
             generation = ++inst.generation;
             inst.stop_requested = false;
             inst.state = {InstanceStatus::Running, {}, std::nullopt, launch.stage_folder};
+            inst.monitor = monitor;
         }
+        monitor.reset();
         console->append_line(ConsoleSource::Manager, "Starting " + utf8(spec.executable) + ".");
 
         ProcessEvents events;
@@ -213,6 +270,7 @@ namespace ac_srv::core
         child->terminate();
 
         std::unique_ptr<ChildProcess> ended;
+        std::shared_ptr<LiveMonitor> dropped_monitor;
         bool forced = false;
         {
             std::unique_lock lock{shared.mutex};
@@ -229,9 +287,14 @@ namespace ac_srv::core
             if (inst.generation == generation)
             {
                 ended = std::move(inst.process);
+                if (forced)
+                {
+                    dropped_monitor = std::move(inst.monitor);
+                }
             }
         }
         ended.reset();
+        dropped_monitor.reset();
         if (forced)
         {
             shared.notify(std::string{preset_id});
@@ -287,6 +350,103 @@ namespace ac_srv::core
     {
         std::scoped_lock lock{m_shared->mutex};
         return m_shared->instance(preset_id).console;
+    }
+
+    namespace
+    {
+        std::shared_ptr<LiveMonitor> running_monitor(std::mutex& mutex, const auto& instances, std::string_view id)
+        {
+            std::scoped_lock lock{mutex};
+            const auto it = instances.find(id);
+            if (it == instances.end() || it->second.state.status != InstanceStatus::Running)
+            {
+                return nullptr;
+            }
+            return it->second.monitor;
+        }
+    }
+
+    std::optional<LiveSnapshot> ServerRuntime::live(std::string_view preset_id) const
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        return monitor ? std::optional{monitor->snapshot()} : std::nullopt;
+    }
+
+    bool ServerRuntime::broadcast_chat(std::string_view preset_id, std::string_view text)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (monitor) monitor->broadcast_chat(text);
+        return monitor != nullptr;
+    }
+
+    bool ServerRuntime::send_chat(std::string_view preset_id, int car_id, std::string_view text)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (monitor) monitor->send_chat(car_id, text);
+        return monitor != nullptr;
+    }
+
+    bool ServerRuntime::kick(std::string_view preset_id, int car_id)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (monitor) monitor->kick(car_id);
+        return monitor != nullptr;
+    }
+
+    bool ServerRuntime::next_session(std::string_view preset_id)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (monitor) monitor->next_session();
+        return monitor != nullptr;
+    }
+
+    bool ServerRuntime::restart_session(std::string_view preset_id)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (monitor) monitor->restart_session();
+        return monitor != nullptr;
+    }
+
+    std::optional<std::string> ServerRuntime::ban(std::string_view preset_id, int car_id, PresetStore& store)
+    {
+        const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
+        if (!monitor)
+        {
+            return std::nullopt;
+        }
+        const auto guid = monitor->driver_guid(car_id);
+        monitor->kick(car_id);
+        if (!guid || !is_valid_steam64_guid(*guid))
+        {
+            return std::nullopt;
+        }
+
+        // The active stage: acServer reads blacklist.txt from its working directory.
+        const auto stage = state(preset_id).stage / "blacklist.txt";
+        std::string current;
+        {
+            std::ifstream in{stage, std::ios::binary};
+            std::ostringstream text;
+            text << in.rdbuf();
+            current = text.str();
+        }
+        auto staged = Blacklist::parse(current);
+        staged.add(*guid);
+        {
+            std::ofstream out{stage, std::ios::binary | std::ios::trunc};
+            out << staged.render();
+        }
+        // Make acServer refuse the GUID for the rest of this run as well.
+        monitor->admin_command("/ban_id " + std::to_string(car_id));
+
+        auto config = store.working(preset_id);
+        auto list = Blacklist::parse(config.blacklist);
+        if (list.add(*guid) == BlacklistAddResult::Added)
+        {
+            config.blacklist = list.render();
+            store.save_draft(preset_id, config);
+        }
+        return guid;
     }
 
     void ServerRuntime::on_change(std::function<void(const std::string&)> listener)

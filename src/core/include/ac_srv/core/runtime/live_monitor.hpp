@@ -141,6 +141,8 @@ namespace ac_srv::core
         void kick(int car_id);
         void next_session();
         void restart_session();
+        // An in-game admin command such as "/ban_id 3".
+        void admin_command(std::string_view command);
         // Steam64 GUID of a connected driver, if known.
         [[nodiscard]] std::optional<std::string> driver_guid(int car_id) const;
 
