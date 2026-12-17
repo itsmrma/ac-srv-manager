@@ -26,6 +26,34 @@ Built with WinUI 3 / Windows App SDK in C++20 / C++/WinRT, with a Fluent Design 
 Terms in bold are defined in the [glossary](GLOSSARY.md). Architectural decisions are recorded in
 [`docs/adr/`](docs/adr/).
 
+## Using the app
+
+1. **First run.** The app looks for Assetto Corsa in all your Steam libraries and picks the
+   installation as the **Game Root**. If none is found, or you want another, choose the folder in
+   **Settings**. The **Mod Library** (cars, tracks, layouts, skins, weather) is scanned once and
+   cached; use **Refresh** in the library control to load newly installed or removed content without restarting. Your files in the Game Root are
+   never modified.
+2. **Server Presets.** The **Dashboard** lists your presets. Create a new one, duplicate or rename
+   one, or import an existing `server_cfg.ini` + `entry_list.ini` or a Content Manager server
+   preset. Every preset is stored separately under `%LocalAppData%\ac-srv-manager`. Edits are kept
+   as a draft automatically; **Save** makes the current state a snapshot and **Revert** goes back to
+   the last one.
+3. **Editing.** The pages in the left menu cover the whole configuration: **Server** (name,
+   passwords, ports, plugins, welcome message, blacklist, join link), **Track & Cars**, **Entry
+   List**, **Sessions**, **Weather & Conditions**, **Rules & Realism** and **CSP Extensions**.
+   **Raw INI & Diff** shows the exact files that will be written and what changed since the last
+   save; lines the app does not model (comments, unknown keys) are preserved.
+4. **Preflight.** The **Preflight** button checks ports, installed content, the entry list,
+   checksum files, sessions and CSP fields. Errors block starting and exporting; warnings let you
+   continue. Select a problem to jump to the page that fixes it.
+5. **Run and monitor.** **Start** runs the Game Root's `acServer.exe` in a **Runtime Stage**
+   (a private copy of the files it needs), so several presets can run side by side if their ports
+   differ. **Stop** asks the server to shut down cleanly and ends it if it does not. The console
+   output is searchable and filterable, and the **Live Monitor** shows connected drivers, chat and the session status, with chat and next-session controls. A built-in UDP relay lets plugins such as sTracker keep receiving their
+   data.
+6. **Export.** **Export Server Package** on the Dashboard writes a self-contained server (folder
+   or ZIP, for Windows or Linux) with the preset's configuration, only the needed content, and
+   checksum files, ready to upload to a remote host.
 ## Requirements
 
 **To run:** Windows 10 version 2004 (build 19041) or later, x64. The app is distributed
