@@ -19,6 +19,7 @@
                 Style="{StaticResource BodyTextBlockStyle}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 TextWrapping="WrapWholeWords" />
+            <TextBlock x:Name="RunningText" Style="{StaticResource BodyStrongTextBlockStyle}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
@@ -44,6 +45,25 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <FontIcon FontSize="14" Glyph="&#xE74D;" />
                     <TextBlock x:Name="DeleteText" />
+                </StackPanel>
+            </Button>
+            <AppBarSeparator />
+            <Button x:Name="StartButton">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE768;" />
+                    <TextBlock x:Name="StartText" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="StopButton">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE71A;" />
+                    <TextBlock x:Name="StopText" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="RestartButton">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                    <TextBlock x:Name="RestartText" />
                 </StackPanel>
             </Button>
             <AppBarSeparator />

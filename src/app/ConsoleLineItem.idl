@@ -1,0 +1,12 @@
+namespace AcSrvApp
+{
+    // One Console Stream line as shown in the Live Console list.
+    runtimeclass ConsoleLineItem
+    {
+        String Time{ get; };
+        String Text{ get; };
+        String Glyph{ get; };
+        String SeverityName{ get; };
+        Microsoft.UI.Xaml.Media.Brush Foreground{ get; };
+    }
+}

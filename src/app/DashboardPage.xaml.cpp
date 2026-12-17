@@ -8,6 +8,8 @@
 #include "FilePickers.h"
 #include "LibraryService.h"
 #include "PreflightUi.h"
+#include "RuntimeUi.h"
+#include "ServerRuntimeService.h"
 #include "Strings.h"
 
 #include <ac_srv/core/preflight.hpp>
@@ -67,7 +69,8 @@ namespace
         return panel;
     }
 
-    // One row of the preset list: icon, name, and an "active" / "unsaved changes" caption.
+    // One row of the preset list: icon, name, an "active" / "unsaved changes" caption and the
+    // status of its Server Instance.
     UIElement MakeRow(ac_srv::core::PresetSummary const& preset, bool active, bool modified)
     {
         Grid row;
@@ -77,6 +80,14 @@ namespace
         iconColumn.Width(GridLengthHelper::Auto());
         row.ColumnDefinitions().Append(iconColumn);
         row.ColumnDefinitions().Append(ColumnDefinition{});
+        ColumnDefinition statusColumn;
+        statusColumn.Width(GridLengthHelper::Auto());
+        row.ColumnDefinitions().Append(statusColumn);
+
+        auto const status = ::AcSrvApp::RuntimeUi::StatusPill(preset.id).as<FrameworkElement>();
+        Grid::SetColumn(status, 2);
+        status.Margin(ThicknessHelper::FromLengths(0, 0, 12, 0));
+        row.Children().Append(status);
 
         FontIcon icon;
         icon.Glyph(active ? L"\uE768" : L"\uE7F4"); // Play (active) / TVMonitor
@@ -136,6 +147,17 @@ namespace winrt::AcSrvApp::implementation
         {
             Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(button, label.Text());
         }
+        StartText().Text(Get(std::wstring_view{L"Runtime_Start"}));
+        StopText().Text(Get(std::wstring_view{L"Runtime_Stop"}));
+        RestartText().Text(Get(std::wstring_view{L"Runtime_Restart"}));
+        for (auto const& [button, label] : {std::pair{StartButton(), StartText()}, std::pair{StopButton(), StopText()},
+                                            std::pair{RestartButton(), RestartText()}})
+        {
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(button, label.Text());
+        }
+        StartButton().Click([this](auto&&, auto&&) { OnStart(); });
+        StopButton().Click([this](auto&&, auto&&) { OnStop(); });
+        RestartButton().Click([this](auto&&, auto&&) { OnRestart(); });
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(ImportButton(), ImportText().Text());
         Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(ExportButton(), ExportText().Text());
         ImportIniItem().Text(Get(std::wstring_view{L"Dashboard_ImportIni"}));
@@ -196,9 +218,13 @@ namespace winrt::AcSrvApp::implementation
                     });
                 }
             });
+            m_runtimeToken = ::AcSrvApp::ServerRuntimeService::Current().Changed([this] { RebuildList(); });
             RebuildList();
         });
-        Unloaded([this](auto&&, auto&&) { PresetSession::Current().Unsubscribe(m_subscription); });
+        Unloaded([this](auto&&, auto&&) {
+            PresetSession::Current().Unsubscribe(m_subscription);
+            ::AcSrvApp::ServerRuntimeService::Current().Changed(m_runtimeToken);
+        });
     }
 
     void DashboardPage::RebuildList()
@@ -222,16 +248,30 @@ namespace winrt::AcSrvApp::implementation
         }
         m_updatingList = false;
         UpdateCommands();
+        UpdateRunning();
+    }
+
+    void DashboardPage::UpdateRunning()
+    {
+        RunningText().Text(::AcSrvApp::RuntimeUi::RunningSummary(::AcSrvApp::ServerRuntimeService::Current().RunningCount()));
     }
 
     void DashboardPage::UpdateCommands()
     {
-        auto const hasSelection = !SelectedId().empty();
+        auto const id = SelectedId();
+        auto const hasSelection = !id.empty();
+        auto& runtime = ::AcSrvApp::ServerRuntimeService::Current();
+        auto const running = hasSelection && runtime.IsRunning(id);
+        auto const busy = hasSelection && runtime.IsBusy(id);
+        StartButton().IsEnabled(hasSelection && !running && !busy);
+        StopButton().IsEnabled(running && !busy);
+        RestartButton().IsEnabled(running && !busy);
         DuplicateButton().IsEnabled(hasSelection);
         RenameButton().IsEnabled(hasSelection);
         ExportButton().IsEnabled(hasSelection && !m_exporting);
-        // Keep at least one preset so the workspace always has an active Server Preset.
-        DeleteButton().IsEnabled(hasSelection && PresetSession::Current().Presets().size() > 1);
+        // Keep at least one preset so the workspace always has an active Server Preset; a running
+        // preset keeps its Runtime Stage in use.
+        DeleteButton().IsEnabled(hasSelection && !running && !busy && PresetSession::Current().Presets().size() > 1);
     }
 
     std::string DashboardPage::SelectedId()
@@ -587,6 +627,24 @@ namespace winrt::AcSrvApp::implementation
         done.Content(body);
         done.CloseButtonText(Get(std::wstring_view{L"Dialog_Ok"}));
         co_await done.ShowAsync();
+    }
+
+    fire_and_forget DashboardPage::OnStart()
+    {
+        auto lifetime = get_strong();
+        co_await ::AcSrvApp::ServerRuntimeService::Current().StartAsync(XamlRoot(), SelectedId());
+    }
+
+    fire_and_forget DashboardPage::OnStop()
+    {
+        auto lifetime = get_strong();
+        co_await ::AcSrvApp::ServerRuntimeService::Current().StopAsync(SelectedId());
+    }
+
+    fire_and_forget DashboardPage::OnRestart()
+    {
+        auto lifetime = get_strong();
+        co_await ::AcSrvApp::ServerRuntimeService::Current().RestartAsync(XamlRoot(), SelectedId());
     }
 
     fire_and_forget DashboardPage::ShowError(hstring message)

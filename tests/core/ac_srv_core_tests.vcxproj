@@ -184,6 +184,9 @@
     <ClCompile Include="app_settings_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="runtime_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">

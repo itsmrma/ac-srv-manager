@@ -324,6 +324,35 @@
       <DependentUpon>EntryListPage.xaml</DependentUpon>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup Label="Server Runtime: Live Console, title-bar controls, System Tray">
+    <Page Include="LiveMonitorPage.xaml" />
+    <Midl Include="LiveMonitorPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="LiveMonitorPage.xaml.h">
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="LiveMonitorPage.xaml.cpp">
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </ClCompile>
+    <Midl Include="ConsoleLineItem.idl" />
+    <ClInclude Include="ConsoleLineItem.h">
+      <DependentUpon>ConsoleLineItem.idl</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="ConsoleLineItem.cpp">
+      <DependentUpon>ConsoleLineItem.idl</DependentUpon>
+    </ClCompile>
+    <ClInclude Include="ServerRuntimeService.h" />
+    <ClCompile Include="ServerRuntimeService.cpp" />
+    <ClInclude Include="RuntimeUi.h" />
+    <ClCompile Include="RuntimeUi.cpp" />
+    <ClInclude Include="TrayIcon.h" />
+    <ClCompile Include="TrayIcon.cpp" />
+    <ClCompile Include="MainWindow.Runtime.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <PRIResource Include="Strings\en-US\Resources.resw" />
   </ItemGroup>

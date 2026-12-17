@@ -10,6 +10,12 @@
         <TextBlock x:Name="ThemeText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="WrapWholeWords" />
         <TextBlock x:Name="BackdropText" Style="{StaticResource BodyTextBlockStyle}" />
         <local:GameRootSettingsPanel Margin="0,16,0,8" />
+        <ComboBox x:Name="CloseActionBox" MinWidth="320" />
+        <TextBlock
+            x:Name="CloseActionHint"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="WrapWholeWords" />
         <TextBlock
             x:Name="VersionText"
             Style="{StaticResource CaptionTextBlockStyle}"

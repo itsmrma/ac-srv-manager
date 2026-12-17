@@ -1,6 +1,9 @@
 #pragma once
 
 #include "MainWindow.g.h"
+#include "TrayIcon.h"
+
+#include <memory>
 
 namespace winrt::AcSrvApp::implementation
 {
@@ -33,6 +36,25 @@ namespace winrt::AcSrvApp::implementation
         Microsoft::UI::Dispatching::DispatcherQueueTimer m_preflightTimer{nullptr};
         std::int64_t m_preflightSubscription{};
         winrt::event_token m_preflightLibraryToken{};
+
+        // Server Instances: title-bar Start/Stop/Restart, System Tray and close confirmation
+        // (MainWindow.Runtime.cpp).
+        void InitializeRuntime();
+        void UpdateServerControls();
+        void UpdateTray();
+        void ShowFromTray();
+        void HideToTray();
+        fire_and_forget OnServerStartStop();
+        fire_and_forget OnServerRestart();
+        fire_and_forget OnCloseRequested();
+        fire_and_forget OnTrayCommand(::AcSrvApp::TrayIcon::Command command);
+        void ExitApplication();
+        std::unique_ptr<::AcSrvApp::TrayIcon> m_tray;
+        winrt::event_token m_runtimeToken{};
+        std::int64_t m_runtimeSubscription{};
+        bool m_hiddenToTray = false;
+        bool m_exiting = false;
+        bool m_closePromptOpen = false;
     };
 }
 

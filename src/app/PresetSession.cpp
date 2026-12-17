@@ -104,6 +104,11 @@ namespace AcSrvApp
         return id == m_activeId ? m_working : m_store->working(id);
     }
 
+    std::filesystem::path PresetSession::RuntimeStageDir(std::string const& id) const
+    {
+        return m_store->runtime_stage_dir(id);
+    }
+
     void PresetSession::Rename(std::string const& id, std::string_view name)
     {
         m_store->rename(id, name);

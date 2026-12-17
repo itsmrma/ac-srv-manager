@@ -43,6 +43,11 @@ namespace AcSrvApp
         }
     }
 
+    std::filesystem::path AppDataFolder()
+    {
+        return LocalAppDataFolder();
+    }
+
     LibraryService& LibraryService::Current()
     {
         // Intentionally leaked: background refresh threads may still finish during shutdown.
@@ -54,7 +59,7 @@ namespace AcSrvApp
     {
         if (m_library) return;
         m_dispatcher = dispatcher;
-        m_dataFolder = LocalAppDataFolder();
+        m_dataFolder = AppDataFolder();
         m_settingsFile = m_dataFolder / L"library_settings.json";
         try
         {
