@@ -269,7 +269,25 @@ namespace ac_srv::core
             generation = it->second.generation;
         }
 
-        child->terminate();
+        // Ask for a clean shutdown first; kill the process (and its job) only when it does not follow.
+        if (child->request_exit())
+        {
+            std::unique_lock lock{shared.mutex};
+            auto& inst = shared.instance(preset_id);
+            shared.process_ended.wait_for(lock, shared.options.stop_grace, [&] {
+                return inst.generation != generation || inst.state.status != InstanceStatus::Running;
+            });
+        }
+        bool still_running = true;
+        {
+            std::scoped_lock lock{shared.mutex};
+            const auto& inst = shared.instance(preset_id);
+            still_running = inst.generation == generation && inst.state.status == InstanceStatus::Running;
+        }
+        if (still_running)
+        {
+            child->terminate();
+        }
 
         std::unique_ptr<ChildProcess> ended;
         std::shared_ptr<LiveMonitor> dropped_monitor;
