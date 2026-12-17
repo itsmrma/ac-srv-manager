@@ -3,6 +3,9 @@
 #include "DashboardPage.g.h"
 #include "PresetSession.h"
 
+#include <ac_srv/core/preset_import.hpp>
+#include <ac_srv/core/stage_export.hpp>
+
 namespace winrt::AcSrvApp::implementation
 {
     // Server Preset overview: create, select, duplicate, rename and delete presets.
@@ -20,11 +23,16 @@ namespace winrt::AcSrvApp::implementation
         fire_and_forget OnDuplicate();
         fire_and_forget OnRename();
         fire_and_forget OnDelete();
+        fire_and_forget OnImportIni();
+        fire_and_forget OnImportContentManager();
+        Windows::Foundation::IAsyncAction FinishImport(ac_srv::core::ImportedPreset imported);
+        fire_and_forget OnExport(ac_srv::core::ServerPlatform platform, bool zip);
         fire_and_forget ShowError(hstring message);
 
         std::int64_t m_subscription{};
         bool m_updatingList{};
         bool m_rebuildQueued{};
+        bool m_exporting{};
     };
 }
 

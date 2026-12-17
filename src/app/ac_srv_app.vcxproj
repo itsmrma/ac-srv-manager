@@ -236,6 +236,8 @@
       <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
     </ClInclude>
     <ClInclude Include="Dialogs.h" />
+    <ClInclude Include="FilePickers.h" />
+    <ClInclude Include="PreflightUi.h" />
     <ClInclude Include="PresetSession.h" />
     <ClInclude Include="PresetBar.xaml.h">
       <DependentUpon>PresetBar.xaml</DependentUpon>
@@ -269,6 +271,9 @@
     <ClCompile Include="MainWindow.Library.cpp">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </ClCompile>
+    <ClCompile Include="MainWindow.Preflight.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
     <ClCompile Include="GameRootSetupPage.xaml.cpp">
       <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
     </ClCompile>
@@ -279,6 +284,8 @@
       <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
     </ClCompile>
     <ClCompile Include="Dialogs.cpp" />
+    <ClCompile Include="FilePickers.cpp" />
+    <ClCompile Include="PreflightUi.cpp" />
     <ClCompile Include="PresetSession.cpp" />
     <ClCompile Include="PresetBar.xaml.cpp">
       <DependentUpon>PresetBar.xaml</DependentUpon>

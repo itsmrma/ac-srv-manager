@@ -90,6 +90,20 @@ namespace AcSrvApp
         Notify(PresetChange::All);
     }
 
+    void PresetSession::Import(std::string_view name, PresetConfig const& config)
+    {
+        FlushDraft();
+        auto const id = m_store->create_from(name, config);
+        Load(id);
+        RefreshList();
+        Notify(PresetChange::All);
+    }
+
+    PresetConfig PresetSession::WorkingOf(std::string const& id) const
+    {
+        return id == m_activeId ? m_working : m_store->working(id);
+    }
+
     void PresetSession::Rename(std::string const& id, std::string_view name)
     {
         m_store->rename(id, name);
