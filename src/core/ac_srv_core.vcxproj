@@ -99,6 +99,12 @@
     </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
+  <ItemGroup Label="CSP Extensions and Mod Download Links">
+    <ClInclude Include="include\ac_srv\core\config\csp_extensions.hpp" />
+    <ClCompile Include="src\config\csp_extensions.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\mod_download_links.hpp" />
+    <ClCompile Include="src\config\mod_download_links.cpp" />
+  </ItemGroup>
   <ItemGroup Label="Entry List">
     <ClInclude Include="include\ac_srv\core\config\entry_list.hpp" />
     <ClCompile Include="src\config\entry_list.cpp" />

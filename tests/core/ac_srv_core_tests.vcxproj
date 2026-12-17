@@ -123,6 +123,17 @@
   <ItemGroup>
     <ClInclude Include="library_fixtures.hpp" />
   </ItemGroup>
+  <ItemGroup Label="CSP Extensions and Mod Download Links">
+    <ClCompile Include="csp_extensions_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="mod_download_links_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="csp_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup Label="Entry List tests">
     <ClCompile Include="entry_list_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>

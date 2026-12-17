@@ -21,6 +21,7 @@ namespace ac_srv::core
         std::string csp_extra_options; // csp_extra_options.ini
         std::string welcome_message;   // welcome_message.txt
         std::string blacklist;         // blacklist.txt
+        std::string cm_content;        // cm_content/content.json: Mod Download Links (Content Manager format)
 
         friend bool operator==(const PresetConfig&, const PresetConfig&) = default;
     };

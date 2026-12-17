@@ -1020,6 +1020,187 @@
     <value>Version {0}</value>
     <comment>{0} is the application version.</comment>
   </data>
+  <data name="Csp_Subtitle" xml:space="preserve">
+    <value>Custom Shaders Patch requirements, server rules and download links for missing mods, for Content Manager clients.</value>
+  </data>
+  <data name="Csp_Tab_Rules" xml:space="preserve">
+    <value>Requirements &amp; rules</value>
+  </data>
+  <data name="Csp_Tab_Raw" xml:space="preserve">
+    <value>csp_extra_options.ini</value>
+  </data>
+  <data name="Csp_Tab_Links" xml:space="preserve">
+    <value>Mod Download Links</value>
+  </data>
+  <data name="Csp_Group_Requirement" xml:space="preserve">
+    <value>Minimum CSP version</value>
+  </data>
+  <data name="Csp_RequireVersion" xml:space="preserve">
+    <value>Require Custom Shaders Patch</value>
+  </data>
+  <data name="Csp_RequireVersion_Description" xml:space="preserve">
+    <value>Only clients running at least this CSP build number can join. Stored in TRACK as csp/&lt;build&gt;/../&lt;track&gt;; the selected track does not change.</value>
+  </data>
+  <data name="Csp_MinVersion" xml:space="preserve">
+    <value>Minimum CSP build number</value>
+  </data>
+  <data name="Csp_CarPhysics" xml:space="preserve">
+    <value>Extended car physics</value>
+  </data>
+  <data name="Csp_CarPhysics_Description" xml:space="preserve">
+    <value>Enable CSP custom car physics for every client. Requires a minimum CSP version.</value>
+  </data>
+  <data name="Csp_TrackPhysics" xml:space="preserve">
+    <value>Extended track physics</value>
+  </data>
+  <data name="Csp_TrackPhysics_Description" xml:space="preserve">
+    <value>Enable CSP custom track physics. Requires a minimum CSP version.</value>
+  </data>
+  <data name="Csp_HidePitCrew" xml:space="preserve">
+    <value>Hide pit crew</value>
+  </data>
+  <data name="Csp_HidePitCrew_Description" xml:space="preserve">
+    <value>Hide the pit crew models. Requires a minimum CSP version.</value>
+  </data>
+  <data name="Csp_TrackValue" xml:space="preserve">
+    <value>TRACK written to server_cfg.ini: {0}</value>
+    <comment>{0} is the TRACK value, e.g. csp/2144/../ks_vallelunga.</comment>
+  </data>
+  <data name="Csp_Group_Racing" xml:space="preserve">
+    <value>Racing rules</value>
+  </data>
+  <data name="Csp_Group_PitLane" xml:space="preserve">
+    <value>Pit lane</value>
+  </data>
+  <data name="Csp_Group_Weather" xml:space="preserve">
+    <value>Rain</value>
+  </data>
+  <data name="Csp_Group_ChatAndVisuals" xml:space="preserve">
+    <value>Chat and visuals</value>
+  </data>
+  <data name="Csp_AllowWrongWay" xml:space="preserve">
+    <value>Allow driving the wrong way</value>
+  </data>
+  <data name="Csp_AllowWrongWay_Description" xml:space="preserve">
+    <value>Cars may drive in either direction without a penalty (EXTRA_RULES ALLOW_WRONG_WAY).</value>
+  </data>
+  <data name="Csp_NoBackToPits" xml:space="preserve">
+    <value>Disable back to pits</value>
+  </data>
+  <data name="Csp_NoBackToPits_Description" xml:space="preserve">
+    <value>Drivers can't teleport back to the pits (EXTRA_RULES NO_BACK_TO_PITS).</value>
+  </data>
+  <data name="Csp_BackToPitsPenalty" xml:space="preserve">
+    <value>Penalize back to pits</value>
+  </data>
+  <data name="Csp_BackToPitsPenalty_Description" xml:space="preserve">
+    <value>Teleporting back to the pits applies a penalty (EXTRA_RULES ENFORCE_BACK_TO_PITS_PENALTY).</value>
+  </data>
+  <data name="Csp_InvalidateLapInPits" xml:space="preserve">
+    <value>Invalidate laps through the pits</value>
+  </data>
+  <data name="Csp_InvalidateLapInPits_Description" xml:space="preserve">
+    <value>A lap that goes through the pit lane doesn't count (EXTRA_RULES INVALIDATE_LAP_TIME_IN_PITS).</value>
+  </data>
+  <data name="Csp_DisableForcedLimiter" xml:space="preserve">
+    <value>Disable the forced pit limiter</value>
+  </data>
+  <data name="Csp_DisableForcedLimiter_Description" xml:space="preserve">
+    <value>Drivers control their own pit limiter; speeding is penalized instead (PITS_SPEED_LIMITER DISABLE_FORCED).</value>
+  </data>
+  <data name="Csp_PitSpeed" xml:space="preserve">
+    <value>Pit lane speed limit</value>
+  </data>
+  <data name="Csp_PitSpeed_Description" xml:space="preserve">
+    <value>Speed limit in the pit lane, in km/h (PITS_SPEED_LIMITER SPEED_KMH).</value>
+  </data>
+  <data name="Csp_SpeedingPenalty" xml:space="preserve">
+    <value>Pit lane speeding penalty</value>
+  </data>
+  <data name="Csp_SpeedingPenalty_Description" xml:space="preserve">
+    <value>Penalty for exceeding the pit lane speed limit (PITS_SPEED_LIMITER SPEEDING_PENALTY).</value>
+  </data>
+  <data name="Csp_SpeedingPenalty_Default" xml:space="preserve">
+    <value>CSP default</value>
+  </data>
+  <data name="Csp_SpeedingPenalty_DriveThrough" xml:space="preserve">
+    <value>Drive-through</value>
+  </data>
+  <data name="Csp_SpeedingPenalty_TeleportToPits" xml:space="preserve">
+    <value>Teleport to pits</value>
+  </data>
+  <data name="Csp_PitCollisions" xml:space="preserve">
+    <value>Collisions in the pit lane</value>
+  </data>
+  <data name="Csp_PitCollisions_Description" xml:space="preserve">
+    <value>Keep collisions between cars in the pit lane (PITS_SPEED_LIMITER KEEP_COLLISIONS).</value>
+  </data>
+  <data name="Csp_DisableRainPhysics" xml:space="preserve">
+    <value>Disable rain physics</value>
+  </data>
+  <data name="Csp_DisableRainPhysics_Description" xml:space="preserve">
+    <value>Rain stays visual only: no wet track or grip loss (EXTRA_RULES DISABLE_RAIN_PHYSICS).</value>
+  </data>
+  <data name="Csp_ServerMessagesOnly" xml:space="preserve">
+    <value>Server messages only</value>
+  </data>
+  <data name="Csp_ServerMessagesOnly_Description" xml:space="preserve">
+    <value>Drivers can't send chat messages (CHAT SERVER_MESSAGES_ONLY).</value>
+  </data>
+  <data name="Csp_HideMap" xml:space="preserve">
+    <value>Hide the map</value>
+  </data>
+  <data name="Csp_HideMap_Description" xml:space="preserve">
+    <value>Hide the default track map app (EXTRA_RULES HIDE_MAP).</value>
+  </data>
+  <data name="Csp_Raw_Description" xml:space="preserve">
+    <value>The complete csp_extra_options.ini of this preset. Changes here and on the Requirements &amp; rules tab edit the same file, so custom sections and keys are kept.</value>
+  </data>
+  <data name="Csp_Links_Description" xml:space="preserve">
+    <value>Download links for the track and cars of this preset. Content Manager offers them to drivers who don't have the content installed.</value>
+  </data>
+  <data name="Csp_Links_Track" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="Csp_Links_Cars" xml:space="preserve">
+    <value>Cars</value>
+  </data>
+  <data name="Csp_Links_UrlPlaceholder" xml:space="preserve">
+    <value>Download link (https://...)</value>
+  </data>
+  <data name="Csp_Links_VersionPlaceholder" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Csp_Links_UrlFor" xml:space="preserve">
+    <value>Download link for {0}</value>
+  </data>
+  <data name="Csp_Links_VersionFor" xml:space="preserve">
+    <value>Version of {0}</value>
+  </data>
+  <data name="Csp_Links_InvalidUrl" xml:space="preserve">
+    <value>Enter a full http:// or https:// link without spaces.</value>
+  </data>
+  <data name="Csp_Links_NoContent" xml:space="preserve">
+    <value>Select a track and cars on the Track &amp; Cars page first.</value>
+  </data>
+  <data name="Csp_Links_Unreadable_Title" xml:space="preserve">
+    <value>Can't read the download links</value>
+  </data>
+  <data name="Csp_Links_Unreadable" xml:space="preserve">
+    <value>cm_content/content.json of this preset isn't valid JSON.</value>
+  </data>
+  <data name="Csp_Links_Reset" xml:space="preserve">
+    <value>Start over</value>
+  </data>
+  <data name="Csp_Links_ExportHeader" xml:space="preserve">
+    <value>Content Manager content.json</value>
+  </data>
+  <data name="Csp_Links_ExportDescription" xml:space="preserve">
+    <value>The cm_content/content.json for this preset: only its track and cars, with a link or file.</value>
+  </data>
+  <data name="Csp_Links_ExportEmpty" xml:space="preserve">
+    <value>No download links yet.</value>
+  </data>
   <data name="TrackCars_Subtitle" xml:space="preserve">
     <value>Choose the Track Layout, the cars and the legal tyre compounds of this Server Preset. Selections that are no longer in the Mod Library stay selected and are highlighted.</value>
   </data>
