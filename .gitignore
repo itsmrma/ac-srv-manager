@@ -52,3 +52,4 @@ Desktop.ini
 
 # Local agent tooling
 .claude/settings.local.json
+dist/
