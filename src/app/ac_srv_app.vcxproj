@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ac_srv_app: WinUI 3 (C++/WinRT) presentation layer.
+  Unpackaged + Self-Contained x64 (ADR 0004). Windows App SDK, C++/WinRT and
+  SDK build tools come from NuGet (PackageReference); restore with `msbuild -restore`.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6B1E2C4A-3D5F-4A71-9C0B-1A2E3F4D5C03}</ProjectGuid>
+    <ProjectName>ac_srv_app</ProjectName>
+    <RootNamespace>AcSrvApp</RootNamespace>
+    <TargetName>ac-srv-manager</TargetName>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <MinimumVisualStudioVersion>17.0</MinimumVisualStudioVersion>
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <AppContainerApplication>false</AppContainerApplication>
+    <AppxPackage>false</AppxPackage>
+    <WindowsTargetPlatformMinVersion>10.0.19041.0</WindowsTargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- Native desktop vcxproj: resolve NuGet assets against the 'native' framework restored by NuGet. -->
+    <NuGetTargetMoniker>native,Version=v0.0</NuGetTargetMoniker>
+    <!-- WinUI references WebView2 WinRT types; the WinAppSDK metapackage would imply this. -->
+    <WebView2UseWinRT>true</WebView2UseWinRT>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <DesktopCompatible>true</DesktopCompatible>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)' == 'Debug'">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)' == 'Release'">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(AcSrvRoot)src\core\ac_srv_core.props" />
+  <!--
+    Desktop (Win32) C++ project rather than ApplicationType "Windows Store", so the build
+    does not need the UWP C++ workload (VS Build Tools 2022 / VS 2026 without UWP tools).
+    The "Windows Store" application type normally supplies GeneratedFilesDir and wires
+    the WinUI XAML compiler into the C++ build; do that here explicitly.
+  -->
+  <PropertyGroup>
+    <GeneratedFilesDir>$(IntDir)Generated Files\</GeneratedFilesDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
+      <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(GeneratedFilesDir);$(IntDir);$(MSBuildProjectDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <!-- Windows App SDK component packages actually used by the shell (instead of the full
+         Microsoft.WindowsAppSDK metapackage, which would also bundle AI/ML/Search/Widgets runtimes). -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.7.2" />
+    <!-- WinUI's WebView2 dependency only ships build/ (not buildTransitive/) targets: reference it directly. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" />
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="3.1.261203.4" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9457" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="app.manifest" />
+  </ItemGroup>
+  <ItemGroup Label="CSP Extensions page">
+    <Page Include="CspPage.xaml" />
+    <Midl Include="CspPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="CspPage.xaml.h">
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="CspPage.xaml.cpp">
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules pages">
+    <Page Include="SessionSchedulePage.xaml" />
+    <Page Include="WeatherGripPage.xaml" />
+    <Page Include="RealismRulesPage.xaml" />
+    <Midl Include="SessionSchedulePage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="WeatherGripPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="RealismRulesPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="SettingsCards.h" />
+    <ClInclude Include="SessionSchedulePage.xaml.h">
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="WeatherGripPage.xaml.h">
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="RealismRulesPage.xaml.h">
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="SettingsCards.cpp" />
+    <ClCompile Include="SessionSchedulePage.xaml.cpp">
+      <DependentUpon>SessionSchedulePage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="WeatherGripPage.xaml.cpp">
+      <DependentUpon>WeatherGripPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="RealismRulesPage.xaml.cpp">
+      <DependentUpon>RealismRulesPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Label="Server page">
+    <Page Include="ServerPage.xaml" />
+    <Midl Include="ServerPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="ServerPage.xaml.h">
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="ServerPage.xaml.cpp">
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="SettingsPage.xaml" />
+    <Page Include="GameRootSetupPage.xaml" />
+    <Page Include="GameRootSettingsPanel.xaml" />
+    <Page Include="LibraryRefreshControl.xaml" />
+    <Page Include="PresetBar.xaml" />
+    <Page Include="DashboardPage.xaml" />
+    <Page Include="RawIniPage.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="MainWindow.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="SettingsPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GameRootSetupPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GameRootSettingsPanel.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="LibraryRefreshControl.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="PresetBar.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="DashboardPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="RawIniPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="Strings.h" />
+    <ClInclude Include="UiHelpers.h" />
+    <ClInclude Include="App.xaml.h">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="MainWindow.xaml.h">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="SettingsPage.xaml.h">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="LibraryService.h" />
+    <ClInclude Include="LibraryUi.h" />
+    <ClInclude Include="GameRootSetupPage.xaml.h">
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="GameRootSettingsPanel.xaml.h">
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="LibraryRefreshControl.xaml.h">
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="Dialogs.h" />
+    <ClInclude Include="FilePickers.h" />
+    <ClInclude Include="PreflightUi.h" />
+    <ClInclude Include="PresetSession.h" />
+    <ClInclude Include="PresetBar.xaml.h">
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="DashboardPage.xaml.h">
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="RawIniPage.xaml.h">
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Strings.cpp" />
+    <ClCompile Include="App.xaml.cpp">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="MainWindow.xaml.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="SettingsPage.xaml.cpp">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="LibraryService.cpp" />
+    <ClCompile Include="LibraryUi.cpp" />
+    <ClCompile Include="MainWindow.Library.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="MainWindow.Preflight.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="GameRootSetupPage.xaml.cpp">
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="GameRootSettingsPanel.xaml.cpp">
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="LibraryRefreshControl.xaml.cpp">
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="Dialogs.cpp" />
+    <ClCompile Include="FilePickers.cpp" />
+    <ClCompile Include="PreflightUi.cpp" />
+    <ClCompile Include="PresetSession.cpp" />
+    <ClCompile Include="PresetBar.xaml.cpp">
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="DashboardPage.xaml.cpp">
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="RawIniPage.xaml.cpp">
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Track &amp; Cars page">
+    <Page Include="TrackCarsPage.xaml" />
+    <Midl Include="TrackCarsPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="TrackCarsPage.xaml.h">
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="TrackCarsPage.xaml.cpp">
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Label="Entry List page">
+    <Page Include="EntryListPage.xaml" />
+    <Midl Include="EntryListPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="EntryListPage.xaml.h">
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="EntryListPage.xaml.cpp">
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Label="Server Runtime: Live Console, title-bar controls, System Tray">
+    <Page Include="LiveMonitorPage.xaml" />
+    <Midl Include="LiveMonitorPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="LiveMonitorPage.xaml.h">
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="LiveMonitorPage.xaml.cpp">
+      <DependentUpon>LiveMonitorPage.xaml</DependentUpon>
+    </ClCompile>
+    <Midl Include="ConsoleLineItem.idl" />
+    <ClInclude Include="ConsoleLineItem.h">
+      <DependentUpon>ConsoleLineItem.idl</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="ConsoleLineItem.cpp">
+      <DependentUpon>ConsoleLineItem.idl</DependentUpon>
+    </ClCompile>
+    <ClInclude Include="ServerRuntimeService.h" />
+    <ClCompile Include="ServerRuntimeService.cpp" />
+    <ClInclude Include="RuntimeUi.h" />
+    <ClCompile Include="RuntimeUi.cpp" />
+    <ClInclude Include="TrayIcon.h" />
+    <ClCompile Include="TrayIcon.cpp" />
+    <ClCompile Include="MainWindow.Runtime.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Include="Strings\en-US\Resources.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">
+      <Project>{6B1E2C4A-3D5F-4A71-9C0B-1A2E3F4D5C01}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <PropertyGroup>
+    <MarkupCompilePass1DependsOn>ResolveReferences;$(MarkupCompilePass1DependsOn)</MarkupCompilePass1DependsOn>
+    <MarkupCompilePass2DependsOn>ResolveReferences;$(MarkupCompilePass2DependsOn)</MarkupCompilePass2DependsOn>
+    <BeforeMidlCompileTargets>MarkupCompilePass1;$(BeforeMidlCompileTargets)</BeforeMidlCompileTargets>
+    <BeforeClCompileTargets>$(BeforeClCompileTargets);MarkupCompilePass2;AcSrvAddXamlGeneratedSources</BeforeClCompileTargets>
+    <AfterClCompileTargets>$(AfterClCompileTargets);CompileXamlGeneratedFiles;AcSrvLinkXamlGeneratedObjects</AfterClCompileTargets>
+  </PropertyGroup>
+  <!-- Compile the XAML compiler's C++ output (type info, generated wWinMain) in the XamlGenerated iteration. -->
+  <Target Name="AcSrvAddXamlGeneratedSources">
+    <ItemGroup>
+      <_AcSrvXamlGeneratedCpp Include="$(XamlGeneratedOutputPath)XamlTypeInfo*.g.cpp" />
+      <ClCompile Remove="@(_AcSrvXamlGeneratedCpp)" />
+      <ClCompile Include="@(_AcSrvXamlGeneratedCpp)">
+        <CompilerIteration>XamlGenerated</CompilerIteration>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+  <!-- Objects of the XamlGenerated compiler iteration are not part of @(Obj); hand them to the linker. -->
+  <Target Name="AcSrvLinkXamlGeneratedObjects">
+    <ItemGroup>
+      <_AcSrvXamlGeneratedCl Include="@(ClCompile)" Condition="'%(ClCompile.CompilerIteration)' == 'XamlGenerated' and '%(ClCompile.ExcludedFromBuild)' != 'true'" />
+      <_AcSrvXamlGeneratedObj Include="@(_AcSrvXamlGeneratedCl->'%(ObjectFileName)%(Filename).obj')" />
+      <Link Include="@(_AcSrvXamlGeneratedObj->ClearMetadata())" />
+    </ItemGroup>
+  </Target>
+  <!-- XAML pass 2 consumes the WinMD references that the UWP application type would otherwise filter out of ReferencePath. -->
+  <Target Name="AcSrvComputeWinMDReferenceToCompile" DependsOnTargets="ResolveReferences" BeforeTargets="MarkupCompilePass2">
+    <ItemGroup>
+      <WinMDReferenceToCompile Include="@(ReferencePath)" Condition="'%(Extension)' == '.winmd'" />
+    </ItemGroup>
+  </Target>
+</Project>

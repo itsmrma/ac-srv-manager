@@ -1,0 +1,8 @@
+namespace AcSrvApp
+{
+    [default_interface]
+    runtimeclass EntryListPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        EntryListPage();
+    }
+}

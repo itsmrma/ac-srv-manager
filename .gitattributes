@@ -1,0 +1,24 @@
+# Normalize line endings in the repository; check out with the platform default.
+* text=auto
+
+# Visual Studio / MSBuild files are CRLF regardless of platform.
+*.sln       text eol=crlf
+*.vcxproj   text eol=crlf
+*.props     text eol=crlf
+*.targets   text eol=crlf
+*.filters   text eol=crlf
+*.ps1       text eol=crlf
+
+# Shell scripts must stay LF (Linux Server Package launch scripts).
+*.sh        text eol=lf
+
+# Binary content
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.dds  binary
+*.acd  binary
+*.zip  binary
+
+# Vendored third-party libraries (SQLite, Catch2, nlohmann/json): collapse in PR diffs and exclude from language stats.
+third_party/** linguist-vendored

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6B1E2C4A-3D5F-4A71-9C0B-1A2E3F4D5C01}</ProjectGuid>
+    <RootNamespace>ac_srv_core</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)' == 'Debug'">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)' == 'Release'">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(MSBuildThisFileDirectory)ac_srv_core.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <!-- Vendored header-only/amalgamated dependencies used by the implementation only. -->
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)src;$(AcSrvRoot)third_party\nlohmann_json\include;$(AcSrvRoot)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup Label="Config Codec">
+    <ClInclude Include="include\ac_srv\core\config\ini_document.hpp" />
+    <ClCompile Include="src\config\ini_document.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\server_settings.hpp" />
+    <ClCompile Include="src\config\server_settings.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\blacklist.hpp" />
+    <ClCompile Include="src\config\blacklist.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\join_link.hpp" />
+    <ClCompile Include="src\config\join_link.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\ac_srv\core\product.hpp" />
+    <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
+    <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
+    <ClInclude Include="include\ac_srv\core\config\content_selection.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\content_queries.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\game_root.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\mod_library.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\tolerant_json.hpp" />
+    <ClInclude Include="src\util\files.hpp" />
+    <ClInclude Include="src\util\strings.hpp" />
+    <ClInclude Include="src\library\car_data.hpp" />
+    <ClInclude Include="src\library\content_scanner.hpp" />
+    <ClInclude Include="src\library\library_cache.hpp" />
+    <ClInclude Include="src\library\library_io.hpp" />
+    <ClInclude Include="include\ac_srv\core\unified_diff.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\product.cpp" />
+    <ClCompile Include="src\preset_store.cpp" />
+    <ClCompile Include="src\shell_sections.cpp" />
+    <ClCompile Include="src\library\car_data.cpp" />
+    <ClCompile Include="src\config\content_selection.cpp" />
+    <ClCompile Include="src\library\content_queries.cpp" />
+    <ClCompile Include="src\library\content_scanner.cpp" />
+    <ClCompile Include="src\library\game_root.cpp" />
+    <ClCompile Include="src\library\game_root_settings.cpp" />
+    <ClCompile Include="src\library\library_cache.cpp" />
+    <ClCompile Include="src\library\library_io.cpp" />
+    <ClCompile Include="src\library\mod_library.cpp" />
+    <ClCompile Include="src\library\tolerant_json.cpp" />
+    <!-- Vendored SQLite amalgamation: third-party code, built without project warnings. -->
+    <ClCompile Include="$(AcSrvRoot)third_party\sqlite\sqlite3.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <SDLCheck>false</SDLCheck>
+      <CompileAs>CompileAsC</CompileAs>
+      <LanguageStandard_C>Default</LanguageStandard_C>
+      <PreprocessorDefinitions>SQLITE_DQS=0;SQLITE_DEFAULT_MEMSTATUS=0;SQLITE_OMIT_LOAD_EXTENSION;SQLITE_OMIT_DEPRECATED;SQLITE_THREADSAFE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="src\unified_diff.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="CSP Extensions and Mod Download Links">
+    <ClInclude Include="include\ac_srv\core\config\csp_extensions.hpp" />
+    <ClCompile Include="src\config\csp_extensions.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\mod_download_links.hpp" />
+    <ClCompile Include="src\config\mod_download_links.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Entry List">
+    <ClInclude Include="include\ac_srv\core\config\entry_list.hpp" />
+    <ClCompile Include="src\config\entry_list.cpp" />
+    <ClInclude Include="include\ac_srv\core\entry_list_generator.hpp" />
+    <ClCompile Include="src\entry_list_generator.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
+    <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
+    <ClCompile Include="src\config\session_schedule.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />
+    <ClCompile Include="src\config\weather_grip.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\realism_rules.hpp" />
+    <ClCompile Include="src\config\realism_rules.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Preflight, Import, Stage &amp; Export">
+    <ClInclude Include="include\ac_srv\core\stage\stage_export.hpp" />
+    <ClCompile Include="src\stage\stage_export.cpp" />
+    <ClInclude Include="src\stage\zip_writer.hpp" />
+    <ClCompile Include="src\stage\zip_writer.cpp" />
+    <ClInclude Include="include\ac_srv\core\preset_import.hpp" />
+    <ClCompile Include="src\preset_import.cpp" />
+    <ClInclude Include="include\ac_srv\core\preflight.hpp" />
+    <ClCompile Include="src\preflight.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Server Runtime">
+    <ClInclude Include="include\ac_srv\core\runtime\console_stream.hpp" />
+    <ClCompile Include="src\runtime\console_stream.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\server_runtime.hpp" />
+    <ClCompile Include="src\runtime\server_runtime.cpp" />
+    <ClCompile Include="src\runtime\process_win32.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\kunos_udp.hpp" />
+    <ClCompile Include="src\runtime\kunos_udp.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\udp_plugin_relay.hpp" />
+    <ClCompile Include="src\runtime\udp_plugin_relay.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\live_monitor.hpp" />
+    <ClCompile Include="src\runtime\live_monitor.cpp" />
+    <ClInclude Include="include\ac_srv\core\app_settings.hpp" />
+    <ClCompile Include="src\app_settings.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,8 @@
+namespace AcSrvApp
+{
+    [default_interface]
+    runtimeclass SessionSchedulePage : Microsoft.UI.Xaml.Controls.Page
+    {
+        SessionSchedulePage();
+    }
+}
