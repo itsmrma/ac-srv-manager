@@ -92,7 +92,6 @@ namespace winrt::AcSrvApp::implementation
         AutoScrollText().Text(Get(std::wstring_view{L"Console_AutoScroll"}));
         CopyText().Text(Get(std::wstring_view{L"Console_Copy"}));
         SaveText().Text(Get(std::wstring_view{L"Console_Save"}));
-        EmptyText().Text(Get(std::wstring_view{L"Console_Empty"}));
 
         using Microsoft::UI::Xaml::Automation::AutomationProperties;
         AutomationProperties::SetName(InstancePicker(), Get(std::wstring_view{L"Console_InstancePicker"}));
@@ -335,6 +334,7 @@ namespace winrt::AcSrvApp::implementation
         replace(L"{0}", m_shown.size());
         replace(L"{1}", total);
         FooterText().Text(text);
+        EmptyText().Text(Get(std::wstring_view{total == 0 ? L"Console_Empty" : L"Console_NoMatches"}));
         EmptyText().Visibility(m_shown.empty() ? Visibility::Visible : Visibility::Collapsed);
         CopyButton().IsEnabled(!m_shown.empty());
         SaveButton().IsEnabled(!m_shown.empty());

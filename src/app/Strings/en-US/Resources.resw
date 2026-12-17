@@ -1736,4 +1736,7 @@
   <data name="Settings_CloseStop" xml:space="preserve">
     <value>Stop servers and exit</value>
   </data>
+  <data name="Console_NoMatches" xml:space="preserve">
+    <value>No lines match the search and severity filters.</value>
+  </data>
 </root>

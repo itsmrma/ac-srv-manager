@@ -39,7 +39,7 @@ TEST_CASE("English resources define every Server Runtime, Console Stream and Sys
              "Console_Subtitle", "Console_InstancePicker", "Console_RunningPreset", "Console_StageFolder",
              "Console_SearchPlaceholder", "Console_Info", "Console_Warnings", "Console_Errors", "Console_AutoScroll",
              "Console_AutoScrollTooltip", "Console_Copy", "Console_CopyTooltip", "Console_Save", "Console_SaveTooltip",
-             "Console_SaveTitle", "Console_SaveFailed", "Console_Empty", "Console_Footer", "Console_SeverityInfo",
+             "Console_SaveTitle", "Console_SaveFailed", "Console_Empty", "Console_NoMatches", "Console_Footer", "Console_SeverityInfo",
              "Console_SeverityWarning", "Console_SeverityError",
              "Tray_Open", "Tray_StopAll", "Tray_Exit",
              "Close_Title", "Close_Message", "Close_Remember", "Close_Minimize", "Close_StopAndExit",
