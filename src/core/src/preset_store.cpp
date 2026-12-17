@@ -354,6 +354,12 @@ namespace ac_srv::core
         });
     }
 
+    std::string PresetStore::create_from(std::string_view name, const PresetConfig& config)
+    {
+        const auto clean = clean_name(name);
+        return add_preset(clean, [&](const fs::path& staging) { write_config(staging / kCommittedDir, config); });
+    }
+
     std::string PresetStore::duplicate(std::string_view id, std::string_view new_name)
     {
         const auto source = preset_dir(id);

@@ -164,6 +164,9 @@
     <ClCompile Include="stage_export_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="preset_import_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">

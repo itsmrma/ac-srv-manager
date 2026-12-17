@@ -126,6 +126,8 @@
     <ClCompile Include="src\stage\stage_export.cpp" />
     <ClInclude Include="src\stage\zip_writer.hpp" />
     <ClCompile Include="src\stage\zip_writer.cpp" />
+    <ClInclude Include="include\ac_srv\core\preset_import.hpp" />
+    <ClCompile Include="src\preset_import.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

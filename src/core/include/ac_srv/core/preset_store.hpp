@@ -78,6 +78,8 @@ namespace ac_srv::core
 
         // Creates a preset committed with default_preset_config(name); returns its id.
         std::string create(std::string_view name);
+        // Creates a preset committed with the given configuration (e.g. an imported server); returns its id.
+        std::string create_from(std::string_view name, const PresetConfig& config);
         // Creates an independent copy of a preset (snapshot and draft) under a new name.
         std::string duplicate(std::string_view id, std::string_view new_name);
         void rename(std::string_view id, std::string_view new_name);
