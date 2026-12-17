@@ -130,6 +130,9 @@
     <ClCompile Include="entry_list_generator_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="entry_list_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClCompile Include="session_schedule_tests.cpp">

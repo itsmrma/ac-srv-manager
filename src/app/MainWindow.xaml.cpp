@@ -5,6 +5,7 @@
 #endif
 
 #include "DashboardPage.xaml.h"
+#include "EntryListPage.xaml.h"
 #include "PresetSession.h"
 #include "RawIniPage.xaml.h"
 #include "SectionPage.xaml.h"
@@ -208,6 +209,11 @@ namespace winrt::AcSrvApp::implementation
             if (section->id == ShellSection::TrackAndCars)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::TrackCarsPage>());
+                return;
+            }
+            if (section->id == ShellSection::EntryList)
+            {
+                ContentFrame().Navigate(xaml_typename<AcSrvApp::EntryListPage>());
                 return;
             }
             if (section->id == ShellSection::RawIniDiff)

@@ -291,6 +291,19 @@
       <DependentUpon>TrackCarsPage.xaml</DependentUpon>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup Label="Entry List page">
+    <Page Include="EntryListPage.xaml" />
+    <Midl Include="EntryListPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="EntryListPage.xaml.h">
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="EntryListPage.xaml.cpp">
+      <DependentUpon>EntryListPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <PRIResource Include="Strings\en-US\Resources.resw" />
   </ItemGroup>

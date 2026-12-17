@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AcSrvApp.EntryListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp"
+    Background="Transparent">
+    <Page.Resources>
+        <Style x:Key="EntryListCardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+        </Style>
+        <!-- Rows are built in code when a container is realized (ContainerContentChanging). -->
+        <DataTemplate x:Key="EntryListRowTemplate">
+            <Border />
+        </DataTemplate>
+        <Style x:Key="EntryListStretchItemStyle" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="36,24" Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock
+                    x:Name="SubtitleText"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
+
+            <InfoBar x:Name="CapacityInfo" IsClosable="False" Severity="Informational" />
+            <InfoBar x:Name="ResultInfo" IsClosable="True" Severity="Success" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="AddButton" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="GenerateButton" />
+                <TextBlock
+                    x:Name="SlotCountText"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="300" />
+                    <ColumnDefinition Width="1.2*" MinWidth="320" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Entry Slots, drag to reorder -->
+                <Border Style="{StaticResource EntryListCardStyle}">
+                    <Grid>
+                        <TextBlock
+                            x:Name="EmptyText"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="WrapWholeWords" />
+                        <ListView
+                            x:Name="SlotList"
+                            Height="620"
+                            AllowDrop="True"
+                            CanDragItems="True"
+                            CanReorderItems="True"
+                            ItemContainerStyle="{StaticResource EntryListStretchItemStyle}"
+                            ItemTemplate="{StaticResource EntryListRowTemplate}"
+                            SelectionMode="Single" />
+                    </Grid>
+                </Border>
+
+                <!-- Selected Entry Slot -->
+                <Border Grid.Column="1" Style="{StaticResource EntryListCardStyle}">
+                    <Grid>
+                        <TextBlock
+                            x:Name="NoSelectionText"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="WrapWholeWords" />
+                        <StackPanel x:Name="Editor" Spacing="12">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Image x:Name="CarBadge" Width="40" Height="40" VerticalAlignment="Center" />
+                                <TextBlock
+                                    x:Name="SlotTitleText"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource SubtitleTextBlockStyle}" />
+                            </Grid>
+                            <ComboBox x:Name="CarCombo" HorizontalAlignment="Stretch" />
+                            <TextBlock
+                                x:Name="CarProblemText"
+                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                TextWrapping="WrapWholeWords"
+                                Visibility="Collapsed" />
+                            <ComboBox x:Name="SkinCombo" HorizontalAlignment="Stretch" />
+                            <Image
+                                x:Name="SkinPreview"
+                                MaxHeight="200"
+                                HorizontalAlignment="Left"
+                                Stretch="Uniform" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="DriverNameBox" />
+                                <TextBox x:Name="TeamBox" Grid.Column="1" />
+                            </Grid>
+                            <TextBox x:Name="GuidBox" />
+                            <TextBlock
+                                x:Name="GuidErrorText"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                TextWrapping="WrapWholeWords"
+                                Visibility="Collapsed" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <NumberBox
+                                    x:Name="BallastBox"
+                                    Maximum="1000"
+                                    Minimum="0"
+                                    SpinButtonPlacementMode="Inline" />
+                                <NumberBox
+                                    x:Name="RestrictorBox"
+                                    Grid.Column="1"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    SpinButtonPlacementMode="Inline" />
+                            </Grid>
+                            <TextBox x:Name="FixedSetupBox" />
+                            <ToggleSwitch x:Name="SpectatorToggle" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="MoveUpButton" />
+                                <Button x:Name="MoveDownButton" />
+                                <Button x:Name="DuplicateButton" />
+                                <Button x:Name="RemoveButton" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
