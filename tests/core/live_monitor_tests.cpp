@@ -38,7 +38,7 @@ namespace
     }
     Datagram new_session(std::string_view name, int index = 0)
     {
-        return Bytes{}.u8(50).u8(4).u16(static_cast<std::uint16_t>(index)).u16(static_cast<std::uint16_t>(index)).u16(3)
+        return Bytes{}.u8(50).u8(4).u8(static_cast<std::uint8_t>(index)).u8(static_cast<std::uint8_t>(index)).u8(3)
             .wide("Club").str("magione").str("").str(name).u8(3).u16(20).u16(0).u16(60).u8(22).u8(30).str("3_clear").u32(5000).data;
     }
     Datagram lap(int car, std::uint32_t ms, int cuts)
@@ -214,6 +214,8 @@ TEST_CASE("Admin commands reach acServer as Kunos packets", "[monitor]")
     REQUIRE(eventually([&] { return monitor.driver_guid(3).has_value(); }));
     CHECK(*monitor.driver_guid(3) == "76561198000000003");
     CHECK_FALSE(monitor.driver_guid(9).has_value());
+    // The first packet makes the monitor ask for the session that is already running.
+    CHECK(*server.receive() == encode_get_session_info());
 
     monitor.broadcast_chat("hello all");
     CHECK(*server.receive() == encode_broadcast_chat("hello all"));

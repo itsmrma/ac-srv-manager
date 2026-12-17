@@ -594,6 +594,7 @@ TEST_CASE("Live telemetry and admin commands flow through the relay of a running
     }));
     CHECK(f.live_runtime.live("club")->drivers[0].name == "Ann");
     CHECK(f.live_runtime.live("club")->chat[0].text == "hi all");
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info()); // asked for the running session
 
     CHECK(f.live_runtime.next_session("club"));
     CHECK(*acserver.receive() == ac_srv::core::encode_next_session());
@@ -644,6 +645,7 @@ TEST_CASE("An External UDP Plugin keeps working next to the built-in monitoring"
     }));
 
     // The plugin addresses acServer at the port it always used.
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info()); // the monitor's own first request
     plugin.send(original_local_port, ac_srv::core::encode_send_chat(0, "from plugin"));
     CHECK(*acserver.receive() == ac_srv::core::encode_send_chat(0, "from plugin"));
 }
@@ -680,6 +682,8 @@ TEST_CASE("Banning a connected driver kicks them and persists their GUID to the 
         const auto live = f.live_runtime.live(id);
         return live && live->drivers.size() == 1;
     }));
+
+    CHECK(*acserver.receive() == ac_srv::core::encode_get_session_info());
 
     const auto guid = f.live_runtime.ban(id, 4, store);
 

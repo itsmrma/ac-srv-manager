@@ -36,7 +36,7 @@ namespace
 TEST_CASE("A new session datagram decodes into session info", "[udp]")
 {
     Bytes b;
-    b.u8(50).u8(4).u16(0).u16(1).u16(3).wascii("Club").str("magione").str("").str("Race").u8(3)
+    b.u8(50).u8(4).u8(0).u8(1).u8(3).wascii("Club").str("magione").str("").str("Race").u8(3)
         .u16(20).u16(0).u16(60).u8(22).u8(30).str("3_clear").u32(125000);
     const auto s = decode_as<SessionInfoPacket>(b.data);
     CHECK(s.is_new);
@@ -58,7 +58,7 @@ TEST_CASE("A new session datagram decodes into session info", "[udp]")
 TEST_CASE("A session info reply is not marked new", "[udp]")
 {
     Bytes b;
-    b.u8(59).u8(4).u16(0).u16(0).u16(1).wascii("S").str("t").str("").str("Practice").u8(1).u16(10).u16(0).u16(0)
+    b.u8(59).u8(4).u8(0).u8(0).u8(1).wascii("S").str("t").str("").str("Practice").u8(1).u16(10).u16(0).u16(0)
         .u8(1).u8(2).str("g").u32(0);
     CHECK_FALSE(decode_as<SessionInfoPacket>(b.data).is_new);
 }
@@ -149,4 +149,27 @@ TEST_CASE("Admin commands encode to the bytes acServer expects", "[udp]")
     CHECK(encode_admin_command("/x") == Datagram{209, 2, '/', 0, 0, 0, 'x', 0, 0, 0});
     CHECK(encode_realtime_position_interval(1000) == Datagram{200, 0xE8, 0x03});
     CHECK(encode_broadcast_chat(std::string(300, 'a'))[1] == 255);
+}
+
+TEST_CASE("A session packet captured from a real acServer decodes", "[udp]")
+{
+    // ACSP_NEW_SESSION sent by the Kunos acServer.exe of the Assetto Corsa installation.
+    Datagram captured{50, 4, 0, 0, 3};
+    auto wide = [&](std::string_view s) { captured.push_back(static_cast<std::uint8_t>(s.size())); for (char c : s) { captured.push_back(static_cast<std::uint8_t>(c)); captured.insert(captured.end(), {0, 0, 0}); } };
+    wide("ac-srv-manager live smoke");
+    const Datagram tail{7, 'm', 'a', 'g', 'i', 'o', 'n', 'e', 0, 8, 'P', 'r', 'a', 'c', 't', 'i', 'c', 'e', 1, 10, 0, 0, 0, 0, 0, 14, 12, 14,
+                        '7', '_', 'h', 'e', 'a', 'v', 'y', '_', 'c', 'l', 'o', 'u', 'd', 's', 0, 0, 0, 0};
+    captured.insert(captured.end(), tail.begin(), tail.end());
+    const auto s = decode_as<SessionInfoPacket>(captured);
+    CHECK(s.session_count == 3);
+    CHECK(s.server_name == "ac-srv-manager live smoke");
+    CHECK(s.track == "magione");
+    CHECK(s.track_config == "");
+    CHECK(s.name == "Practice");
+    CHECK(s.type == 1);
+    CHECK(s.time_minutes == 10);
+    CHECK(s.ambient_temp == 14);
+    CHECK(s.road_temp == 12);
+    CHECK(s.weather_graphics == "7_heavy_clouds");
+    CHECK(s.elapsed_ms == 0);
 }

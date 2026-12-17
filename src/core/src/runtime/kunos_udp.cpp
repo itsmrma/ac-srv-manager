@@ -178,9 +178,9 @@ namespace ac_srv::core
             SessionInfoPacket p;
             p.is_new = is_new;
             p.protocol_version = r.u8();
-            p.session_index = r.i16();
-            p.current_session_index = r.i16();
-            p.session_count = r.i16();
+            p.session_index = r.u8();
+            p.current_session_index = r.u8();
+            p.session_count = r.u8();
             p.server_name = r.wide_string();
             p.track = r.string();
             p.track_config = r.string();

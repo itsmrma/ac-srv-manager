@@ -161,6 +161,7 @@ namespace ac_srv::core
         ServerHealth health = ServerHealth::Unknown;
         std::optional<HttpInfo> info;
         bool udp_active = false;
+        std::atomic<bool> udp_active_seen{false};
         std::uint64_t version = 0;
         std::function<void()> listener;
 
@@ -334,7 +335,13 @@ namespace ac_srv::core
         impl.relay = UdpPluginRelay::open(options.relay, [this](const Datagram& datagram) {
             if (const auto packet = decode_server_packet(datagram))
             {
+                const bool first = !m_impl->udp_active_seen.exchange(true);
                 m_impl->apply(*packet);
+                if (first && m_impl->relay)
+                {
+                    // acServer announces its session only when it changes: ask for the current one.
+                    m_impl->relay->send_to_server(encode_get_session_info());
+                }
                 m_impl->notify();
             }
         });

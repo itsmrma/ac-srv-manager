@@ -49,9 +49,9 @@ namespace ac_srv::core
     {
         bool is_new = false; // ACSP_NEW_SESSION (a session started) rather than ACSP_SESSION_INFO (a reply)
         std::uint8_t protocol_version = 0;
-        std::int16_t session_index = 0;
-        std::int16_t current_session_index = 0;
-        std::int16_t session_count = 0;
+        std::uint8_t session_index = 0;
+        std::uint8_t current_session_index = 0;
+        std::uint8_t session_count = 0;
         std::string server_name;
         std::string track;
         std::string track_config;
