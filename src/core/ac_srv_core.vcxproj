@@ -46,6 +46,10 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemGroup Label="Config Codec">
+    <ClInclude Include="include\ac_srv\core\config\ini_document.hpp" />
+    <ClCompile Include="src\config\ini_document.cpp" />
+  </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
