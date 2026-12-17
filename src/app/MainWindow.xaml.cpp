@@ -56,6 +56,7 @@ namespace winrt::AcSrvApp::implementation
         ConfigureTitleBar();
         ApplyBackdrop();
         BuildNavigation();
+        InitializeLibrary();
 
         AppWindow().Resize({1280, 820});
     }
@@ -79,25 +80,37 @@ namespace winrt::AcSrvApp::implementation
         AppTitleBar().SizeChanged([this](auto&&, auto&&) { UpdateTitleBarPassthrough(); });
     }
 
-    // The extended title bar is a drag region; let pointer input reach the preset controls.
+    // The extended title bar is a drag region; let pointer input reach the interactive
+    // title-bar content (preset switcher, Library Refresh).
     void MainWindow::UpdateTitleBarPassthrough()
     {
-        auto const bar = ActivePresetBar();
-        if (!bar.XamlRoot() || bar.ActualWidth() <= 0)
+        if (!AppTitleBar().XamlRoot())
         {
             return;
         }
-        auto const scale = bar.XamlRoot().RasterizationScale();
-        auto const bounds = bar.TransformToVisual(nullptr).TransformBounds(
-            {0, 0, static_cast<float>(bar.ActualWidth()), static_cast<float>(bar.ActualHeight())});
-        Windows::Graphics::RectInt32 const rect{
-            static_cast<int32_t>(bounds.X * scale),
-            static_cast<int32_t>(bounds.Y * scale),
-            static_cast<int32_t>(bounds.Width * scale),
-            static_cast<int32_t>(bounds.Height * scale),
-        };
+        auto const scale = AppTitleBar().XamlRoot().RasterizationScale();
+
+        // Keep the Library Refresh control clear of the system caption buttons.
+        LibraryRefresh().Margin(ThicknessHelper::FromLengths(0, 0, AppWindow().TitleBar().RightInset() / scale + 8, 0));
+
+        std::vector<Windows::Graphics::RectInt32> rects;
+        for (FrameworkElement const element : {ActivePresetBar().as<FrameworkElement>(), LibraryRefresh().as<FrameworkElement>()})
+        {
+            if (element.ActualWidth() <= 0)
+            {
+                continue;
+            }
+            auto const bounds = element.TransformToVisual(nullptr).TransformBounds(
+                {0, 0, static_cast<float>(element.ActualWidth()), static_cast<float>(element.ActualHeight())});
+            rects.push_back({
+                static_cast<int32_t>(bounds.X * scale),
+                static_cast<int32_t>(bounds.Y * scale),
+                static_cast<int32_t>(bounds.Width * scale),
+                static_cast<int32_t>(bounds.Height * scale),
+            });
+        }
         Microsoft::UI::Input::InputNonClientPointerSource::GetForWindowId(AppWindow().Id())
-            .SetRegionRects(Microsoft::UI::Input::NonClientRegionKind::Passthrough, {rect});
+            .SetRegionRects(Microsoft::UI::Input::NonClientRegionKind::Passthrough, rects);
     }
 
     void MainWindow::ConfigureTitleBar()

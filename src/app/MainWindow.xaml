@@ -20,6 +20,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <FontIcon
                 Grid.Column="0"
@@ -37,6 +38,11 @@
                 Grid.Column="2"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center" />
+            <!-- Persistent Library Refresh (interactive: see UpdateTitleBarPassthrough). -->
+            <local:LibraryRefreshControl
+                x:Name="LibraryRefresh"
+                Grid.Column="3"
+                VerticalAlignment="Center" />
         </Grid>
 
         <NavigationView
@@ -49,5 +55,8 @@
             OpenPaneLength="260">
             <Frame x:Name="ContentFrame" />
         </NavigationView>
+
+        <!-- First-run Game Root setup wizard; replaces the workspace until a Game Root is chosen. -->
+        <Frame x:Name="SetupFrame" Grid.Row="1" Visibility="Collapsed" />
     </Grid>
 </Window>

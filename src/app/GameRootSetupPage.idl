@@ -1,0 +1,9 @@
+namespace AcSrvApp
+{
+    // First-run setup wizard: choose the Game Root from detected Steam installs or a folder.
+    [default_interface]
+    runtimeclass GameRootSetupPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        GameRootSetupPage();
+    }
+}

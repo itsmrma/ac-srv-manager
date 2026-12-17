@@ -18,6 +18,12 @@ namespace winrt::AcSrvApp::implementation
                                    Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args);
 
         hstring m_backdropName;
+
+        // Mod Library integration (MainWindow.Library.cpp).
+        void InitializeLibrary();
+        void UpdateGameRootSetup();
+        winrt::event_token m_libraryChangedToken{};
+        bool m_inGameRootSetup = false;
     };
 }
 

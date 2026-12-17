@@ -32,6 +32,8 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <TreatWarningAsError>true</TreatWarningAsError>
+      <!-- Vendored header-only/amalgamated dependencies used by the implementation only. -->
+      <AdditionalIncludeDirectories>$(AcSrvRoot)third_party\nlohmann_json\include;$(AcSrvRoot)third_party\sqlite;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
@@ -60,12 +62,35 @@
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\game_root.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\mod_library.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\tolerant_json.hpp" />
+    <ClInclude Include="src\library\content_scanner.hpp" />
+    <ClInclude Include="src\library\library_cache.hpp" />
+    <ClInclude Include="src\library\library_io.hpp" />
     <ClInclude Include="include\ac_srv\core\unified_diff.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
     <ClCompile Include="src\preset_store.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
+    <ClCompile Include="src\library\content_scanner.cpp" />
+    <ClCompile Include="src\library\game_root.cpp" />
+    <ClCompile Include="src\library\game_root_settings.cpp" />
+    <ClCompile Include="src\library\library_cache.cpp" />
+    <ClCompile Include="src\library\library_io.cpp" />
+    <ClCompile Include="src\library\mod_library.cpp" />
+    <ClCompile Include="src\library\tolerant_json.cpp" />
+    <!-- Vendored SQLite amalgamation: third-party code, built without project warnings. -->
+    <ClCompile Include="$(AcSrvRoot)third_party\sqlite\sqlite3.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <SDLCheck>false</SDLCheck>
+      <CompileAs>CompileAsC</CompileAs>
+      <LanguageStandard_C>Default</LanguageStandard_C>
+      <PreprocessorDefinitions>SQLITE_DQS=0;SQLITE_DEFAULT_MEMSTATUS=0;SQLITE_OMIT_LOAD_EXTENSION;SQLITE_OMIT_DEPRECATED;SQLITE_THREADSAFE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

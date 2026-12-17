@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AcSrvApp.GameRootSetupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp"
+    Background="Transparent">
+    <ScrollViewer>
+        <StackPanel MaxWidth="760" Padding="48,32" Spacing="16" HorizontalAlignment="Left">
+            <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock
+                x:Name="IntroText"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="WrapWholeWords" />
+
+            <TextBlock x:Name="DetectedHeader" Margin="0,8,0,0" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock
+                x:Name="NoneDetectedText"
+                Style="{StaticResource BodyTextBlockStyle}"
+                TextWrapping="WrapWholeWords"
+                Visibility="Collapsed" />
+            <ListView
+                x:Name="DetectedList"
+                Padding="4"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                CornerRadius="8"
+                SelectionMode="Single"
+                SelectionChanged="OnDetectedSelectionChanged" />
+            <Button x:Name="DetectAgainButton" Click="OnDetectAgainClick" />
+
+            <TextBlock x:Name="ManualHeader" Margin="0,8,0,0" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PathBox" TextChanged="OnPathTextChanged" />
+                <Button x:Name="BrowseButton" Grid.Column="1" Click="OnBrowseClick" />
+            </Grid>
+            <InfoBar x:Name="ValidationBar" IsClosable="False" IsOpen="False" />
+
+            <Button
+                x:Name="ContinueButton"
+                Margin="0,8,0,0"
+                Style="{StaticResource AccentButtonStyle}"
+                IsEnabled="False"
+                Click="OnContinueClick" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

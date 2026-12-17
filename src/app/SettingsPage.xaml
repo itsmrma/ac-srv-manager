@@ -9,6 +9,7 @@
         <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="ThemeText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="WrapWholeWords" />
         <TextBlock x:Name="BackdropText" Style="{StaticResource BodyTextBlockStyle}" />
+        <local:GameRootSettingsPanel Margin="0,16,0,8" />
         <TextBlock
             x:Name="VersionText"
             Style="{StaticResource CaptionTextBlockStyle}"
