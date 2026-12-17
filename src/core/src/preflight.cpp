@@ -21,12 +21,15 @@
 #define NOMINMAX
 #endif
 #include <winsock2.h>
+#include <ws2tcpip.h>
+#include <iphlpapi.h>
 
 #include <algorithm>
 #include <array>
 #include <charconv>
 
 #pragma comment(lib, "ws2_32.lib")
+#pragma comment(lib, "iphlpapi.lib")
 
 namespace ac_srv::core
 {
@@ -530,8 +533,60 @@ namespace ac_srv::core
         return kAllRules;
     }
 
+    namespace
+    {
+        // The OS socket tables list every local listener, including sockets a bind probe can
+        // coexist with (acServer's own listeners let a plain bind on the same port succeed).
+        template <typename Table, typename Row>
+        bool listed_in_table(ULONG family, bool udp, std::uint16_t port)
+        {
+            std::vector<std::byte> buffer(16 * 1024);
+            for (int attempt = 0; attempt < 4; ++attempt)
+            {
+                auto size = static_cast<DWORD>(buffer.size());
+                const auto result = udp ? ::GetExtendedUdpTable(buffer.data(), &size, FALSE, family, UDP_TABLE_OWNER_PID, 0)
+                                        : ::GetExtendedTcpTable(buffer.data(), &size, FALSE, family, TCP_TABLE_OWNER_PID_LISTENER, 0);
+                if (result == ERROR_INSUFFICIENT_BUFFER)
+                {
+                    buffer.resize(size + 4096);
+                    continue;
+                }
+                if (result != NO_ERROR)
+                {
+                    return false;
+                }
+                const auto* table = reinterpret_cast<const Table*>(buffer.data());
+                const auto* rows = reinterpret_cast<const Row*>(table->table);
+                for (DWORD i = 0; i < table->dwNumEntries; ++i)
+                {
+                    if (ntohs(static_cast<u_short>(rows[i].dwLocalPort)) == port)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            return false;
+        }
+
+        bool listed_as_listener(PortProtocol protocol, std::uint16_t port)
+        {
+            if (protocol == PortProtocol::Udp)
+            {
+                return listed_in_table<MIB_UDPTABLE_OWNER_PID, MIB_UDPROW_OWNER_PID>(AF_INET, true, port) ||
+                       listed_in_table<MIB_UDP6TABLE_OWNER_PID, MIB_UDP6ROW_OWNER_PID>(AF_INET6, true, port);
+            }
+            return listed_in_table<MIB_TCPTABLE_OWNER_PID, MIB_TCPROW_OWNER_PID>(AF_INET, false, port) ||
+                   listed_in_table<MIB_TCP6TABLE_OWNER_PID, MIB_TCP6ROW_OWNER_PID>(AF_INET6, false, port);
+        }
+    }
+
     bool is_os_port_in_use(PortProtocol protocol, std::uint16_t port)
     {
+        if (listed_as_listener(protocol, port))
+        {
+            return true;
+        }
         const WinsockSession winsock;
         if (!winsock.ok())
         {
