@@ -127,6 +127,9 @@
     <ClCompile Include="csp_extensions_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="mod_download_links_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClCompile Include="session_schedule_tests.cpp">

@@ -359,7 +359,7 @@ TEST_CASE("Preset files list the rendered configuration in display order", "[pre
         files.emplace_back(file.file_name);
     }
     CHECK(files == std::vector<std::string>{"server_cfg.ini", "entry_list.ini", "csp_extra_options.ini",
-                                            "welcome_message.txt", "blacklist.txt"});
+                                            "welcome_message.txt", "blacklist.txt", "cm_content/content.json"});
 }
 
 TEST_CASE("Unicode preset names round-trip and foreign folders in the store are ignored", "[preset]")

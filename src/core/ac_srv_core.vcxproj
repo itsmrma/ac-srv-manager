@@ -102,6 +102,8 @@
   <ItemGroup Label="CSP Extensions and Mod Download Links">
     <ClInclude Include="include\ac_srv\core\config\csp_extensions.hpp" />
     <ClCompile Include="src\config\csp_extensions.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\mod_download_links.hpp" />
+    <ClCompile Include="src\config\mod_download_links.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClInclude Include="src\config\ini_text.hpp" />

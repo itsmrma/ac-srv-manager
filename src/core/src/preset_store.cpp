@@ -23,6 +23,7 @@ namespace ac_srv::core
             PresetFile{"csp_extra_options.ini", &PresetConfig::csp_extra_options},
             PresetFile{"welcome_message.txt", &PresetConfig::welcome_message},
             PresetFile{"blacklist.txt", &PresetConfig::blacklist},
+            PresetFile{"cm_content/content.json", &PresetConfig::cm_content},
         };
 
         constexpr std::string_view kMetadataFile = "preset.ini";
