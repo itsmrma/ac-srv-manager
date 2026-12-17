@@ -6,7 +6,7 @@ exporting **Assetto Corsa** dedicated servers (Kunos `acServer.exe`).
 Built with WinUI 3 / Windows App SDK in C++20 / C++/WinRT, with a Fluent Design shell
 (Mica on Windows 11, Acrylic fallback, system light/dark theme).
 
-> **Status:** early development (v0.1.0). The repository currently contains the buildable
+> **Status:** v0.1.0 (pre-release). The repository currently contains the buildable
 > application shell, the core library and its test harness. Feature work is tracked in
 > [GitHub Issues](https://github.com/itsmrma/ac-srv-manager/issues); see the
 > [v1 specification](https://github.com/itsmrma/ac-srv-manager/issues/1).
@@ -66,6 +66,26 @@ variable for the script.
 
 The app is written to `build\bin\x64\<Configuration>\ac_srv_app\ac-srv-manager.exe`, alongside
 the Windows App SDK runtime files it needs. You can copy that folder as a whole.
+
+## Installing
+
+Download from the [Releases](https://github.com/itsmrma/ac-srv-manager/releases) page:
+
+- `ac-srv-manager-<version>-win-x64-setup.exe`: Inno Setup installer (per-user by default, Start Menu shortcut, uninstaller; your presets in `%LocalAppData%\ac-srv-manager` are kept on uninstall).
+- `ac-srv-manager-<version>-win-x64-portable.zip`: extract anywhere and run `ac-srv-manager.exe`. No prerequisites, the Windows App Runtime is bundled.
+
+## Packaging a release
+
+```powershell
+.\scripts\build.ps1                          # Release build + core tests
+.\scripts\package.ps1 -Version 1.0.0         # dist\*.zip and dist\*-setup.exe (needs Inno Setup 6: winget install JRSoftware.InnoSetup)
+.\scripts\package.ps1 -Version 1.0.0 -SkipInstaller
+.\scripts\tests\smoke-portable.ps1 -Zip dist\ac-srv-manager-1.0.0-win-x64-portable.zip
+```
+
+Pushing a tag `vMAJOR.MINOR.PATCH` runs `.github/workflows/release.yml`, which builds, runs the
+tests, packages both artefacts and attaches them to a GitHub Release. The workflow can also be run
+manually (`workflow_dispatch`) as a dry run that only uploads workflow artefacts.
 
 ## Repository layout
 
