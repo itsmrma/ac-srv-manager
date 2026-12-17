@@ -64,6 +64,7 @@ namespace winrt::AcSrvApp::implementation
         ApplyBackdrop();
         BuildNavigation();
         InitializeLibrary();
+        InitializePreflight();
 
         AppWindow().Resize({1280, 820});
     }
@@ -101,7 +102,8 @@ namespace winrt::AcSrvApp::implementation
         LibraryRefresh().Margin(ThicknessHelper::FromLengths(0, 0, AppWindow().TitleBar().RightInset() / scale + 8, 0));
 
         std::vector<Windows::Graphics::RectInt32> rects;
-        for (FrameworkElement const element : {ActivePresetBar().as<FrameworkElement>(), LibraryRefresh().as<FrameworkElement>()})
+        for (FrameworkElement const element :
+             {ActivePresetBar().as<FrameworkElement>(), PreflightButton().as<FrameworkElement>(), LibraryRefresh().as<FrameworkElement>()})
         {
             if (element.ActualWidth() <= 0)
             {

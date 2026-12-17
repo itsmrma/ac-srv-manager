@@ -5,7 +5,12 @@
 #endif
 
 #include "Dialogs.h"
+#include "FilePickers.h"
+#include "LibraryService.h"
+#include "PreflightUi.h"
 #include "Strings.h"
+
+#include <ac_srv/core/preflight.hpp>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -21,6 +26,47 @@ using ::AcSrvApp::Strings::Get;
 
 namespace
 {
+    // A file or folder name made from a preset name: characters Windows forbids become '_'.
+    std::wstring SafeFileName(std::string const& name)
+    {
+        std::wstring result{to_hstring(name)};
+        for (auto& c : result)
+        {
+            if (c < 32 || std::wstring_view{L"<>:\"/\\|?*"}.find(c) != std::wstring_view::npos)
+            {
+                c = L'_';
+            }
+        }
+        while (!result.empty() && (result.back() == L' ' || result.back() == L'.'))
+        {
+            result.pop_back();
+        }
+        return result.empty() ? std::wstring{L"server"} : result;
+    }
+
+    // `parent`/`name`, or `name (2)`, `name (3)`, ... when that already exists.
+    std::filesystem::path UniqueChild(std::filesystem::path const& parent, std::wstring const& name)
+    {
+        auto candidate = parent / name;
+        for (int n = 2; std::filesystem::exists(candidate); ++n)
+        {
+            candidate = parent / (name + L" (" + std::to_wstring(n) + L")");
+        }
+        return candidate;
+    }
+
+    UIElement TextWithContent(hstring const& text, UIElement const& content)
+    {
+        StackPanel panel;
+        panel.Spacing(12);
+        TextBlock body;
+        body.Text(text);
+        body.TextWrapping(TextWrapping::WrapWholeWords);
+        panel.Children().Append(body);
+        panel.Children().Append(content);
+        return panel;
+    }
+
     // One row of the preset list: icon, name, and an "active" / "unsaved changes" caption.
     UIElement MakeRow(ac_srv::core::PresetSummary const& preset, bool active, bool modified)
     {
@@ -83,11 +129,28 @@ namespace winrt::AcSrvApp::implementation
         DuplicateText().Text(Get(std::wstring_view{L"Dashboard_Duplicate"}));
         RenameText().Text(Get(std::wstring_view{L"Dashboard_Rename"}));
         DeleteText().Text(Get(std::wstring_view{L"Dashboard_Delete"}));
+        ImportText().Text(Get(std::wstring_view{L"Dashboard_Import"}));
+        ExportText().Text(Get(std::wstring_view{L"Dashboard_Export"}));
         for (auto const& [button, label] : {std::pair{NewButton(), NewText()}, std::pair{DuplicateButton(), DuplicateText()},
                                             std::pair{RenameButton(), RenameText()}, std::pair{DeleteButton(), DeleteText()}})
         {
             Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(button, label.Text());
         }
+        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(ImportButton(), ImportText().Text());
+        Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(ExportButton(), ExportText().Text());
+        ImportIniItem().Text(Get(std::wstring_view{L"Dashboard_ImportIni"}));
+        ImportCmItem().Text(Get(std::wstring_view{L"Dashboard_ImportCm"}));
+        ExportWindowsFolderItem().Text(Get(std::wstring_view{L"Dashboard_ExportWindowsFolder"}));
+        ExportWindowsZipItem().Text(Get(std::wstring_view{L"Dashboard_ExportWindowsZip"}));
+        ExportLinuxFolderItem().Text(Get(std::wstring_view{L"Dashboard_ExportLinuxFolder"}));
+        ExportLinuxZipItem().Text(Get(std::wstring_view{L"Dashboard_ExportLinuxZip"}));
+        ImportIniItem().Click([this](auto&&, auto&&) { OnImportIni(); });
+        ImportCmItem().Click([this](auto&&, auto&&) { OnImportContentManager(); });
+        using ac_srv::core::ServerPlatform;
+        ExportWindowsFolderItem().Click([this](auto&&, auto&&) { OnExport(ServerPlatform::Windows, false); });
+        ExportWindowsZipItem().Click([this](auto&&, auto&&) { OnExport(ServerPlatform::Windows, true); });
+        ExportLinuxFolderItem().Click([this](auto&&, auto&&) { OnExport(ServerPlatform::Linux, false); });
+        ExportLinuxZipItem().Click([this](auto&&, auto&&) { OnExport(ServerPlatform::Linux, true); });
 
         NewButton().Click([this](auto&&, auto&&) { OnNew(); });
         DuplicateButton().Click([this](auto&&, auto&&) { OnDuplicate(); });
@@ -166,6 +229,7 @@ namespace winrt::AcSrvApp::implementation
         auto const hasSelection = !SelectedId().empty();
         DuplicateButton().IsEnabled(hasSelection);
         RenameButton().IsEnabled(hasSelection);
+        ExportButton().IsEnabled(hasSelection && !m_exporting);
         // Keep at least one preset so the workspace always has an active Server Preset.
         DeleteButton().IsEnabled(hasSelection && PresetSession::Current().Presets().size() > 1);
     }
@@ -272,6 +336,257 @@ namespace winrt::AcSrvApp::implementation
         {
             ShowError(to_hstring(e.what()));
         }
+    }
+
+    fire_and_forget DashboardPage::OnImportIni()
+    {
+        auto lifetime = get_strong();
+        std::optional<std::filesystem::path> initialFolder;
+        if (auto const root = ::AcSrvApp::LibraryService::Current().GameRoot(); root && std::filesystem::is_directory(*root / "server" / "cfg"))
+        {
+            initialFolder = *root / "server" / "cfg";
+        }
+        using ::AcSrvApp::FilePickers::PickOpenFile;
+        auto const serverCfg = PickOpenFile(XamlRoot(), Get(std::wstring_view{L"Import_ServerCfgTitle"}),
+                                            {{L"server_cfg.ini", L"*.ini"}, {L"*.*", L"*.*"}}, initialFolder, L"server_cfg.ini");
+        if (!serverCfg)
+        {
+            co_return;
+        }
+        auto const entryList = PickOpenFile(XamlRoot(), Get(std::wstring_view{L"Import_EntryListTitle"}),
+                                            {{L"entry_list.ini", L"*.ini"}, {L"*.*", L"*.*"}}, serverCfg->parent_path(), L"entry_list.ini");
+        if (!entryList)
+        {
+            co_return;
+        }
+        ac_srv::core::ImportedPreset imported;
+        try
+        {
+            imported = ac_srv::core::import_server_cfg_pair(*serverCfg, *entryList);
+        }
+        catch (std::exception const& e)
+        {
+            ShowError(to_hstring(e.what()));
+            co_return;
+        }
+        co_await FinishImport(std::move(imported));
+    }
+
+    fire_and_forget DashboardPage::OnImportContentManager()
+    {
+        auto lifetime = get_strong();
+        auto const root = ::AcSrvApp::LibraryService::Current().GameRoot();
+        std::vector<ac_srv::core::ContentManagerPreset> presets;
+        if (root)
+        {
+            presets = ac_srv::core::find_content_manager_presets(*root);
+        }
+
+        ListView list;
+        list.SelectionMode(ListViewSelectionMode::Single);
+        list.MaxHeight(320);
+        for (auto const& preset : presets)
+        {
+            StackPanel row;
+            row.Padding(ThicknessHelper::FromLengths(0, 6, 0, 6));
+            TextBlock name;
+            name.Text(to_hstring(preset.name));
+            name.Style(Application::Current().Resources().Lookup(box_value(L"BodyStrongTextBlockStyle")).as<Microsoft::UI::Xaml::Style>());
+            TextBlock folder;
+            folder.Text(preset.folder.wstring());
+            folder.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Microsoft::UI::Xaml::Style>());
+            folder.Foreground(Application::Current().Resources().Lookup(box_value(L"TextFillColorSecondaryBrush")).as<Media::Brush>());
+            row.Children().Append(name);
+            row.Children().Append(folder);
+            ListViewItem item;
+            item.Content(row);
+            Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(item, to_hstring(preset.name));
+            list.Items().Append(item);
+        }
+
+        ContentDialog dialog;
+        dialog.XamlRoot(XamlRoot());
+        dialog.Title(box_value(Get(std::wstring_view{L"Import_CmTitle"})));
+        auto const description = Get(std::wstring_view{presets.empty() ? L"Import_CmNone" : L"Import_CmDescription"});
+        dialog.Content(TextWithContent(description, list));
+        dialog.PrimaryButtonText(Get(std::wstring_view{L"Import_CmImport"}));
+        dialog.SecondaryButtonText(Get(std::wstring_view{L"Import_CmBrowse"}));
+        dialog.CloseButtonText(Get(std::wstring_view{L"Dialog_Cancel"}));
+        dialog.DefaultButton(ContentDialogButton::Primary);
+        dialog.IsPrimaryButtonEnabled(false);
+        list.SelectionChanged([dialog, list](auto&&, auto&&) { dialog.IsPrimaryButtonEnabled(list.SelectedIndex() >= 0); });
+
+        auto const result = co_await dialog.ShowAsync();
+        std::optional<std::filesystem::path> folder;
+        if (result == ContentDialogResult::Primary && list.SelectedIndex() >= 0)
+        {
+            folder = presets[static_cast<std::size_t>(list.SelectedIndex())].folder;
+        }
+        else if (result == ContentDialogResult::Secondary)
+        {
+            std::optional<std::filesystem::path> initial;
+            if (root)
+            {
+                initial = *root / "server" / "presets";
+            }
+            folder = ::AcSrvApp::FilePickers::PickFolder(XamlRoot(), Get(std::wstring_view{L"Import_CmBrowseTitle"}), initial);
+        }
+        if (!folder)
+        {
+            co_return;
+        }
+
+        ac_srv::core::ImportedPreset imported;
+        try
+        {
+            imported = ac_srv::core::import_content_manager_preset(*folder);
+        }
+        catch (std::exception const& e)
+        {
+            ShowError(to_hstring(e.what()));
+            co_return;
+        }
+        co_await FinishImport(std::move(imported));
+    }
+
+    Windows::Foundation::IAsyncAction DashboardPage::FinishImport(ac_srv::core::ImportedPreset imported)
+    {
+        auto lifetime = get_strong();
+        auto const initialName = imported.name.empty() ? Get(std::wstring_view{L"Dashboard_NewDefaultName"}) : to_hstring(imported.name);
+        auto const name = co_await ::AcSrvApp::Dialogs::PromptForName(XamlRoot(), Get(std::wstring_view{L"Import_NameTitle"}), initialName);
+        if (name.empty())
+        {
+            co_return;
+        }
+        try
+        {
+            PresetSession::Current().Import(to_string(name), imported.config);
+        }
+        catch (std::exception const& e)
+        {
+            ShowError(to_hstring(e.what()));
+        }
+    }
+
+    fire_and_forget DashboardPage::OnExport(ac_srv::core::ServerPlatform platform, bool zip)
+    {
+        auto lifetime = get_strong();
+        auto const id = SelectedId();
+        auto& session = PresetSession::Current();
+        auto const it = std::ranges::find(session.Presets(), id, &ac_srv::core::PresetSummary::id);
+        if (it == session.Presets().end())
+        {
+            co_return;
+        }
+        auto const presetName = it->name;
+        auto const gameRoot = ::AcSrvApp::LibraryService::Current().GameRoot();
+        if (!gameRoot)
+        {
+            ShowError(Get(std::wstring_view{L"Export_NoGameRoot"}));
+            co_return;
+        }
+
+        bool const isLinux = platform == ac_srv::core::ServerPlatform::Linux;
+        ac_srv::core::PresetConfig config;
+        ac_srv::core::PreflightReport report;
+        try
+        {
+            config = session.WorkingOf(id);
+            report = ::AcSrvApp::PreflightUi::Run(config, id, isLinux ? ac_srv::core::PreflightTarget::ExportLinux
+                                                                    : ac_srv::core::PreflightTarget::ExportWindows);
+        }
+        catch (std::exception const& e)
+        {
+            ShowError(to_hstring(e.what()));
+            co_return;
+        }
+
+        // Errors block the export; warnings ask for confirmation.
+        if (!report.issues.empty())
+        {
+            ContentDialog dialog;
+            dialog.XamlRoot(XamlRoot());
+            dialog.Title(box_value(Get(std::wstring_view{report.blocking() ? L"Export_BlockedTitle" : L"Export_WarningsTitle"})));
+            dialog.Content(TextWithContent(Get(std::wstring_view{report.blocking() ? L"Export_BlockedMessage" : L"Export_WarningsMessage"}),
+                                           ::AcSrvApp::PreflightUi::IssueList(report)));
+            if (report.blocking())
+            {
+                dialog.CloseButtonText(Get(std::wstring_view{L"Dialog_Ok"}));
+            }
+            else
+            {
+                dialog.PrimaryButtonText(Get(std::wstring_view{L"Export_Anyway"}));
+                dialog.CloseButtonText(Get(std::wstring_view{L"Dialog_Cancel"}));
+                dialog.DefaultButton(ContentDialogButton::Close);
+            }
+            if (co_await dialog.ShowAsync() != ContentDialogResult::Primary || report.blocking())
+            {
+                co_return;
+            }
+        }
+
+        auto const baseName = SafeFileName(presetName) + (isLinux ? L"-linux" : L"-windows");
+        std::filesystem::path destination;
+        if (zip)
+        {
+            auto const picked = ::AcSrvApp::FilePickers::PickSaveFile(XamlRoot(), Get(std::wstring_view{L"Export_SaveZipTitle"}),
+                                                                      {{L"ZIP", L"*.zip"}}, baseName + L".zip", L"zip");
+            if (!picked)
+            {
+                co_return;
+            }
+            destination = *picked;
+        }
+        else
+        {
+            auto const parent = ::AcSrvApp::FilePickers::PickFolder(XamlRoot(), Get(std::wstring_view{L"Export_PickFolderTitle"}));
+            if (!parent)
+            {
+                co_return;
+            }
+            destination = UniqueChild(*parent, baseName);
+        }
+
+        m_exporting = true;
+        UpdateCommands();
+        std::string error;
+        apartment_context uiThread;
+        co_await resume_background();
+        try
+        {
+            auto const plan = ac_srv::core::plan_server_package(config, *gameRoot, platform);
+            if (zip)
+            {
+                ac_srv::core::write_stage_zip(plan, destination);
+            }
+            else
+            {
+                ac_srv::core::write_stage_folder(plan, destination);
+            }
+        }
+        catch (std::exception const& e)
+        {
+            error = e.what();
+        }
+        co_await uiThread;
+        m_exporting = false;
+        UpdateCommands();
+
+        if (!error.empty())
+        {
+            ShowError(to_hstring(error));
+            co_return;
+        }
+        ContentDialog done;
+        done.XamlRoot(XamlRoot());
+        done.Title(box_value(Get(std::wstring_view{L"Export_DoneTitle"})));
+        TextBlock body;
+        body.Text(Format(L"Export_DoneMessage", hstring{destination.wstring()}));
+        body.TextWrapping(TextWrapping::Wrap);
+        body.IsTextSelectionEnabled(true);
+        done.Content(body);
+        done.CloseButtonText(Get(std::wstring_view{L"Dialog_Ok"}));
+        co_await done.ShowAsync();
     }
 
     fire_and_forget DashboardPage::ShowError(hstring message)

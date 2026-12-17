@@ -38,6 +38,8 @@ namespace winrt::AcSrvApp::implementation
             SetupFrame().Content(nullptr);
         }
         SetupFrame().Visibility(required ? Visibility::Visible : Visibility::Collapsed);
-        NavView().Visibility(required ? Visibility::Collapsed : Visibility::Visible);
+        PreflightDrawer().IsPaneOpen(false);
+        PreflightDrawer().Visibility(required ? Visibility::Collapsed : Visibility::Visible);
+        PreflightButton().Visibility(required ? Visibility::Collapsed : Visibility::Visible);
     }
 }

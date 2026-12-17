@@ -121,5 +121,15 @@
     <ClInclude Include="include\ac_srv\core\config\realism_rules.hpp" />
     <ClCompile Include="src\config\realism_rules.cpp" />
   </ItemGroup>
+  <ItemGroup Label="Preflight, Import, Stage &amp; Export">
+    <ClInclude Include="include\ac_srv\core\stage_export.hpp" />
+    <ClCompile Include="src\stage\stage_export.cpp" />
+    <ClInclude Include="src\stage\zip_writer.hpp" />
+    <ClCompile Include="src\stage\zip_writer.cpp" />
+    <ClInclude Include="include\ac_srv\core\preset_import.hpp" />
+    <ClCompile Include="src\preset_import.cpp" />
+    <ClInclude Include="include\ac_srv\core\preflight.hpp" />
+    <ClCompile Include="src\preflight.cpp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -1338,4 +1338,241 @@
   <data name="TrackCars_Unknown" xml:space="preserve">
     <value>-</value>
   </data>
+  <data name="Preflight_InvalidSetting" xml:space="preserve">
+    <value>{0} has an invalid value "{1}".</value>
+    <comment>{0} is a server_cfg.ini key, {1} its value.</comment>
+  </data>
+  <data name="Preflight_PortClash" xml:space="preserve">
+    <value>{0} and {1} both use port {2}.</value>
+    <comment>{0} and {1} are server_cfg.ini port keys, {2} the port.</comment>
+  </data>
+  <data name="Preflight_PresetPortConflict" xml:space="preserve">
+    <value>{0} port {1} is also used by the Server Preset "{2}".</value>
+    <comment>{0} is a port key, {1} the port, {2} the other preset's name.</comment>
+  </data>
+  <data name="Preflight_OsPortInUse" xml:space="preserve">
+    <value>{0} port {1} ({2}) is already in use by another program.</value>
+    <comment>{0} is a port key, {1} the port, {2} UDP or TCP.</comment>
+  </data>
+  <data name="Preflight_TrackNotSelected" xml:space="preserve">
+    <value>No track is selected.</value>
+  </data>
+  <data name="Preflight_TrackMissing" xml:space="preserve">
+    <value>Track {0} is not installed.</value>
+    <comment>{0} is the track id.</comment>
+  </data>
+  <data name="Preflight_LayoutMissing" xml:space="preserve">
+    <value>Track {0} has no layout "{1}".</value>
+    <comment>{0} is the track id, {1} the CONFIG_TRACK value.</comment>
+  </data>
+  <data name="Preflight_CarMissing" xml:space="preserve">
+    <value>Car {0} is not installed.</value>
+    <comment>{0} is the car id.</comment>
+  </data>
+  <data name="Preflight_NoCars" xml:space="preserve">
+    <value>No cars are selected.</value>
+  </data>
+  <data name="Preflight_EmptyEntryList" xml:space="preserve">
+    <value>The Entry List is empty: acServer needs at least one Entry Slot.</value>
+  </data>
+  <data name="Preflight_EntryCarNotInCars" xml:space="preserve">
+    <value>Entry Slot {0} uses car {1}, which is not among the selected cars.</value>
+    <comment>{0} is the slot number, {1} the car id.</comment>
+  </data>
+  <data name="Preflight_SkinMissing" xml:space="preserve">
+    <value>Entry Slot {0}: car {1} has no skin "{2}".</value>
+    <comment>{0} is the slot number, {1} the car id, {2} the skin id.</comment>
+  </data>
+  <data name="Preflight_CarWithoutSlot" xml:space="preserve">
+    <value>Car {0} is selected but has no Entry Slot.</value>
+    <comment>{0} is the car id.</comment>
+  </data>
+  <data name="Preflight_InvalidEntryGuid" xml:space="preserve">
+    <value>Entry Slot {0} reserves "{1}", which is not a Steam64 GUID.</value>
+    <comment>{0} is the slot number, {1} the GUID text.</comment>
+  </data>
+  <data name="Preflight_PitboxOverflow" xml:space="preserve">
+    <value>The Entry List has {0} slots but {2} has only {1} pitboxes.</value>
+    <comment>{0} is the number of slots, {1} the pitbox count, {2} the track layout name.</comment>
+  </data>
+  <data name="Preflight_MaxClientsAbovePitboxes" xml:space="preserve">
+    <value>MAX_CLIENTS is {0} but the track layout has only {1} pitboxes.</value>
+    <comment>{0} is MAX_CLIENTS, {1} the pitbox count.</comment>
+  </data>
+  <data name="Preflight_MaxClientsBelowSlots" xml:space="preserve">
+    <value>MAX_CLIENTS is {0}, fewer than the {1} Entry Slots: some slots can never be used.</value>
+    <comment>{0} is MAX_CLIENTS, {1} the number of slots.</comment>
+  </data>
+  <data name="Preflight_MaxClientsAboveSlots" xml:space="preserve">
+    <value>MAX_CLIENTS is {0}, more than the {1} Entry Slots: only {1} drivers can join.</value>
+    <comment>{0} is MAX_CLIENTS, {1} the number of slots.</comment>
+  </data>
+  <data name="Preflight_MissingCarData" xml:space="preserve">
+    <value>Car {0} has no data.acd or data folder for checksums ({1}).</value>
+    <comment>{0} is the car id, {1} the expected file.</comment>
+  </data>
+  <data name="Preflight_MissingTrackSurfaces" xml:space="preserve">
+    <value>Track {0} has no surfaces.ini for checksums ({1}).</value>
+    <comment>{0} is the track id, {1} the expected file.</comment>
+  </data>
+  <data name="Preflight_MissingTrackModels" xml:space="preserve">
+    <value>Track {0} has no models ini file ({1}).</value>
+    <comment>{0} is the track id, {1} the expected file.</comment>
+  </data>
+  <data name="Preflight_MissingSystemSurfaces" xml:space="preserve">
+    <value>The Game Root has no system surfaces.ini ({0}).</value>
+    <comment>{0} is the expected file.</comment>
+  </data>
+  <data name="Preflight_MissingServerBinary" xml:space="preserve">
+    <value>The Game Root has no server binary for this platform ({0}).</value>
+    <comment>{0} is the expected acServer file.</comment>
+  </data>
+  <data name="Preflight_NoSessions" xml:space="preserve">
+    <value>No session is enabled: enable Practice, Qualifying or Race.</value>
+  </data>
+  <data name="Preflight_SessionWithoutDuration" xml:space="preserve">
+    <value>The {0} session has no duration.</value>
+    <comment>{0} is the server_cfg.ini section (BOOK, PRACTICE or QUALIFY).</comment>
+  </data>
+  <data name="Preflight_RaceWithoutLength" xml:space="preserve">
+    <value>The race has neither laps nor a time limit.</value>
+  </data>
+  <data name="Preflight_BookingIgnoredInPickupMode" xml:space="preserve">
+    <value>The Booking session is ignored while pickup mode is on.</value>
+  </data>
+  <data name="Preflight_NoWeather" xml:space="preserve">
+    <value>No weather is configured.</value>
+  </data>
+  <data name="Preflight_MalformedCspTrack" xml:space="preserve">
+    <value>The CSP minimum version in TRACK "{0}" cannot be read.</value>
+    <comment>{0} is the TRACK value.</comment>
+  </data>
+  <data name="Preflight_InvalidCspOption" xml:space="preserve">
+    <value>CSP option [{0}] {1} has an invalid value "{2}".</value>
+    <comment>{0} is the csp_extra_options.ini section, {1} the key, {2} the value.</comment>
+  </data>
+  <data name="Preflight_InvalidDownloadLink" xml:space="preserve">
+    <value>The download link for {0} is not a valid http(s) URL: {1}</value>
+    <comment>{0} is the car or track id, {1} the URL.</comment>
+  </data>
+  <data name="Preflight_MalformedContentJson" xml:space="preserve">
+    <value>The Mod Download Links file (content.json) is not valid JSON.</value>
+  </data>
+  <data name="Preflight_InvalidBlacklistEntry" xml:space="preserve">
+    <value>Blacklist entry "{0}" is not a Steam64 GUID.</value>
+    <comment>{0} is the blacklist line.</comment>
+  </data>
+  <data name="Preflight_Title" xml:space="preserve">
+    <value>Preflight Check</value>
+  </data>
+  <data name="Preflight_Button" xml:space="preserve">
+    <value>Preflight</value>
+  </data>
+  <data name="Preflight_ButtonTooltip" xml:space="preserve">
+    <value>Show the Preflight Check of the active Server Preset</value>
+  </data>
+  <data name="Preflight_Hint" xml:space="preserve">
+    <value>Checked before launch: ports, installed content, the Entry List, checksum files, sessions and CSP fields. Select a problem to open the page that fixes it.</value>
+  </data>
+  <data name="Preflight_Rerun" xml:space="preserve">
+    <value>Run the Preflight Check again</value>
+  </data>
+  <data name="Preflight_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Preflight_NoIssues" xml:space="preserve">
+    <value>No problems found.</value>
+  </data>
+  <data name="Preflight_Summary" xml:space="preserve">
+    <value>{0} errors, {1} warnings</value>
+    <comment>{0} is the number of blocking errors, {1} the number of warnings.</comment>
+  </data>
+  <data name="Preflight_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Preflight_Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Dashboard_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Dashboard_Export" xml:space="preserve">
+    <value>Export Server Package</value>
+  </data>
+  <data name="Dashboard_ImportIni" xml:space="preserve">
+    <value>server_cfg.ini + entry_list.ini...</value>
+  </data>
+  <data name="Dashboard_ImportCm" xml:space="preserve">
+    <value>Content Manager server preset...</value>
+  </data>
+  <data name="Dashboard_ExportWindowsFolder" xml:space="preserve">
+    <value>Windows: folder...</value>
+  </data>
+  <data name="Dashboard_ExportWindowsZip" xml:space="preserve">
+    <value>Windows: ZIP archive...</value>
+  </data>
+  <data name="Dashboard_ExportLinuxFolder" xml:space="preserve">
+    <value>Linux: folder...</value>
+  </data>
+  <data name="Dashboard_ExportLinuxZip" xml:space="preserve">
+    <value>Linux: ZIP archive...</value>
+  </data>
+  <data name="Import_ServerCfgTitle" xml:space="preserve">
+    <value>Select the server_cfg.ini to import</value>
+  </data>
+  <data name="Import_EntryListTitle" xml:space="preserve">
+    <value>Select the matching entry_list.ini</value>
+  </data>
+  <data name="Import_CmTitle" xml:space="preserve">
+    <value>Import a Content Manager server preset</value>
+  </data>
+  <data name="Import_CmDescription" xml:space="preserve">
+    <value>Server presets found in the Game Root's server\presets folder:</value>
+  </data>
+  <data name="Import_CmNone" xml:space="preserve">
+    <value>No server presets were found in the Game Root's server\presets folder. Browse for a preset folder instead.</value>
+  </data>
+  <data name="Import_CmImport" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Import_CmBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="Import_CmBrowseTitle" xml:space="preserve">
+    <value>Select a Content Manager server preset folder</value>
+  </data>
+  <data name="Import_NameTitle" xml:space="preserve">
+    <value>Name the imported Server Preset</value>
+  </data>
+  <data name="Export_NoGameRoot" xml:space="preserve">
+    <value>Choose a Game Root in Settings before exporting a Server Package.</value>
+  </data>
+  <data name="Export_BlockedTitle" xml:space="preserve">
+    <value>The Server Package cannot be exported</value>
+  </data>
+  <data name="Export_BlockedMessage" xml:space="preserve">
+    <value>The Preflight Check found errors that would stop the server. Fix them first:</value>
+  </data>
+  <data name="Export_WarningsTitle" xml:space="preserve">
+    <value>Export with warnings?</value>
+  </data>
+  <data name="Export_WarningsMessage" xml:space="preserve">
+    <value>The Preflight Check found possible problems:</value>
+  </data>
+  <data name="Export_Anyway" xml:space="preserve">
+    <value>Export anyway</value>
+  </data>
+  <data name="Export_SaveZipTitle" xml:space="preserve">
+    <value>Save the Server Package as</value>
+  </data>
+  <data name="Export_PickFolderTitle" xml:space="preserve">
+    <value>Choose where to create the Server Package folder</value>
+  </data>
+  <data name="Export_DoneTitle" xml:space="preserve">
+    <value>Server Package exported</value>
+  </data>
+  <data name="Export_DoneMessage" xml:space="preserve">
+    <value>The Server Package was written to {0}</value>
+    <comment>{0} is the folder or ZIP file path.</comment>
+  </data>
 </root>

@@ -58,6 +58,12 @@ namespace AcSrvApp
         void Duplicate(std::string const& id, std::string_view name);
         void Rename(std::string const& id, std::string_view name);
         void Delete(std::string const& id);
+        // Stores an imported configuration as a new committed preset and makes it active.
+        void Import(std::string_view name, ac_srv::core::PresetConfig const& config);
+
+        // The working configuration of any preset: the in-memory copy for the active one,
+        // the Draft State or Committed Snapshot on disk for the others.
+        [[nodiscard]] ac_srv::core::PresetConfig WorkingOf(std::string const& id) const;
 
         // Replaces one file of the working copy; the Draft State is written after a short pause.
         void Edit(std::string ac_srv::core::PresetConfig::*file, std::string text);

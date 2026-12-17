@@ -46,6 +46,34 @@
                     <TextBlock x:Name="DeleteText" />
                 </StackPanel>
             </Button>
+            <AppBarSeparator />
+            <DropDownButton x:Name="ImportButton">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE8B5;" />
+                    <TextBlock x:Name="ImportText" />
+                </StackPanel>
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem x:Name="ImportIniItem" />
+                        <MenuFlyoutItem x:Name="ImportCmItem" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <DropDownButton x:Name="ExportButton">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE7B8;" />
+                    <TextBlock x:Name="ExportText" />
+                </StackPanel>
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem x:Name="ExportWindowsFolderItem" />
+                        <MenuFlyoutItem x:Name="ExportWindowsZipItem" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Name="ExportLinuxFolderItem" />
+                        <MenuFlyoutItem x:Name="ExportLinuxZipItem" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
         </StackPanel>
 
         <ListView
