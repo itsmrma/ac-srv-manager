@@ -48,6 +48,16 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemGroup Label="Config Codec">
+    <ClInclude Include="include\ac_srv\core\config\ini_document.hpp" />
+    <ClCompile Include="src\config\ini_document.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\server_settings.hpp" />
+    <ClCompile Include="src\config\server_settings.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\blacklist.hpp" />
+    <ClCompile Include="src\config\blacklist.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\join_link.hpp" />
+    <ClCompile Include="src\config\join_link.cpp" />
+  </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\preset_store.hpp" />

@@ -8,6 +8,7 @@
 #include "PresetSession.h"
 #include "RawIniPage.xaml.h"
 #include "SectionPage.xaml.h"
+#include "ServerPage.xaml.h"
 #include "SettingsPage.xaml.h"
 #include "Strings.h"
 
@@ -206,6 +207,11 @@ namespace winrt::AcSrvApp::implementation
             if (section->id == ShellSection::RawIniDiff)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::RawIniPage>());
+                return;
+            }
+            if (section->id == ShellSection::Server)
+            {
+                ContentFrame().Navigate(xaml_typename<AcSrvApp::ServerPage>());
                 return;
             }
             ContentFrame().Navigate(xaml_typename<AcSrvApp::SectionPage>(),
