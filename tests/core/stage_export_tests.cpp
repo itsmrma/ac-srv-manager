@@ -138,3 +138,197 @@ TEST_CASE("Without a Welcome Message the stage clears WELCOME_MESSAGE", "[stage]
     CHECK_FALSE(fs::exists(stage / "welcome_message.txt"));
     CHECK(read_file(stage / "blacklist.txt").empty());
 }
+
+TEST_CASE("A Runtime Stage extracts only the checksum files acServer verifies", "[stage]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    // An unpacked mod car that is only in the Entry List.
+    add_car(game_root.path(), "mod_car");
+    write_file(game_root / "content" / "cars" / "mod_car" / "data" / "engine.ini", "[ENGINE]\n");
+    write_file(game_root / "content" / "cars" / "mod_car" / "data" / "sub" / "lut.lut", "1|2\n");
+    write_file(game_root / "content" / "cars" / "mod_car" / "mod_car.kn5", "huge model");
+
+    const auto config = preset(kMagioneCfg, kOneAbarth + "[CAR_1]\nMODEL=mod_car\n[CAR_2]\nMODEL=abarth500\n");
+    const auto plan = ac_srv::core::plan_runtime_stage(config, game_root.path());
+    CHECK(plan.gaps.empty());
+
+    TempDir stage;
+    ac_srv::core::write_stage_folder(plan, stage.path());
+    CHECK(files_below(stage.path()) == std::set<std::string>{
+                                           "blacklist.txt",
+                                           "cfg/entry_list.ini",
+                                           "cfg/server_cfg.ini",
+                                           "content/cars/abarth500/data.acd",
+                                           "content/cars/mod_car/data/engine.ini",
+                                           "content/cars/mod_car/data/sub/lut.lut",
+                                           "content/tracks/magione/data/drs_zones.ini",
+                                           "content/tracks/magione/data/surfaces.ini",
+                                           "content/tracks/magione/models.ini",
+                                           "system/data/surfaces.ini",
+                                       });
+    CHECK(read_file(stage / "content" / "cars" / "abarth500" / "data.acd") == "ACD-abarth");
+    CHECK(read_file(stage / "content" / "tracks" / "magione" / "data" / "surfaces.ini") == "[SURFACE_0]\nKEY=MAGIONE\n");
+    CHECK(read_file(stage / "system" / "data" / "surfaces.ini") == "[SURFACE_0]\nKEY=ROAD\n");
+}
+
+TEST_CASE("A Track Layout stages its models_<layout>.ini and its own data folder", "[stage]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    add_track_layout(game_root.path(), "ks_drag", "drag200");
+    add_track_layout(game_root.path(), "ks_drag", "drag400");
+    for (const auto layout : {"drag200", "drag400"})
+    {
+        write_file(game_root / "content" / "tracks" / "ks_drag" / (std::string{"models_"} + layout + ".ini"), layout);
+        write_file(game_root / "content" / "tracks" / "ks_drag" / layout / "data" / "surfaces.ini", layout);
+    }
+
+    const auto config = preset("[SERVER]\nCARS=abarth500\nTRACK=ks_drag\nCONFIG_TRACK=drag400\n", kOneAbarth);
+    TempDir stage;
+    ac_srv::core::write_stage_folder(ac_srv::core::plan_runtime_stage(config, game_root.path()), stage.path());
+
+    CHECK(read_file(stage / "content" / "tracks" / "ks_drag" / "models_drag400.ini") == "drag400");
+    CHECK(read_file(stage / "content" / "tracks" / "ks_drag" / "drag400" / "data" / "surfaces.ini") == "drag400");
+    CHECK_FALSE(fs::exists(stage / "content" / "tracks" / "ks_drag" / "models_drag200.ini"));
+    CHECK_FALSE(fs::exists(stage / "content" / "tracks" / "ks_drag" / "drag200"));
+}
+
+TEST_CASE("A CSP minimum-version TRACK stages the track where acServer resolves it on Windows and Linux", "[stage]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    const auto config = preset("[SERVER]\nCARS=abarth500\nTRACK=csp/2651/../H/../magione\n", kOneAbarth);
+
+    TempDir stage;
+    ac_srv::core::write_stage_folder(ac_srv::core::plan_runtime_stage(config, game_root.path()), stage.path());
+
+    // "content/tracks/csp/2651/../H/../magione" is content/tracks/csp/magione; a Linux kernel
+    // also needs the folders csp/2651 and csp/H to exist to walk the "..".
+    CHECK(read_file(stage / "content" / "tracks" / "csp" / "magione" / "data" / "surfaces.ini") == "[SURFACE_0]\nKEY=MAGIONE\n");
+    CHECK(fs::is_directory(stage / "content" / "tracks" / "csp" / "2651"));
+    CHECK(fs::is_directory(stage / "content" / "tracks" / "csp" / "H"));
+    CHECK(read_file(stage / "cfg" / "server_cfg.ini").find("TRACK=csp/2651/../H/../magione\n") != std::string::npos);
+}
+
+TEST_CASE("Checksum files the Game Root lacks are reported as stage gaps", "[stage]")
+{
+    TempDir game_root;
+    make_game_root(game_root.path());
+    add_car(game_root.path(), "no_data_car");
+    add_track_layout(game_root.path(), "bare", "short");
+
+    const auto config = preset("[SERVER]\nCARS=no_data_car;not_installed\nTRACK=bare\nCONFIG_TRACK=short\n");
+    const auto plan = ac_srv::core::plan_runtime_stage(config, game_root.path());
+
+    const auto cars = game_root / "content" / "cars";
+    const auto track = game_root / "content" / "tracks" / "bare";
+    CHECK(plan.gaps == std::vector<StageGap>{
+                           {StageGapKind::CarData, "no_data_car", cars / "no_data_car" / "data.acd"},
+                           {StageGapKind::CarData, "not_installed", cars / "not_installed" / "data.acd"},
+                           {StageGapKind::TrackModels, "bare", track / "models_short.ini"},
+                           {StageGapKind::TrackSurfaces, "bare", track / "short" / "data" / "surfaces.ini"},
+                           {StageGapKind::SystemSurfaces, "", game_root / "system" / "data" / "surfaces.ini"},
+                       });
+}
+
+TEST_CASE("A Windows Server Package folder bundles acServer.exe and a launch script", "[stage][package]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    const auto config = preset(kMagioneCfg, kOneAbarth);
+
+    const auto plan = ac_srv::core::plan_server_package(config, game_root.path(), ServerPlatform::Windows);
+    CHECK(plan.gaps.empty());
+    TempDir out;
+    const auto package = out / "Club-windows";
+    ac_srv::core::write_stage_folder(plan, package);
+
+    CHECK(read_file(package / "acServer.exe") == "MZ");
+    CHECK_FALSE(fs::exists(package / "acServer"));
+    const auto script = read_file(package / "start-server.bat");
+    CHECK(script.find("cd /d \"%~dp0\"\r\n") != std::string::npos);
+    CHECK(script.find("acServer.exe") != std::string::npos);
+    CHECK(fs::exists(package / "cfg" / "server_cfg.ini"));
+    CHECK(fs::exists(package / "content" / "cars" / "abarth500" / "data.acd"));
+    CHECK(fs::is_directory(package / "results"));
+}
+
+TEST_CASE("A Linux Server Package ZIP keeps acServer and its launch script executable", "[stage][package]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    auto config = preset(kMagioneCfg, kOneAbarth);
+    config.welcome_message = "Ciao \xC3\xA8 benvenuto";
+
+    const auto plan = ac_srv::core::plan_server_package(config, game_root.path(), ServerPlatform::Linux);
+    TempDir out;
+    const auto zip_file = out / "Club-linux.zip";
+    ac_srv::core::write_stage_zip(plan, zip_file);
+
+    const auto entries = zip_reader::read(zip_file);
+    std::set<std::string> names;
+    for (const auto& [name, entry] : entries)
+    {
+        names.insert(name);
+        CHECK(entry.utf8);
+    }
+    CHECK(names == std::set<std::string>{
+                       "acServer",
+                       "blacklist.txt",
+                       "cfg/entry_list.ini",
+                       "cfg/server_cfg.ini",
+                       "content/cars/abarth500/data.acd",
+                       "content/tracks/magione/data/drs_zones.ini",
+                       "content/tracks/magione/data/surfaces.ini",
+                       "content/tracks/magione/models.ini",
+                       "results/",
+                       "start-server.sh",
+                       "system/data/surfaces.ini",
+                       "welcome_message.txt",
+                   });
+    CHECK(entries.at("acServer").data == "\x7f" "ELF");
+    CHECK(entries.at("acServer").unix_mode == 0100755);
+    CHECK(entries.at("start-server.sh").unix_mode == 0100755);
+    CHECK(entries.at("start-server.sh").data.starts_with("#!/bin/sh\n"));
+    CHECK(entries.at("start-server.sh").data.find('\r') == std::string::npos);
+    CHECK(entries.at("start-server.sh").data.find("./acServer") != std::string::npos);
+    CHECK(entries.at("cfg/server_cfg.ini").unix_mode == 0100644);
+    CHECK(entries.at("results/").directory);
+    CHECK(entries.at("welcome_message.txt").data == "Ciao \xC3\xA8 benvenuto");
+    CHECK(entries.at("content/cars/abarth500/data.acd").data == "ACD-abarth");
+}
+
+TEST_CASE("A Server Package ZIP includes an unpacked car data folder file by file", "[stage][package]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    add_car(game_root.path(), "mod_car");
+    write_file(game_root / "content" / "cars" / "mod_car" / "data" / "engine.ini", "[ENGINE]\n");
+    const auto config = preset("[SERVER]\nCARS=mod_car\nTRACK=magione\n", "[CAR_0]\nMODEL=mod_car\n");
+
+    TempDir out;
+    ac_srv::core::write_stage_zip(ac_srv::core::plan_server_package(config, game_root.path(), ServerPlatform::Windows),
+                                  out / "pkg.zip");
+    const auto entries = zip_reader::read(out / "pkg.zip");
+    CHECK(entries.at("content/cars/mod_car/data/engine.ini").data == "[ENGINE]\n");
+    CHECK(entries.contains("acServer.exe"));
+    CHECK(entries.contains("start-server.bat"));
+}
+
+TEST_CASE("A Server Package reports a missing server binary and never overwrites a non-empty folder", "[stage][package]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    fs::remove(game_root / "server" / "acServer");
+    const auto config = preset(kMagioneCfg, kOneAbarth);
+
+    const auto plan = ac_srv::core::plan_server_package(config, game_root.path(), ServerPlatform::Linux);
+    CHECK(plan.gaps == std::vector<StageGap>{{StageGapKind::ServerBinary, "", game_root / "server" / "acServer"}});
+
+    TempDir out;
+    write_file(out / "existing" / "keep.txt", "mine");
+    CHECK_THROWS_AS(ac_srv::core::write_stage_folder(plan, out / "existing"), ac_srv::core::StageError);
+    CHECK(read_file(out / "existing" / "keep.txt") == "mine");
+    CHECK(files_below(out.path()) == std::set<std::string>{"existing/keep.txt"}); // no partial output left
+}
