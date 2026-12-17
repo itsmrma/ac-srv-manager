@@ -159,6 +159,12 @@
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup Label="Preflight, Import, Stage &amp; Export tests">
+    <ClInclude Include="zip_reader.hpp" />
+    <ClCompile Include="stage_export_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">
       <Project>{6B1E2C4A-3D5F-4A71-9C0B-1A2E3F4D5C01}</Project>
