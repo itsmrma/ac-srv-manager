@@ -131,5 +131,12 @@
     <ClInclude Include="include\ac_srv\core\preflight.hpp" />
     <ClCompile Include="src\preflight.cpp" />
   </ItemGroup>
+  <ItemGroup Label="Server Runtime">
+    <ClInclude Include="include\ac_srv\core\runtime\console_stream.hpp" />
+    <ClCompile Include="src\runtime\console_stream.cpp" />
+    <ClInclude Include="include\ac_srv\core\runtime\server_runtime.hpp" />
+    <ClCompile Include="src\runtime\server_runtime.cpp" />
+    <ClCompile Include="src\runtime\process_win32.cpp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
