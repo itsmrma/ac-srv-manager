@@ -96,6 +96,19 @@
   <ItemGroup>
     <Manifest Include="app.manifest" />
   </ItemGroup>
+  <ItemGroup Label="CSP Extensions page">
+    <Page Include="CspPage.xaml" />
+    <Midl Include="CspPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="CspPage.xaml.h">
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="CspPage.xaml.cpp">
+      <DependentUpon>CspPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules pages">
     <Page Include="SessionSchedulePage.xaml" />
     <Page Include="WeatherGripPage.xaml" />
