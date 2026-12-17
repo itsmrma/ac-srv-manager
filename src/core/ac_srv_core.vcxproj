@@ -88,6 +88,8 @@
     <ClCompile Include="src\config\ini_text.cpp" />
     <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
     <ClCompile Include="src\config\session_schedule.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />
+    <ClCompile Include="src\config\weather_grip.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
