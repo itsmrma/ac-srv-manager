@@ -93,6 +93,7 @@ namespace
         block.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Style>());
         block.Foreground(ThemeBrush(L"TextFillColorSecondaryBrush"));
         block.TextTrimming(TextTrimming::CharacterEllipsis);
+        block.TextWrapping(TextWrapping::NoWrap);
         return block;
     }
 
@@ -395,7 +396,7 @@ namespace winrt::AcSrvApp::implementation
         SlotList().SelectedIndex(select);
         m_updating = false;
         m_selected = select;
-        if (select >= 0) SlotList().ScrollIntoView(m_items.GetAt(static_cast<uint32_t>(select)));
+        if (select > 0) SlotList().ScrollIntoView(m_items.GetAt(static_cast<uint32_t>(select)));
         ShowEditor();
         UpdateSummary();
     }
@@ -483,7 +484,7 @@ namespace winrt::AcSrvApp::implementation
         auto const count = m_slots.size();
         SlotCountText().Text(Format(L"EntryList_SlotCount", {std::to_wstring(count)}));
         EmptyText().Visibility(count == 0 ? Visibility::Visible : Visibility::Collapsed);
-        SlotList().Visibility(count == 0 ? Visibility::Collapsed : Visibility::Visible);
+        EditorCard().Visibility(count == 0 ? Visibility::Collapsed : Visibility::Visible);
 
         auto const capacity = CurrentCapacity();
         if (!capacity)

@@ -62,6 +62,7 @@
                         <ListView
                             x:Name="SlotList"
                             Height="620"
+                            VerticalAlignment="Top"
                             AllowDrop="True"
                             CanDragItems="True"
                             CanReorderItems="True"
@@ -72,7 +73,7 @@
                 </Border>
 
                 <!-- Selected Entry Slot -->
-                <Border Grid.Column="1" Style="{StaticResource EntryListCardStyle}">
+                <Border x:Name="EditorCard" Grid.Column="1" Style="{StaticResource EntryListCardStyle}">
                     <Grid>
                         <TextBlock
                             x:Name="NoSelectionText"
