@@ -49,6 +49,23 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemGroup Label="Config Codec tests">
+    <ClCompile Include="ini_document_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="server_settings_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="blacklist_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="join_link_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="server_page_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(AcSrvRoot)third_party\catch2\catch_amalgamated.cpp">
       <WarningLevel>Level3</WarningLevel>

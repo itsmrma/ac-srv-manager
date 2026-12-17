@@ -96,6 +96,19 @@
   <ItemGroup>
     <Manifest Include="app.manifest" />
   </ItemGroup>
+  <ItemGroup Label="Server page">
+    <Page Include="ServerPage.xaml" />
+    <Midl Include="ServerPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="ServerPage.xaml.h">
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="ServerPage.xaml.cpp">
+      <DependentUpon>ServerPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
     <Page Include="MainWindow.xaml" />
