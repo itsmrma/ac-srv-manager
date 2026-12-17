@@ -101,6 +101,9 @@
     <Page Include="MainWindow.xaml" />
     <Page Include="SectionPage.xaml" />
     <Page Include="SettingsPage.xaml" />
+    <Page Include="PresetBar.xaml" />
+    <Page Include="DashboardPage.xaml" />
+    <Page Include="RawIniPage.xaml" />
   </ItemGroup>
   <ItemGroup>
     <Midl Include="MainWindow.idl">
@@ -114,6 +117,18 @@
     <Midl Include="SettingsPage.idl">
       <SubType>Code</SubType>
       <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="PresetBar.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="DashboardPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="RawIniPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
     </Midl>
   </ItemGroup>
   <ItemGroup>
@@ -130,6 +145,17 @@
     </ClInclude>
     <ClInclude Include="SettingsPage.xaml.h">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="Dialogs.h" />
+    <ClInclude Include="PresetSession.h" />
+    <ClInclude Include="PresetBar.xaml.h">
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="DashboardPage.xaml.h">
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="RawIniPage.xaml.h">
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -148,6 +174,17 @@
     </ClCompile>
     <ClCompile Include="SettingsPage.xaml.cpp">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="Dialogs.cpp" />
+    <ClCompile Include="PresetSession.cpp" />
+    <ClCompile Include="PresetBar.xaml.cpp">
+      <DependentUpon>PresetBar.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="DashboardPage.xaml.cpp">
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="RawIniPage.xaml.cpp">
+      <DependentUpon>RawIniPage.xaml</DependentUpon>
     </ClCompile>
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
   </ItemGroup>

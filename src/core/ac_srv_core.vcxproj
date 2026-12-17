@@ -48,11 +48,15 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
+    <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
+    <ClInclude Include="include\ac_srv\core\unified_diff.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
+    <ClCompile Include="src\preset_store.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
+    <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
