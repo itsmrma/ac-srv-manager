@@ -99,6 +99,10 @@
     </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
+  <ItemGroup Label="CSP Extensions and Mod Download Links">
+    <ClInclude Include="include\ac_srv\core\config\csp_extensions.hpp" />
+    <ClCompile Include="src\config\csp_extensions.cpp" />
+  </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClInclude Include="src\config\ini_text.hpp" />
     <ClCompile Include="src\config\ini_text.cpp" />
