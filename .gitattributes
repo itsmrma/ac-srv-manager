@@ -19,3 +19,6 @@
 *.dds  binary
 *.acd  binary
 *.zip  binary
+
+# Vendored third-party libraries (SQLite, Catch2, nlohmann/json): collapse in PR diffs and exclude from language stats.
+third_party/** linguist-vendored

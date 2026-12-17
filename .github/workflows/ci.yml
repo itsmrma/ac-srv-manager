@@ -21,8 +21,8 @@ concurrency:
 jobs:
   build-and-test:
     name: Build & test (${{ matrix.configuration }})
-    # windows-latest ships Visual Studio 2022 (toolset v143). The toolset is selected in
-    # Directory.Build.props from the VS version, so a VS 2026 image picks v145 automatically.
+    # Directory.Build.props selects the toolset from the Visual Studio version (v143 on VS 2022,
+    # v145 on VS 2026), so windows-latest works without pinning a toolset.
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -33,10 +33,15 @@ jobs:
       AC_SRV_PLATFORM_TOOLSET: ${{ inputs.platform_toolset || vars.AC_SRV_PLATFORM_TOOLSET }}
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Packaging helper tests
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: ./scripts/tests/package-helpers.tests.ps1
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~\.nuget\packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.vcxproj') }}
@@ -50,7 +55,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: core-test-results-${{ matrix.configuration }}
           path: build/test-results-${{ matrix.configuration }}.xml
@@ -58,7 +63,7 @@ jobs:
 
       - name: Upload app (Release)
         if: matrix.configuration == 'Release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ac-srv-manager-win-x64
           path: |

@@ -22,22 +22,23 @@ jobs:
       AC_SRV_PLATFORM_TOOLSET: ${{ vars.AC_SRV_PLATFORM_TOOLSET }}
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Resolve version
         id: version
+        env:
+          RAW_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
         shell: pwsh
         run: |
           . ./scripts/package-helpers.ps1
-          $raw = if ('${{ github.event_name }}' -eq 'push') { '${{ github.ref_name }}' } else { '${{ inputs.version }}' }
-          "version=$(ConvertTo-ReleaseVersion $raw)" >> $env:GITHUB_OUTPUT
+          "version=$(ConvertTo-ReleaseVersion $env:RAW_VERSION)" >> $env:GITHUB_OUTPUT
 
       - name: Packaging helper tests
         shell: pwsh
         run: ./scripts/tests/package-helpers.tests.ps1
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~\.nuget\packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.vcxproj') }}
@@ -60,7 +61,7 @@ jobs:
         run: ./scripts/tests/smoke-portable.ps1 -Zip "dist/ac-srv-manager-${{ steps.version.outputs.version }}-win-x64-portable.zip"
 
       - name: Upload artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ steps.version.outputs.version }}
           path: dist/*
