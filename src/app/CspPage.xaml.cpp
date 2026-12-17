@@ -275,6 +275,7 @@ namespace winrt::AcSrvApp::implementation
         versionEditor.Children().Append(m_minVersion);
         versionEditor.Children().Append(m_require);
         Cards::AddCard(cards, L"Csp_RequireVersion", L"Csp_RequireVersion_Description", versionEditor);
+        Automation::AutomationProperties::SetName(m_require, Text(L"Csp_RequireVersion"));
 
         auto const option = [this](void (core::CspRequirement::*set)(bool) noexcept) {
             return [this, set](bool on) {

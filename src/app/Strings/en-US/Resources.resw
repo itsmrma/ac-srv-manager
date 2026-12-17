@@ -1019,7 +1019,7 @@
     <value>Cars</value>
   </data>
   <data name="Csp_Links_UrlPlaceholder" xml:space="preserve">
-    <value>https://</value>
+    <value>Download link (https://...)</value>
   </data>
   <data name="Csp_Links_VersionPlaceholder" xml:space="preserve">
     <value>Version</value>
