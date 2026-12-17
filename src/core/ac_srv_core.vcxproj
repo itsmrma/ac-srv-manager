@@ -48,6 +48,16 @@
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemGroup Label="Config Codec">
+    <ClInclude Include="include\ac_srv\core\config\ini_document.hpp" />
+    <ClCompile Include="src\config\ini_document.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\server_settings.hpp" />
+    <ClCompile Include="src\config\server_settings.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\blacklist.hpp" />
+    <ClCompile Include="src\config\blacklist.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\join_link.hpp" />
+    <ClCompile Include="src\config\join_link.cpp" />
+  </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
@@ -88,6 +98,16 @@
       <PreprocessorDefinitions>SQLITE_DQS=0;SQLITE_DEFAULT_MEMSTATUS=0;SQLITE_OMIT_LOAD_EXTENSION;SQLITE_OMIT_DEPRECATED;SQLITE_THREADSAFE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
+    <ClInclude Include="src\config\ini_text.hpp" />
+    <ClCompile Include="src\config\ini_text.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
+    <ClCompile Include="src\config\session_schedule.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />
+    <ClCompile Include="src\config\weather_grip.cpp" />
+    <ClInclude Include="include\ac_srv\core\config\realism_rules.hpp" />
+    <ClCompile Include="src\config\realism_rules.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

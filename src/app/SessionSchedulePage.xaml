@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AcSrvApp.SessionSchedulePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp"
+    Background="Transparent">
+    <!-- Setting cards are built in code from the ac_srv_core tables (SettingsCards.h). -->
+    <ScrollViewer>
+        <StackPanel x:Name="Body" Padding="36,24,36,36" Spacing="4" MaxWidth="1100" HorizontalAlignment="Stretch" />
+    </ScrollViewer>
+</Page>

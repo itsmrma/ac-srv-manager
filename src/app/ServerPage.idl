@@ -1,0 +1,8 @@
+namespace AcSrvApp
+{
+    [default_interface]
+    runtimeclass ServerPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        ServerPage();
+    }
+}
