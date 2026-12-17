@@ -31,6 +31,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(AcSrvRoot)third_party\catch2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>AC_SRV_REPO_ROOT=R"($(AcSrvRoot.TrimEnd(`\`)))";%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -52,6 +53,9 @@
     <ClCompile Include="$(AcSrvRoot)third_party\catch2\catch_amalgamated.cpp">
       <WarningLevel>Level3</WarningLevel>
       <TreatWarningAsError>false</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="shell_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <ClCompile Include="shell_sections_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>AC Server Manager</value>
+    <comment>Application name shown in the title bar and window caption.</comment>
+  </data>
+  <data name="Nav_Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Nav_Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Nav_TrackCars" xml:space="preserve">
+    <value>Track &amp; Cars</value>
+  </data>
+  <data name="Nav_EntryList" xml:space="preserve">
+    <value>Entry List</value>
+  </data>
+  <data name="Nav_Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Nav_Conditions" xml:space="preserve">
+    <value>Weather &amp; Conditions</value>
+  </data>
+  <data name="Nav_Rules" xml:space="preserve">
+    <value>Rules &amp; Realism</value>
+  </data>
+  <data name="Nav_Csp" xml:space="preserve">
+    <value>CSP Extensions</value>
+  </data>
+  <data name="Nav_RawIni" xml:space="preserve">
+    <value>Raw INI &amp; Diff</value>
+  </data>
+  <data name="Nav_LiveMonitor" xml:space="preserve">
+    <value>Live Monitor</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme follows your Windows light or dark mode setting.</value>
+  </data>
+  <data name="Settings_Backdrop" xml:space="preserve">
+    <value>Window material: {0}</value>
+    <comment>{0} is the active backdrop name.</comment>
+  </data>
+  <data name="Backdrop_Mica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Backdrop_Acrylic" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="Backdrop_Solid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="Placeholder_ComingSoon" xml:space="preserve">
+    <value>This section is part of the v1 plan and will arrive in an upcoming release.</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>{0} is the application version.</comment>
+  </data>
+</root>
