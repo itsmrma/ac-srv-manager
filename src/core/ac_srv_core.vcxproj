@@ -102,6 +102,8 @@
   <ItemGroup Label="Entry List">
     <ClInclude Include="include\ac_srv\core\config\entry_list.hpp" />
     <ClCompile Include="src\config\entry_list.cpp" />
+    <ClInclude Include="include\ac_srv\core\entry_list_generator.hpp" />
+    <ClCompile Include="src\entry_list_generator.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClInclude Include="src\config\ini_text.hpp" />
