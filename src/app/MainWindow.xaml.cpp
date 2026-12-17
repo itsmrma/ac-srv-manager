@@ -49,6 +49,7 @@ namespace winrt::AcSrvApp::implementation
         ConfigureTitleBar();
         ApplyBackdrop();
         BuildNavigation();
+        InitializeLibrary();
 
         AppWindow().Resize({1280, 820});
     }

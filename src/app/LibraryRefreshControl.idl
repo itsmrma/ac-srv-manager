@@ -1,0 +1,9 @@
+namespace AcSrvApp
+{
+    // Title-bar Library Refresh SplitButton (Refresh / Full Rescan) with scan status.
+    [default_interface]
+    runtimeclass LibraryRefreshControl : Microsoft.UI.Xaml.Controls.UserControl
+    {
+        LibraryRefreshControl();
+    }
+}

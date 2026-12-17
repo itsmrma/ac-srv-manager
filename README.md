@@ -75,7 +75,7 @@ the Windows App SDK runtime files it needs. You can copy that folder as a whole.
 | `src/app/` | `ac_srv_app`: WinUI 3 presentation layer (`ac-srv-manager.exe`). |
 | `src/app/Strings/en-US/` | English UI strings (`Resources.resw`). |
 | `tests/core/` | Headless Catch2 tests for the public `ac_srv_core` interface. |
-| `third_party/` | Vendored dependencies (Catch2). |
+| `third_party/` | Vendored dependencies (Catch2, SQLite, nlohmann/json). |
 | `scripts/` | Build tooling. |
 | `docs/adr/` | Architecture Decision Records. |
 
@@ -87,5 +87,7 @@ see [SECURITY.md](SECURITY.md).
 ## License
 
 [MIT](LICENSE). Vendored third-party components keep their own licenses: Catch2 is under the
-Boost Software License 1.0 (see `third_party/catch2/LICENSE.txt`). Assetto Corsa is a trademark of
+Boost Software License 1.0 (see `third_party/catch2/LICENSE.txt`), nlohmann/json under the MIT
+License (see `third_party/nlohmann_json/LICENSE.MIT`), and SQLite is in the public domain
+(see `third_party/sqlite/LICENSE.md`). Assetto Corsa is a trademark of
 Kunos Simulazioni. This project is not affiliated with or endorsed by Kunos Simulazioni.

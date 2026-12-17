@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AcSrvApp.GameRootSettingsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp">
+    <StackPanel MaxWidth="760" Spacing="8" HorizontalAlignment="Left">
+        <TextBlock x:Name="HeaderText" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <TextBlock
+            x:Name="DescriptionText"
+            Style="{StaticResource BodyTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="WrapWholeWords" />
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="PathBox" IsReadOnly="True" MinWidth="360" />
+            <Button x:Name="ChangeButton" Grid.Column="1" Click="OnChangeClick" />
+            <DropDownButton x:Name="DetectButton" Grid.Column="2">
+                <DropDownButton.Flyout>
+                    <MenuFlyout x:Name="DetectFlyout" Placement="BottomEdgeAlignedRight" Opening="OnDetectFlyoutOpening" />
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </Grid>
+        <InfoBar x:Name="StatusBar" IsClosable="False" IsOpen="False" />
+        <TextBlock x:Name="LibraryText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="WrapWholeWords" />
+        <TextBlock
+            x:Name="DiagnosticsText"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="WrapWholeWords" />
+    </StackPanel>
+</UserControl>
