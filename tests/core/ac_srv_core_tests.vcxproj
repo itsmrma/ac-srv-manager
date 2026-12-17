@@ -90,6 +90,9 @@
     <ClCompile Include="tolerant_json_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="content_selection_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="content_queries_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>

@@ -52,6 +52,7 @@
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
+    <ClInclude Include="include\ac_srv\core\config\content_selection.hpp" />
     <ClInclude Include="include\ac_srv\core\library\content_queries.hpp" />
     <ClInclude Include="include\ac_srv\core\library\game_root.hpp" />
     <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
@@ -68,6 +69,7 @@
     <ClCompile Include="src\preset_store.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
     <ClCompile Include="src\library\car_data.cpp" />
+    <ClCompile Include="src\config\content_selection.cpp" />
     <ClCompile Include="src\library\content_queries.cpp" />
     <ClCompile Include="src\library\content_scanner.cpp" />
     <ClCompile Include="src\library\game_root.cpp" />
