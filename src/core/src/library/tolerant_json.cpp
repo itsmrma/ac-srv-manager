@@ -187,6 +187,10 @@ namespace ac_srv::core::library
                         ++m_pos;
                         m_trailing_commas = true;
                     }
+                    else if (!is_space(c) && !is_structural(c))
+                    {
+                        copy_bare_value();
+                    }
                     else
                     {
                         m_out += c;
@@ -204,9 +208,68 @@ namespace ac_srv::core::library
                 if (m_comments) diagnostics.emplace_back("removed comments");
                 if (m_trailing_commas) diagnostics.emplace_back("removed trailing commas");
                 if (m_unterminated) diagnostics.emplace_back("closed an unterminated string");
+                if (m_bare_values) diagnostics.emplace_back("quoted bare values that are not valid JSON");
             }
 
         private:
+            static constexpr bool is_structural(char c) noexcept
+            {
+                return c == '{' || c == '}' || c == '[' || c == ']' || c == ',' || c == ':' || c == '"';
+            }
+
+            // -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
+            static bool is_json_number(std::string_view t) noexcept
+            {
+                std::size_t i = 0;
+                auto digits = [&] {
+                    const auto start = i;
+                    while (i < t.size() && t[i] >= '0' && t[i] <= '9') ++i;
+                    return i - start;
+                };
+                if (i < t.size() && t[i] == '-') ++i;
+                if (i < t.size() && t[i] == '0') ++i;
+                else if (digits() == 0) return false;
+                if (i < t.size() && t[i] == '.')
+                {
+                    ++i;
+                    if (digits() == 0) return false;
+                }
+                if (i < t.size() && (t[i] == 'e' || t[i] == 'E'))
+                {
+                    ++i;
+                    if (i < t.size() && (t[i] == '+' || t[i] == '-')) ++i;
+                    if (digits() == 0) return false;
+                }
+                return i == t.size();
+            }
+
+            // Copies a value written without quotes: JSON literals and numbers stay as they
+            // are, anything else (02, clockwise, unquoted keys) becomes a string.
+            void copy_bare_value()
+            {
+                const auto start = m_pos;
+                while (m_pos < m_in.size() && !is_space(m_in[m_pos]) && !is_structural(m_in[m_pos]) &&
+                       skip_comment_at(m_pos) == m_pos)
+                {
+                    ++m_pos;
+                }
+                const auto token = m_in.substr(start, m_pos - start);
+                if (token == "true" || token == "false" || token == "null" || is_json_number(token))
+                {
+                    m_out += token;
+                    return;
+                }
+                m_bare_values = true;
+                m_out += '"';
+                for (const char c : token)
+                {
+                    if (c == '\\') m_out += '\\';
+                    if (static_cast<unsigned char>(c) < 0x20) escape_control(c);
+                    else m_out += c;
+                }
+                m_out += '"';
+            }
+
             // Position after a // or /* */ comment starting at pos, or pos itself when there is none.
             std::size_t skip_comment_at(std::size_t pos) const
             {
@@ -351,6 +414,7 @@ namespace ac_srv::core::library
             bool m_comments = false;
             bool m_trailing_commas = false;
             bool m_unterminated = false;
+            bool m_bare_values = false;
         };
     }
 

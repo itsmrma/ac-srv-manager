@@ -102,3 +102,18 @@ TEST_CASE("Hopelessly broken input never throws", "[library][json]")
         CHECK_NOTHROW(sanitize_ac_json(raw));
     }
 }
+
+TEST_CASE("Bare values that are not valid JSON are kept as text", "[library][json]")
+{
+    // Seen in shipped skins: "number": 02, and unquoted words in community mods.
+    const auto result = sanitize_ac_json("{\n  \"number\": 02,\n  \"run\": clockwise,\n  pitboxes: 24,\n  \"ok\": true, \"x\": -1.5e3, \"n\": null\n}");
+
+    const auto value = nlohmann::json::parse(result.text);
+    CHECK(value.at("number") == "02");
+    CHECK(value.at("run") == "clockwise");
+    CHECK(value.at("pitboxes") == 24);
+    CHECK(value.at("ok") == true);
+    CHECK(value.at("x") == -1500.0);
+    CHECK(value.at("n").is_null());
+    CHECK_FALSE(result.diagnostics.empty());
+}

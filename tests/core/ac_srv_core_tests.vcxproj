@@ -69,6 +69,12 @@
     <ClCompile Include="game_root_settings_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="mod_library_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
+    <ClCompile Include="real_install_smoke_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="tolerant_json_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
