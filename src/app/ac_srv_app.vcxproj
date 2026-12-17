@@ -101,6 +101,9 @@
     <Page Include="MainWindow.xaml" />
     <Page Include="SectionPage.xaml" />
     <Page Include="SettingsPage.xaml" />
+    <Page Include="GameRootSetupPage.xaml" />
+    <Page Include="GameRootSettingsPanel.xaml" />
+    <Page Include="LibraryRefreshControl.xaml" />
     <Page Include="PresetBar.xaml" />
     <Page Include="DashboardPage.xaml" />
     <Page Include="RawIniPage.xaml" />
@@ -117,6 +120,18 @@
     <Midl Include="SettingsPage.idl">
       <SubType>Code</SubType>
       <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GameRootSetupPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GameRootSettingsPanel.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="LibraryRefreshControl.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
     </Midl>
     <Midl Include="PresetBar.idl">
       <SubType>Code</SubType>
@@ -146,6 +161,17 @@
     <ClInclude Include="SettingsPage.xaml.h">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </ClInclude>
+    <ClInclude Include="LibraryService.h" />
+    <ClInclude Include="LibraryUi.h" />
+    <ClInclude Include="GameRootSetupPage.xaml.h">
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="GameRootSettingsPanel.xaml.h">
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="LibraryRefreshControl.xaml.h">
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
+    </ClInclude>
     <ClInclude Include="Dialogs.h" />
     <ClInclude Include="PresetSession.h" />
     <ClInclude Include="PresetBar.xaml.h">
@@ -174,6 +200,20 @@
     </ClCompile>
     <ClCompile Include="SettingsPage.xaml.cpp">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="LibraryService.cpp" />
+    <ClCompile Include="LibraryUi.cpp" />
+    <ClCompile Include="MainWindow.Library.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="GameRootSetupPage.xaml.cpp">
+      <DependentUpon>GameRootSetupPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="GameRootSettingsPanel.xaml.cpp">
+      <DependentUpon>GameRootSettingsPanel.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="LibraryRefreshControl.xaml.cpp">
+      <DependentUpon>LibraryRefreshControl.xaml</DependentUpon>
     </ClCompile>
     <ClCompile Include="Dialogs.cpp" />
     <ClCompile Include="PresetSession.cpp" />

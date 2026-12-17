@@ -1,0 +1,9 @@
+namespace AcSrvApp
+{
+    // Settings section showing and changing the Game Root and the Mod Library summary.
+    [default_interface]
+    runtimeclass GameRootSettingsPanel : Microsoft.UI.Xaml.Controls.UserControl
+    {
+        GameRootSettingsPanel();
+    }
+}

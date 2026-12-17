@@ -141,6 +141,108 @@
   <data name="Nav_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="Library_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Library_FullRescan" xml:space="preserve">
+    <value>Full Rescan</value>
+  </data>
+  <data name="Library_RefreshTooltip" xml:space="preserve">
+    <value>Library Refresh: load newly installed, changed or removed mods without restarting</value>
+  </data>
+  <data name="Library_FullRescanTooltip" xml:space="preserve">
+    <value>Discard the Mod Library index and re-read every car, track and weather profile</value>
+  </data>
+  <data name="Library_Status" xml:space="preserve">
+    <value>{0} cars · {1} tracks</value>
+  </data>
+  <data name="Library_Scanning" xml:space="preserve">
+    <value>Scanning Mod Library…</value>
+  </data>
+  <data name="Library_ScanningProgress" xml:space="preserve">
+    <value>Scanning Mod Library… {0}/{1}</value>
+  </data>
+  <data name="Library_NoGameRoot" xml:space="preserve">
+    <value>No Game Root selected</value>
+  </data>
+  <data name="Library_LastRefresh" xml:space="preserve">
+    <value>Last refresh: {0} added, {1} updated, {2} removed</value>
+  </data>
+  <data name="Library_RefreshFailed" xml:space="preserve">
+    <value>Library Refresh failed: {0}</value>
+  </data>
+  <data name="Library_Summary" xml:space="preserve">
+    <value>Mod Library: {0} cars, {1} tracks, {2} weather profiles</value>
+  </data>
+  <data name="Library_Diagnostics" xml:space="preserve">
+    <value>{0} metadata files were repaired or could not be read; the affected mods are still listed.</value>
+  </data>
+  <data name="Setup_Title" xml:space="preserve">
+    <value>Welcome to AC Server Manager</value>
+  </data>
+  <data name="Setup_Intro" xml:space="preserve">
+    <value>Choose your Assetto Corsa installation, the Game Root. The Mod Library is built from its cars, tracks and weather, and acServer.exe comes from its server folder. Your game folder is never modified. You can change this later in Settings.</value>
+  </data>
+  <data name="Setup_DetectedHeader" xml:space="preserve">
+    <value>Detected installations</value>
+  </data>
+  <data name="Setup_NoneDetected" xml:space="preserve">
+    <value>No Assetto Corsa installation was found in your Steam libraries. Choose the folder below.</value>
+  </data>
+  <data name="Setup_DetectAgain" xml:space="preserve">
+    <value>Detect again</value>
+  </data>
+  <data name="Setup_ManualHeader" xml:space="preserve">
+    <value>Game Root folder</value>
+  </data>
+  <data name="Setup_PathPlaceholder" xml:space="preserve">
+    <value>For example C:\Program Files (x86)\Steam\steamapps\common\assettocorsa</value>
+  </data>
+  <data name="Setup_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Setup_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="GameRoot_PickerTitle" xml:space="preserve">
+    <value>Select the Assetto Corsa folder</value>
+  </data>
+  <data name="GameRoot_Contents" xml:space="preserve">
+    <value>{0} cars · {1} tracks</value>
+  </data>
+  <data name="GameRoot_Valid" xml:space="preserve">
+    <value>acServer.exe found</value>
+  </data>
+  <data name="GameRoot_MissingContent" xml:space="preserve">
+    <value>content\cars and content\tracks were not found in this folder</value>
+  </data>
+  <data name="GameRoot_MissingServer" xml:space="preserve">
+    <value>server\acServer.exe was not found in this folder</value>
+  </data>
+  <data name="GameRoot_ValidTitle" xml:space="preserve">
+    <value>Valid Game Root</value>
+  </data>
+  <data name="GameRoot_InvalidTitle" xml:space="preserve">
+    <value>Not a valid Game Root</value>
+  </data>
+  <data name="Settings_GameRootHeader" xml:space="preserve">
+    <value>Game Root</value>
+  </data>
+  <data name="Settings_GameRootDescription" xml:space="preserve">
+    <value>The Assetto Corsa installation that provides the Mod Library and acServer.exe. Changing it rebuilds the Mod Library.</value>
+  </data>
+  <data name="Settings_GameRootChange" xml:space="preserve">
+    <value>Change…</value>
+  </data>
+  <data name="Settings_GameRootDetect" xml:space="preserve">
+    <value>Detected</value>
+  </data>
+  <data name="Settings_GameRootNoneDetected" xml:space="preserve">
+    <value>No installations detected in Steam libraries</value>
+  </data>
+  <data name="Settings_GameRootSaveFailed" xml:space="preserve">
+    <value>The Game Root could not be saved: {0}</value>
+  </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
