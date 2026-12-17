@@ -122,7 +122,7 @@ namespace winrt::AcSrvApp::implementation
         {
             ValidationBar().Severity(InfoBarSeverity::Error);
             ValidationBar().Title(::AcSrvApp::Strings::Get(std::wstring_view{L"GameRoot_InvalidTitle"}));
-            ValidationBar().Message(::AcSrvApp::LibraryUi::Format(L"Settings_GameRootSaveFailed", {std::wstring{to_hstring(e.what())}}));
+            ValidationBar().Message(::AcSrvApp::Strings::Format(L"Settings_GameRootSaveFailed", to_hstring(e.what())));
             ValidationBar().IsOpen(true);
         }
     }

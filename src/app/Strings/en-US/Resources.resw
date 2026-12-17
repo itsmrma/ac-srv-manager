@@ -1025,9 +1025,6 @@
   <data name="Backdrop_Solid" xml:space="preserve">
     <value>Solid</value>
   </data>
-  <data name="Placeholder_ComingSoon" xml:space="preserve">
-    <value>This section is part of the v1 plan and will arrive in an upcoming release.</value>
-  </data>
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}</value>
     <comment>{0} is the application version.</comment>

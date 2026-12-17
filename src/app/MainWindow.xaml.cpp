@@ -10,7 +10,6 @@
 #include "EntryListPage.xaml.h"
 #include "PresetSession.h"
 #include "RawIniPage.xaml.h"
-#include "SectionPage.xaml.h"
 #include "ServerPage.xaml.h"
 #include "SettingsPage.xaml.h"
 #include "Strings.h"
@@ -199,51 +198,19 @@ namespace winrt::AcSrvApp::implementation
         auto const tag = to_string(unbox_value<hstring>(item.Tag()));
         if (auto const* section = ac_srv::core::find_shell_section(tag))
         {
-            // Session Schedule, Weather & Grip, Realism & Rules.
-            if (section->id == ShellSection::Sessions || section->id == ShellSection::Conditions || section->id == ShellSection::Rules)
+            switch (section->id)
             {
-                ContentFrame().Navigate(section->id == ShellSection::Sessions     ? xaml_typename<AcSrvApp::SessionSchedulePage>()
-                                        : section->id == ShellSection::Conditions ? xaml_typename<AcSrvApp::WeatherGripPage>()
-                                                                                  : xaml_typename<AcSrvApp::RealismRulesPage>());
-                return;
+            case ShellSection::Dashboard: ContentFrame().Navigate(xaml_typename<AcSrvApp::DashboardPage>()); return;
+            case ShellSection::Server: ContentFrame().Navigate(xaml_typename<AcSrvApp::ServerPage>()); return;
+            case ShellSection::TrackAndCars: ContentFrame().Navigate(xaml_typename<AcSrvApp::TrackCarsPage>()); return;
+            case ShellSection::EntryList: ContentFrame().Navigate(xaml_typename<AcSrvApp::EntryListPage>()); return;
+            case ShellSection::Sessions: ContentFrame().Navigate(xaml_typename<AcSrvApp::SessionSchedulePage>()); return;
+            case ShellSection::Conditions: ContentFrame().Navigate(xaml_typename<AcSrvApp::WeatherGripPage>()); return;
+            case ShellSection::Rules: ContentFrame().Navigate(xaml_typename<AcSrvApp::RealismRulesPage>()); return;
+            case ShellSection::CspExtensions: ContentFrame().Navigate(xaml_typename<AcSrvApp::CspPage>()); return;
+            case ShellSection::RawIniDiff: ContentFrame().Navigate(xaml_typename<AcSrvApp::RawIniPage>()); return;
+            case ShellSection::LiveMonitor: ContentFrame().Navigate(xaml_typename<AcSrvApp::LiveMonitorPage>()); return;
             }
-            if (section->id == ShellSection::Dashboard)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::DashboardPage>());
-                return;
-            }
-            if (section->id == ShellSection::TrackAndCars)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::TrackCarsPage>());
-                return;
-            }
-            if (section->id == ShellSection::CspExtensions)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::CspPage>());
-                return;
-            }
-            if (section->id == ShellSection::EntryList)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::EntryListPage>());
-                return;
-            }
-            if (section->id == ShellSection::RawIniDiff)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::RawIniPage>());
-                return;
-            }
-            if (section->id == ShellSection::LiveMonitor)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::LiveMonitorPage>());
-                return;
-            }
-            if (section->id == ShellSection::Server)
-            {
-                ContentFrame().Navigate(xaml_typename<AcSrvApp::ServerPage>());
-                return;
-            }
-            ContentFrame().Navigate(xaml_typename<AcSrvApp::SectionPage>(),
-                                    box_value(::AcSrvApp::Strings::Get(section->title_resource_key)));
         }
     }
 }

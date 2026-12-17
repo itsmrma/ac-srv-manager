@@ -4,21 +4,18 @@
 #include "EntryListPage.g.cpp"
 #endif
 
+#include "FilePickers.h"
 #include "LibraryService.h"
-#include "LibraryUi.h"
 #include "PresetSession.h"
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <ac_srv/core/config/blacklist.hpp>
 #include <ac_srv/core/config/content_selection.hpp>
 #include <ac_srv/core/entry_list_generator.hpp>
 #include <ac_srv/core/library/content_queries.hpp>
 
-#include <ShObjIdl_core.h>
-#include <winrt/Microsoft.UI.Content.h>
-#include <winrt/Microsoft.UI.Interop.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
-#include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
 #include <algorithm>
 #include <cctype>
@@ -32,22 +29,21 @@ using namespace Microsoft::UI::Xaml::Controls;
 using Windows::Foundation::IInspectable;
 using ::AcSrvApp::PresetChange;
 using ::AcSrvApp::PresetSession;
-using ::AcSrvApp::LibraryUi::Format;
+using ::AcSrvApp::Strings::Format;
 using ::AcSrvApp::Strings::Get;
+namespace Ui = ::AcSrvApp::Ui;
 namespace core = ac_srv::core;
 namespace library = ac_srv::core::library;
 
 namespace
 {
+    using Ui::LoadImage;
+    using Ui::SameId;
+    using Ui::ThemeBrush;
+
     std::string Lower(std::string text)
     {
-        std::ranges::transform(text, text.begin(), [](char ch) { return static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); });
-        return text;
-    }
-
-    bool SameId(std::string const& a, std::string const& b)
-    {
-        return Lower(a) == Lower(b);
+        return Ui::LowerAscii(std::move(text));
     }
 
     hstring Text(std::string const& utf8)
@@ -62,48 +58,17 @@ namespace
 
     std::wstring Join(std::vector<std::string> const& items, std::wstring_view separator)
     {
-        std::wstring joined;
-        for (auto const& item : items)
-        {
-            if (!joined.empty()) joined += separator;
-            joined += to_hstring(item);
-        }
-        return joined;
-    }
-
-    Media::Brush ThemeBrush(wchar_t const* key)
-    {
-        return Application::Current().Resources().Lookup(box_value(key)).as<Media::Brush>();
-    }
-
-    // Decodes the image only when the element is realized, at roughly the size it is shown.
-    Media::ImageSource LoadImage(std::filesystem::path const& file, int32_t decodeWidth)
-    {
-        if (file.empty()) return nullptr;
-        Media::Imaging::BitmapImage bitmap;
-        bitmap.DecodePixelWidth(decodeWidth);
-        bitmap.UriSource(Windows::Foundation::Uri{L"file:///" + file.generic_wstring()});
-        return bitmap;
+        return Ui::JoinUtf8(items, separator);
     }
 
     TextBlock Secondary(hstring const& text)
     {
-        TextBlock block;
-        block.Text(text);
-        block.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Style>());
-        block.Foreground(ThemeBrush(L"TextFillColorSecondaryBrush"));
-        block.TextTrimming(TextTrimming::CharacterEllipsis);
-        block.TextWrapping(TextWrapping::NoWrap);
-        return block;
+        return Ui::SecondaryText(text, /*noWrap=*/true);
     }
 
     TextBlock Strong(hstring const& text)
     {
-        TextBlock block;
-        block.Text(text);
-        block.Style(Application::Current().Resources().Lookup(box_value(L"BodyStrongTextBlockStyle")).as<Style>());
-        block.TextTrimming(TextTrimming::CharacterEllipsis);
-        return block;
+        return Ui::StrongText(text);
     }
 
     // GUIDs typed into the GUID box: separated by ';', ',' or white space.
@@ -146,28 +111,8 @@ namespace
     // Modal "open file" dialog for a reserved-driver list owned by the window hosting xamlRoot.
     std::optional<std::filesystem::path> PickDriverFile(XamlRoot const& xamlRoot)
     {
-        HWND owner = nullptr;
-        if (xamlRoot)
-        {
-            owner = Microsoft::UI::GetWindowFromWindowId(xamlRoot.ContentIslandEnvironment().AppWindowId());
-        }
-        auto dialog = create_instance<IFileOpenDialog>(CLSID_FileOpenDialog);
-        FILEOPENDIALOGOPTIONS options{};
-        check_hresult(dialog->GetOptions(&options));
-        check_hresult(dialog->SetOptions(options | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST));
-        COMDLG_FILTERSPEC const filters[]{{L"CSV / TXT", L"*.csv;*.txt"}, {L"*.*", L"*.*"}};
-        check_hresult(dialog->SetFileTypes(static_cast<UINT>(std::size(filters)), filters));
-        auto const title = Res(L"EntryList_GeneratorPickerTitle");
-        dialog->SetTitle(title.c_str());
-        if (FAILED(dialog->Show(owner))) return std::nullopt; // cancelled
-
-        com_ptr<IShellItem> item;
-        check_hresult(dialog->GetResult(item.put()));
-        PWSTR path = nullptr;
-        check_hresult(item->GetDisplayName(SIGDN_FILESYSPATH, &path));
-        std::filesystem::path result{path};
-        ::CoTaskMemFree(path);
-        return result;
+        return ::AcSrvApp::FilePickers::PickOpenFile(xamlRoot, Res(L"EntryList_GeneratorPickerTitle"),
+                                                     {{L"CSV / TXT", L"*.csv;*.txt"}, {L"*.*", L"*.*"}});
     }
 
     std::optional<std::string> ReadUtf8File(std::filesystem::path const& file)

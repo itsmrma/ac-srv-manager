@@ -2,6 +2,8 @@
 
 #include <windows.h>
 
+#include <algorithm>
+#include <cwctype>
 #include <fstream>
 #include <sstream>
 #include <system_error>
@@ -45,5 +47,16 @@ namespace ac_srv::core::library::detail
     fs::path from_utf8(std::string_view text)
     {
         return fs::path{std::u8string{text.begin(), text.end()}};
+    }
+
+    std::wstring path_identity(const fs::path& p)
+    {
+        std::error_code ec;
+        auto normal = fs::weakly_canonical(p, ec);
+        if (ec) normal = p.lexically_normal();
+        auto text = normal.make_preferred().wstring();
+        while (text.size() > 3 && text.back() == L'\\') text.pop_back();
+        std::ranges::transform(text, text.begin(), [](wchar_t ch) { return static_cast<wchar_t>(std::towlower(ch)); });
+        return text;
     }
 }

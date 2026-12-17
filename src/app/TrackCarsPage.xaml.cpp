@@ -5,15 +5,13 @@
 #endif
 
 #include "LibraryService.h"
-#include "LibraryUi.h"
 #include "PresetSession.h"
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
-#include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
 #include <algorithm>
-#include <cctype>
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
@@ -21,21 +19,21 @@ using namespace Microsoft::UI::Xaml::Controls;
 using Windows::Foundation::IInspectable;
 using ::AcSrvApp::PresetChange;
 using ::AcSrvApp::PresetSession;
+using ::AcSrvApp::Strings::Format;
 using ::AcSrvApp::Strings::Get;
+namespace Ui = ::AcSrvApp::Ui;
 namespace core = ac_srv::core;
 namespace library = ac_srv::core::library;
 
 namespace
 {
+    using Ui::LoadImage;
+    using Ui::SameId;
+    using Ui::ThemeBrush;
+
     std::string Lower(std::string text)
     {
-        std::ranges::transform(text, text.begin(), [](char ch) { return static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); });
-        return text;
-    }
-
-    bool SameId(std::string const& a, std::string const& b)
-    {
-        return Lower(a) == Lower(b);
+        return Ui::LowerAscii(std::move(text));
     }
 
     hstring Text(std::string const& utf8)
@@ -45,47 +43,17 @@ namespace
 
     std::wstring Join(std::vector<std::string> const& items, std::wstring_view separator)
     {
-        std::wstring joined;
-        for (auto const& item : items)
-        {
-            if (!joined.empty()) joined += separator;
-            joined += to_hstring(item);
-        }
-        return joined;
-    }
-
-    Media::Brush ThemeBrush(wchar_t const* key)
-    {
-        return Application::Current().Resources().Lookup(box_value(key)).as<Media::Brush>();
-    }
-
-    // Decodes the image only when the element is realized, at roughly the size it is shown.
-    Media::ImageSource LoadImage(std::filesystem::path const& file, int32_t decodeWidth)
-    {
-        if (file.empty()) return nullptr;
-        Media::Imaging::BitmapImage bitmap;
-        bitmap.DecodePixelWidth(decodeWidth);
-        bitmap.UriSource(Windows::Foundation::Uri{L"file:///" + file.generic_wstring()});
-        return bitmap;
+        return Ui::JoinUtf8(items, separator);
     }
 
     TextBlock Secondary(hstring const& text)
     {
-        TextBlock block;
-        block.Text(text);
-        block.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Style>());
-        block.Foreground(ThemeBrush(L"TextFillColorSecondaryBrush"));
-        block.TextTrimming(TextTrimming::CharacterEllipsis);
-        return block;
+        return Ui::SecondaryText(text);
     }
 
     TextBlock Strong(hstring const& text)
     {
-        TextBlock block;
-        block.Text(text);
-        block.Style(Application::Current().Resources().Lookup(box_value(L"BodyStrongTextBlockStyle")).as<Style>());
-        block.TextTrimming(TextTrimming::CharacterEllipsis);
-        return block;
+        return Ui::StrongText(text);
     }
 
     // "5793" (metres, as most ui_track.json files write it) -> "5793 m"; other text as written.
@@ -341,7 +309,7 @@ namespace winrt::AcSrvApp::implementation
             if (!message.empty()) message += L" ";
             message += line;
         };
-        using ::AcSrvApp::LibraryUi::Format;
+        using ::AcSrvApp::Strings::Format;
         if (missing.track) add(Format(L"TrackCars_MissingTrack", {Text(m_selection.track)}));
         if (missing.layout) add(Format(L"TrackCars_MissingLayout", {Text(m_selection.track), Text(m_selection.config_track)}));
         if (!missing.cars.empty()) add(Format(L"TrackCars_MissingCars", {Join(missing.cars, L", ")}));
@@ -393,7 +361,7 @@ namespace winrt::AcSrvApp::implementation
         if (track->layouts.size() > 1)
         {
             details += L" \u00B7 ";
-            details += ::AcSrvApp::LibraryUi::Format(L"TrackCars_LayoutCount", {std::to_wstring(track->layouts.size())});
+            details += Format(L"TrackCars_LayoutCount", {std::to_wstring(track->layouts.size())});
         }
         if (!track->layouts.empty() && !track->layouts.front().country.empty())
         {
@@ -439,7 +407,7 @@ namespace winrt::AcSrvApp::implementation
                     auto label = Text(layout.name);
                     if (layout.id.empty() && track->layouts.size() > 1)
                     {
-                        label = ::AcSrvApp::LibraryUi::Format(L"TrackCars_DefaultLayout", {label});
+                        label = Format(L"TrackCars_DefaultLayout", {label});
                     }
                     LayoutCombo().Items().Append(box_value(label));
                 }
@@ -451,7 +419,7 @@ namespace winrt::AcSrvApp::implementation
             {
                 LayoutCombo().Visibility(Visibility::Visible);
                 LayoutCombo().SelectedIndex(-1);
-                TrackProblemText().Text(::AcSrvApp::LibraryUi::Format(L"TrackCars_LayoutNotInstalled", {Text(m_selection.config_track)}));
+                TrackProblemText().Text(Format(L"TrackCars_LayoutNotInstalled", {Text(m_selection.config_track)}));
                 TrackProblemText().Visibility(Visibility::Visible);
             }
             else
@@ -492,7 +460,7 @@ namespace winrt::AcSrvApp::implementation
 
         m_carChecks.clear();
         CarList().ItemsSource(IdItems(ids));
-        CarCountText().Text(::AcSrvApp::LibraryUi::Format(L"TrackCars_CarCount", {std::to_wstring(ids.size()), std::to_wstring(m_cars.size())}));
+        CarCountText().Text(Format(L"TrackCars_CarCount", {std::to_wstring(ids.size()), std::to_wstring(m_cars.size())}));
     }
 
     void TrackCarsPage::SyncCarChecks()
@@ -585,7 +553,7 @@ namespace winrt::AcSrvApp::implementation
         std::vector<IInspectable> rows;
         for (auto const& id : m_selection.cars) rows.push_back(BuildSelectedCarRow(id));
         SelectedCarList().ItemsSource(single_threaded_observable_vector<IInspectable>(std::move(rows)));
-        SelectedCarsText().Text(::AcSrvApp::LibraryUi::Format(L"TrackCars_SelectedCars", {std::to_wstring(m_selection.cars.size())}));
+        SelectedCarsText().Text(Format(L"TrackCars_SelectedCars", {std::to_wstring(m_selection.cars.size())}));
         NoSelectedCarsText().Visibility(m_selection.cars.empty() ? Visibility::Visible : Visibility::Collapsed);
     }
 
@@ -673,7 +641,7 @@ namespace winrt::AcSrvApp::implementation
         {
             if (std::ranges::none_of(options, [&](auto const& o) { return o.short_name == tyre; }))
             {
-                addCheck(tyre, ::AcSrvApp::LibraryUi::Format(L"TrackCars_TyreUnavailable", {Text(tyre)}), false);
+                addCheck(tyre, Format(L"TrackCars_TyreUnavailable", {Text(tyre)}), false);
             }
         }
 
@@ -683,7 +651,7 @@ namespace winrt::AcSrvApp::implementation
         }
         else
         {
-            TyresStatusText().Text(::AcSrvApp::LibraryUi::Format(L"TrackCars_TyresRestricted", {Join(m_selection.legal_tyres, L";")}));
+            TyresStatusText().Text(Format(L"TrackCars_TyresRestricted", {Join(m_selection.legal_tyres, L";")}));
         }
     }
 }

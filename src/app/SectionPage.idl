@@ -1,8 +1,0 @@
-namespace AcSrvApp
-{
-    [default_interface]
-    runtimeclass SectionPage : Microsoft.UI.Xaml.Controls.Page
-    {
-        SectionPage();
-    }
-}

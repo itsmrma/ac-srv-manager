@@ -8,6 +8,7 @@
 #include "PresetSession.h"
 #include "SettingsCards.h"
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <ac_srv/core/config/content_selection.hpp>
 #include <ac_srv/core/config/csp_extensions.hpp>
@@ -47,15 +48,8 @@ namespace
         return ::AcSrvApp::Strings::Get(key);
     }
 
-    Media::Brush ThemeBrush(wchar_t const* key)
-    {
-        return Application::Current().Resources().Lookup(box_value(key)).as<Media::Brush>();
-    }
-
-    Style ThemeStyle(wchar_t const* key)
-    {
-        return Application::Current().Resources().Lookup(box_value(key)).as<Style>();
-    }
+    using ::AcSrvApp::Ui::ThemeBrush;
+    using ::AcSrvApp::Ui::ThemeStyle;
 
     TextBlock Paragraph(hstring const& text)
     {

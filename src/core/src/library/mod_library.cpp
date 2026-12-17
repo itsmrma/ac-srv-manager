@@ -132,21 +132,9 @@ namespace ac_srv::core::library
             return document.dump(-1, ' ', false, json::error_handler_t::replace);
         }
 
-        // Case-insensitive identity of a folder, for comparing Game Roots.
-        std::wstring folder_identity(const fs::path& p)
-        {
-            std::error_code ec;
-            auto normal = fs::weakly_canonical(p, ec);
-            if (ec) normal = p.lexically_normal();
-            auto text = normal.make_preferred().wstring();
-            while (text.size() > 3 && text.back() == L'\\') text.pop_back();
-            std::ranges::transform(text, text.begin(), [](wchar_t ch) { return static_cast<wchar_t>(std::towlower(ch)); });
-            return text;
-        }
-
         bool same_folder(const fs::path& a, const fs::path& b)
         {
-            return folder_identity(a) == folder_identity(b);
+            return detail::path_identity(a) == detail::path_identity(b);
         }
 
         using ScannedItem = std::variant<Car, Track, WeatherProfile>;

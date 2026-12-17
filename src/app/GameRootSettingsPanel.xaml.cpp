@@ -36,7 +36,7 @@ namespace winrt::AcSrvApp::implementation
 
     void GameRootSettingsPanel::Update()
     {
-        using ::AcSrvApp::LibraryUi::Format;
+        using ::AcSrvApp::Strings::Format;
         using ::AcSrvApp::Strings::Get;
         auto& service = ::AcSrvApp::LibraryService::Current();
         const auto root = service.GameRoot();
@@ -84,7 +84,7 @@ namespace winrt::AcSrvApp::implementation
         }
         catch (std::exception const& e)
         {
-            m_error = ::AcSrvApp::LibraryUi::Format(L"Settings_GameRootSaveFailed", {std::wstring{to_hstring(e.what())}});
+            m_error = ::AcSrvApp::Strings::Format(L"Settings_GameRootSaveFailed", to_hstring(e.what()));
         }
         Update();
     }

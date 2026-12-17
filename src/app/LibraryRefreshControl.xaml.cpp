@@ -51,7 +51,7 @@ namespace winrt::AcSrvApp::implementation
 
     void LibraryRefreshControl::UpdateStatus()
     {
-        using ::AcSrvApp::LibraryUi::Format;
+        using ::AcSrvApp::Strings::Format;
         using ::AcSrvApp::Strings::Get;
         auto& service = ::AcSrvApp::LibraryService::Current();
         const auto status = service.CurrentStatus();

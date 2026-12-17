@@ -4,15 +4,11 @@
 #include <ac_srv/core/library/mod_library.hpp>
 
 #include <filesystem>
-#include <initializer_list>
 #include <optional>
 
 namespace AcSrvApp::LibraryUi
 {
-    // Loads a resource string and replaces {0}, {1}, ... with the arguments.
-    winrt::hstring Format(std::wstring_view key, std::initializer_list<std::wstring_view> args);
-
-    // Modal Windows folder picker owned by the window hosting xamlRoot.
+    // Modal Windows folder picker for selecting the Assetto Corsa Game Root.
     std::optional<std::filesystem::path> PickFolder(winrt::Microsoft::UI::Xaml::XamlRoot const& xamlRoot,
                                                     std::optional<std::filesystem::path> const& initialFolder);
 

@@ -12,6 +12,7 @@
 #include <string_view>
 #include <system_error>
 
+#include "library_io.hpp"
 #include "util/files.hpp"
 
 namespace ac_srv::core::library
@@ -127,18 +128,6 @@ namespace ac_srv::core::library
             return install_dir;
         }
 
-        // Case-insensitive identity for de-duplicating Windows paths.
-        std::wstring path_identity(const fs::path& p)
-        {
-            std::error_code ec;
-            auto normal = fs::weakly_canonical(p, ec);
-            if (ec) normal = p.lexically_normal();
-            auto text = normal.make_preferred().wstring();
-            while (text.size() > 3 && text.back() == L'\\') text.pop_back();
-            std::ranges::transform(text, text.begin(), [](wchar_t ch) { return static_cast<wchar_t>(std::towlower(ch)); });
-            return text;
-        }
-
         class RegistrySteamLocator final : public SteamLocator
         {
         public:
@@ -216,7 +205,7 @@ namespace ac_srv::core::library
         std::vector<std::wstring> seen;
         auto consider = [&](const fs::path& candidate) {
             if (!is_dir(candidate)) return;
-            auto identity = path_identity(candidate);
+            auto identity = detail::path_identity(candidate);
             if (std::ranges::find(seen, identity) != seen.end()) return;
             seen.push_back(std::move(identity));
             found.push_back(inspect_game_root(candidate));

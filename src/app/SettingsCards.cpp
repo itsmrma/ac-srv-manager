@@ -3,6 +3,7 @@
 
 #include "PresetSession.h"
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -18,10 +19,8 @@ namespace AcSrvApp::SettingsCards
     {
         int g_loading = 0;
 
-        Media::Brush ThemeBrush(wchar_t const* key)
-        {
-            return Application::Current().Resources().Lookup(box_value(key)).as<Media::Brush>();
-        }
+        using ::AcSrvApp::Ui::ThemeBrush;
+        using ::AcSrvApp::Ui::ThemeStyle;
     }
 
     void SetLoading(bool loading)
@@ -42,12 +41,12 @@ namespace AcSrvApp::SettingsCards
 
         TextBlock title;
         title.Text(Strings::Get(titleKey));
-        title.Style(Application::Current().Resources().Lookup(box_value(L"TitleTextBlockStyle")).as<Style>());
+        title.Style(ThemeStyle(L"TitleTextBlockStyle"));
         header.Children().Append(title);
 
         TextBlock subtitle;
         subtitle.Text(Strings::Get(subtitleKey));
-        subtitle.Style(Application::Current().Resources().Lookup(box_value(L"BodyTextBlockStyle")).as<Style>());
+        subtitle.Style(ThemeStyle(L"BodyTextBlockStyle"));
         subtitle.Foreground(ThemeBrush(L"TextFillColorSecondaryBrush"));
         subtitle.TextWrapping(TextWrapping::WrapWholeWords);
         header.Children().Append(subtitle);
@@ -59,7 +58,7 @@ namespace AcSrvApp::SettingsCards
     {
         TextBlock heading;
         heading.Text(title);
-        heading.Style(Application::Current().Resources().Lookup(box_value(L"BodyStrongTextBlockStyle")).as<Style>());
+        heading.Style(ThemeStyle(L"BodyStrongTextBlockStyle"));
         heading.Margin(ThicknessHelper::FromLengths(0, 16, 0, 4));
         parent.Children().Append(heading);
 
@@ -91,7 +90,7 @@ namespace AcSrvApp::SettingsCards
             TextBlock descriptionText;
             descriptionText.Text(description);
             descriptionText.TextWrapping(TextWrapping::WrapWholeWords);
-            descriptionText.Style(Application::Current().Resources().Lookup(box_value(L"CaptionTextBlockStyle")).as<Style>());
+            descriptionText.Style(ThemeStyle(L"CaptionTextBlockStyle"));
             descriptionText.Foreground(ThemeBrush(L"TextFillColorSecondaryBrush"));
             labels.Children().Append(descriptionText);
         }

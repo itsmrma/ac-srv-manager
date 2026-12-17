@@ -22,13 +22,23 @@ namespace AcSrvApp::Strings
         return Get(std::wstring_view{winrt::to_hstring(key)});
     }
 
-    winrt::hstring Format(std::wstring_view key, winrt::hstring const& arg0)
+    winrt::hstring Format(std::wstring_view key, std::initializer_list<std::wstring_view> args)
     {
         std::wstring text{Get(key)};
-        if (const auto pos = text.find(L"{0}"); pos != std::wstring::npos)
+        int index = 0;
+        for (const auto arg : args)
         {
-            text.replace(pos, 3, arg0);
+            const auto token = L"{" + std::to_wstring(index++) + L"}";
+            if (const auto pos = text.find(token); pos != std::wstring::npos)
+            {
+                text.replace(pos, token.size(), arg);
+            }
         }
         return winrt::hstring{text};
+    }
+
+    winrt::hstring Format(std::wstring_view key, winrt::hstring const& arg0)
+    {
+        return Format(key, {std::wstring_view{arg0}});
     }
 }

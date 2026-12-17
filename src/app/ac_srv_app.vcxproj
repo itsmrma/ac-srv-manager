@@ -162,7 +162,6 @@
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
     <Page Include="MainWindow.xaml" />
-    <Page Include="SectionPage.xaml" />
     <Page Include="SettingsPage.xaml" />
     <Page Include="GameRootSetupPage.xaml" />
     <Page Include="GameRootSettingsPanel.xaml" />
@@ -175,10 +174,6 @@
     <Midl Include="MainWindow.idl">
       <SubType>Code</SubType>
       <DependentUpon>MainWindow.xaml</DependentUpon>
-    </Midl>
-    <Midl Include="SectionPage.idl">
-      <SubType>Code</SubType>
-      <DependentUpon>SectionPage.xaml</DependentUpon>
     </Midl>
     <Midl Include="SettingsPage.idl">
       <SubType>Code</SubType>
@@ -212,14 +207,12 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Strings.h" />
+    <ClInclude Include="UiHelpers.h" />
     <ClInclude Include="App.xaml.h">
       <DependentUpon>App.xaml</DependentUpon>
     </ClInclude>
     <ClInclude Include="MainWindow.xaml.h">
       <DependentUpon>MainWindow.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="SectionPage.xaml.h">
-      <DependentUpon>SectionPage.xaml</DependentUpon>
     </ClInclude>
     <ClInclude Include="SettingsPage.xaml.h">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
@@ -259,9 +252,6 @@
     </ClCompile>
     <ClCompile Include="MainWindow.xaml.cpp">
       <DependentUpon>MainWindow.xaml</DependentUpon>
-    </ClCompile>
-    <ClCompile Include="SectionPage.xaml.cpp">
-      <DependentUpon>SectionPage.xaml</DependentUpon>
     </ClCompile>
     <ClCompile Include="SettingsPage.xaml.cpp">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
