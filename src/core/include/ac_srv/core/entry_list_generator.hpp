@@ -1,5 +1,8 @@
 #pragma once
 
+#include <ac_srv/core/config/entry_list.hpp>
+#include <ac_srv/core/library/mod_library.hpp>
+
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,4 +32,25 @@ namespace ac_srv::core
     //    Steam64 GUID is the GUID and the other fields are the name, then the team.
     // Rows or items without a valid Steam64 GUID are rejected; repeated GUIDs are imported once.
     [[nodiscard]] ReservedDriverImport parse_reserved_drivers(std::string_view text);
+
+    // What the Entry List Auto-Generator builds.
+    struct EntryListGeneration
+    {
+        std::size_t slot_count = 0;          // requested number of Entry Slots
+        int pitboxes = 0;                    // pitbox count of the active Track Layout; 0 when unknown
+        std::vector<library::Car> cars;      // chosen cars, in grid order
+        std::vector<ReservedDriver> drivers; // reserved drivers, placed in the first slots in order
+    };
+
+    struct GeneratedEntryList
+    {
+        std::vector<EntrySlot> slots;
+        bool capped_by_pitboxes = false; // fewer slots than requested: the layout has no more pitboxes
+        std::size_t unplaced_drivers = 0; // reserved drivers left without a slot
+    };
+
+    // Entry Slots for min(slot_count, pitboxes) cars. The chosen cars share the slots evenly (the
+    // first cars take one more when they do not divide exactly), grouped by car in the given
+    // order; each car's slots rotate through its Skins in Mod Library order.
+    [[nodiscard]] GeneratedEntryList generate_entry_list(const EntryListGeneration& request);
 }

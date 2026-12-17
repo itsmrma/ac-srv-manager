@@ -258,4 +258,49 @@ namespace ac_srv::core
         }
         return result;
     }
+
+    GeneratedEntryList generate_entry_list(const EntryListGeneration& request)
+    {
+        GeneratedEntryList result;
+        if (request.cars.empty())
+        {
+            result.unplaced_drivers = request.drivers.size();
+            return result;
+        }
+
+        auto count = request.slot_count;
+        if (request.pitboxes > 0 && count > static_cast<std::size_t>(request.pitboxes))
+        {
+            count = static_cast<std::size_t>(request.pitboxes);
+            result.capped_by_pitboxes = true;
+        }
+
+        const auto per_car = count / request.cars.size();
+        const auto with_extra = count % request.cars.size();
+        for (std::size_t c = 0; c < request.cars.size(); ++c)
+        {
+            const auto& car = request.cars[c];
+            const auto slots = per_car + (c < with_extra ? 1 : 0);
+            for (std::size_t k = 0; k < slots; ++k)
+            {
+                EntrySlot slot{.model = car.id};
+                if (!car.skins.empty())
+                {
+                    slot.skin = car.skins[k % car.skins.size()].id;
+                }
+                result.slots.push_back(std::move(slot));
+            }
+        }
+
+        const auto placed = std::min(request.drivers.size(), result.slots.size());
+        for (std::size_t i = 0; i < placed; ++i)
+        {
+            const auto& driver = request.drivers[i];
+            result.slots[i].driver_name = driver.name;
+            result.slots[i].team = driver.team;
+            result.slots[i].guids = {driver.guid};
+        }
+        result.unplaced_drivers = request.drivers.size() - placed;
+        return result;
+    }
 }
