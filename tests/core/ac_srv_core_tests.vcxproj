@@ -66,6 +66,9 @@
     <ClCompile Include="game_root_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="game_root_settings_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="tolerant_json_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>

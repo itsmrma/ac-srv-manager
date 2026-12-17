@@ -52,12 +52,16 @@
     <ClInclude Include="include\ac_srv\core\product.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
     <ClInclude Include="include\ac_srv\core\library\game_root.hpp" />
+    <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
     <ClInclude Include="include\ac_srv\core\library\tolerant_json.hpp" />
+    <ClInclude Include="src\library\library_io.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
     <ClCompile Include="src\library\game_root.cpp" />
+    <ClCompile Include="src\library\game_root_settings.cpp" />
+    <ClCompile Include="src\library\library_io.cpp" />
     <ClCompile Include="src\library\tolerant_json.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
