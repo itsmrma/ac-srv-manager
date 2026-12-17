@@ -1,5 +1,6 @@
 #include "content_scanner.hpp"
 
+#include "car_data.hpp"
 #include "library_io.hpp"
 
 #include <ac_srv/core/library/tolerant_json.hpp>
@@ -244,8 +245,9 @@ namespace ac_srv::core::library::detail
         {
             fp.file(folder / "ui" / "ui_car.json");
             fp.presence(folder / "ui" / "badge.png");
-            fp.presence(folder / "data.acd");
+            fp.file(folder / "data.acd");
             fp.presence(folder / "data");
+            fp.file(folder / "data" / "tyres.ini");
             for (const auto& skin : subfolders(folder / "skins"))
             {
                 fp.add(skin);
@@ -289,6 +291,7 @@ namespace ac_srv::core::library::detail
         car.badge = if_exists(folder / "ui" / "badge.png");
         car.has_data_acd = path_exists(folder / "data.acd");
         car.has_data_folder = is_folder(folder / "data");
+        car.tyre_compounds = read_tyre_compounds(folder, id, car.diagnostics);
 
         for (const auto& skin_id : subfolders(folder / "skins"))
         {

@@ -33,6 +33,15 @@ namespace ac_srv::core::library
         bool operator==(const Skin&) const = default;
     };
 
+    // One tyre compound of a Car, from its tyres.ini ([FRONT], [FRONT_1], ...).
+    struct TyreCompound
+    {
+        std::string short_name; // SHORT_NAME, as used by server_cfg.ini LEGAL_TYRES
+        std::string name;       // NAME, e.g. "Semislicks"
+
+        bool operator==(const TyreCompound&) const = default;
+    };
+
     struct Car
     {
         std::string id;   // folder under content/cars/
@@ -43,6 +52,9 @@ namespace ac_srv::core::library
         std::filesystem::path badge; // ui/badge.png, empty when absent
         bool has_data_acd = false;   // packed physics data (data.acd)
         bool has_data_folder = false; // unpacked physics data (data/)
+        // In tyres.ini order, without duplicates. Read from data/ when present, otherwise
+        // from data.acd; empty when neither can be read.
+        std::vector<TyreCompound> tyre_compounds;
         std::vector<Skin> skins;     // ordered by id
         std::vector<LibraryDiagnostic> diagnostics;
 

@@ -11,6 +11,7 @@
 #include "ServerPage.xaml.h"
 #include "SettingsPage.xaml.h"
 #include "Strings.h"
+#include "TrackCarsPage.xaml.h"
 
 #include <ac_srv/core/product.hpp>
 #include <ac_srv/core/shell_sections.hpp>
@@ -202,6 +203,11 @@ namespace winrt::AcSrvApp::implementation
             if (section->id == ShellSection::Dashboard)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::DashboardPage>());
+                return;
+            }
+            if (section->id == ShellSection::TrackAndCars)
+            {
+                ContentFrame().Navigate(xaml_typename<AcSrvApp::TrackCarsPage>());
                 return;
             }
             if (section->id == ShellSection::RawIniDiff)

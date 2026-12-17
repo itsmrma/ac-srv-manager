@@ -873,4 +873,141 @@
     <value>Version {0}</value>
     <comment>{0} is the application version.</comment>
   </data>
+  <data name="TrackCars_Subtitle" xml:space="preserve">
+    <value>Choose the Track Layout, the cars and the legal tyre compounds of this Server Preset. Selections that are no longer in the Mod Library stay selected and are highlighted.</value>
+  </data>
+  <data name="TrackCars_TrackHeader" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="TrackCars_TrackSearch" xml:space="preserve">
+    <value>Search tracks and layouts</value>
+  </data>
+  <data name="TrackCars_NoTrack" xml:space="preserve">
+    <value>No track selected. Pick one from the list.</value>
+  </data>
+  <data name="TrackCars_Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="TrackCars_DefaultLayout" xml:space="preserve">
+    <value>{0} (default layout)</value>
+    <comment>{0} is the layout name.</comment>
+  </data>
+  <data name="TrackCars_Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="TrackCars_Pitboxes" xml:space="preserve">
+    <value>Pitboxes</value>
+  </data>
+  <data name="TrackCars_Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="TrackCars_LayoutCount" xml:space="preserve">
+    <value>{0} layouts</value>
+    <comment>{0} is the number of layouts of a multi-layout track.</comment>
+  </data>
+  <data name="TrackCars_TrackNotInstalled" xml:space="preserve">
+    <value>This track is not in the Mod Library. Install it or pick another track.</value>
+  </data>
+  <data name="TrackCars_LayoutNotInstalled" xml:space="preserve">
+    <value>Layout "{0}" is not part of this track. Pick one of its layouts.</value>
+    <comment>{0} is the CONFIG_TRACK value.</comment>
+  </data>
+  <data name="TrackCars_CarsHeader" xml:space="preserve">
+    <value>Cars</value>
+  </data>
+  <data name="TrackCars_CarSearch" xml:space="preserve">
+    <value>Search cars</value>
+  </data>
+  <data name="TrackCars_AllBrands" xml:space="preserve">
+    <value>All brands</value>
+  </data>
+  <data name="TrackCars_AllClasses" xml:space="preserve">
+    <value>All classes</value>
+  </data>
+  <data name="TrackCars_AllTags" xml:space="preserve">
+    <value>All tags</value>
+  </data>
+  <data name="TrackCars_CarCount" xml:space="preserve">
+    <value>{0} of {1} cars</value>
+    <comment>{0} is the number of cars matching the filters, {1} the number of installed cars.</comment>
+  </data>
+  <data name="TrackCars_SelectedCars" xml:space="preserve">
+    <value>Selected cars ({0})</value>
+    <comment>{0} is the number of cars in CARS.</comment>
+  </data>
+  <data name="TrackCars_NoSelectedCars" xml:space="preserve">
+    <value>No cars selected yet. Tick cars in the list to allow them on the server.</value>
+  </data>
+  <data name="TrackCars_CarNotInstalled" xml:space="preserve">
+    <value>Not in the Mod Library</value>
+  </data>
+  <data name="TrackCars_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="TrackCars_ChecksumAcd" xml:space="preserve">
+    <value>data.acd</value>
+  </data>
+  <data name="TrackCars_ChecksumFolder" xml:space="preserve">
+    <value>data/</value>
+  </data>
+  <data name="TrackCars_ChecksumMissing" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="TrackCars_ChecksumAcd_Tip" xml:space="preserve">
+    <value>Checksums come from the packed data.acd.</value>
+  </data>
+  <data name="TrackCars_ChecksumFolder_Tip" xml:space="preserve">
+    <value>Checksums come from the unpacked data folder.</value>
+  </data>
+  <data name="TrackCars_ChecksumMissing_Tip" xml:space="preserve">
+    <value>Neither data.acd nor a data folder was found, so the server cannot check this car.</value>
+  </data>
+  <data name="TrackCars_TyresHeader" xml:space="preserve">
+    <value>Legal tyres</value>
+  </data>
+  <data name="TrackCars_TyresDescription" xml:space="preserve">
+    <value>Compounds offered by the selected cars. Tick the ones drivers may use (LEGAL_TYRES); leave all unticked to allow every compound.</value>
+  </data>
+  <data name="TrackCars_TyresNoCars" xml:space="preserve">
+    <value>Select cars to see their tyre compounds.</value>
+  </data>
+  <data name="TrackCars_TyresAll" xml:space="preserve">
+    <value>No restriction: every compound is allowed.</value>
+  </data>
+  <data name="TrackCars_TyresRestricted" xml:space="preserve">
+    <value>Allowed: {0}</value>
+    <comment>{0} is the semicolon-separated LEGAL_TYRES value.</comment>
+  </data>
+  <data name="TrackCars_TyreUnavailable" xml:space="preserve">
+    <value>{0} (no selected car offers it)</value>
+    <comment>{0} is a compound short name.</comment>
+  </data>
+  <data name="TrackCars_MissingTitle" xml:space="preserve">
+    <value>Some selected content is not in the Mod Library</value>
+  </data>
+  <data name="TrackCars_MissingTrack" xml:space="preserve">
+    <value>Track {0} is not installed.</value>
+    <comment>{0} is the track id.</comment>
+  </data>
+  <data name="TrackCars_MissingLayout" xml:space="preserve">
+    <value>Track {0} has no layout "{1}".</value>
+    <comment>{0} is the track id, {1} the CONFIG_TRACK value.</comment>
+  </data>
+  <data name="TrackCars_MissingCars" xml:space="preserve">
+    <value>Cars not installed: {0}.</value>
+    <comment>{0} is a comma-separated list of car ids.</comment>
+  </data>
+  <data name="TrackCars_MissingTyres" xml:space="preserve">
+    <value>No selected car offers: {0}.</value>
+    <comment>{0} is a comma-separated list of compound short names.</comment>
+  </data>
+  <data name="TrackCars_LibraryIndexing" xml:space="preserve">
+    <value>Indexing the Mod Library. The lists update when the Library Refresh finishes.</value>
+  </data>
+  <data name="TrackCars_LibraryEmpty" xml:space="preserve">
+    <value>The Mod Library has no cars or tracks yet. Check the Game Root in Settings, then run a Library Refresh.</value>
+  </data>
+  <data name="TrackCars_Unknown" xml:space="preserve">
+    <value>-</value>
+  </data>
 </root>
