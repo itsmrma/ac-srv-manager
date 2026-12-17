@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared MSBuild settings for every project in the solution.
+
+  Toolset selection is portable across Visual Studio versions:
+    - VS 2022 (MSBuild 17, VisualStudioVersion 17.0) -> v143 (CI: windows-latest)
+    - VS 2026 (MSBuild 18, VisualStudioVersion 18.0) -> v145
+  Override explicitly with:  msbuild ... -p:PlatformToolset=v14x
+-->
+<Project>
+  <PropertyGroup>
+    <AcSrvRoot>$(MSBuildThisFileDirectory)</AcSrvRoot>
+    <PlatformToolset Condition="'$(PlatformToolset)' == '' and '$(VisualStudioVersion)' != '' and $([MSBuild]::VersionGreaterThanOrEquals('$(VisualStudioVersion)', '18.0'))">v145</PlatformToolset>
+    <PlatformToolset Condition="'$(PlatformToolset)' == ''">v143</PlatformToolset>
+    <!-- Newest installed Windows 10/11 SDK (10.0.26100+ recommended). Override with -p:WindowsTargetPlatformVersion=... -->
+    <WindowsTargetPlatformVersion Condition="'$(WindowsTargetPlatformVersion)' == ''">$([Microsoft.Build.Utilities.ToolLocationHelper]::GetLatestSDKTargetPlatformVersion('Windows', '10.0'))</WindowsTargetPlatformVersion>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+    <OutDir>$(AcSrvRoot)build\bin\$(Platform)\$(Configuration)\$(MSBuildProjectName)\</OutDir>
+    <BaseIntermediateOutputPath>$(AcSrvRoot)build\obj\nuget\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <IntDir>$(AcSrvRoot)build\obj\$(Platform)\$(Configuration)\$(MSBuildProjectName)\</IntDir>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 /permissive- /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_UNICODE;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>

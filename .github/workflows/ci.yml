@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "integration/**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      platform_toolset:
+        description: "MSBuild PlatformToolset override (e.g. v143, v145). Empty = detect from the Visual Studio version."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test (${{ matrix.configuration }})
+    # windows-latest ships Visual Studio 2022 (toolset v143). The toolset is selected in
+    # Directory.Build.props from the VS version, so a VS 2026 image picks v145 automatically.
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      # Optional override: workflow_dispatch input, else repository variable AC_SRV_PLATFORM_TOOLSET.
+      AC_SRV_PLATFORM_TOOLSET: ${{ inputs.platform_toolset || vars.AC_SRV_PLATFORM_TOOLSET }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~\.nuget\packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.vcxproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build solution and run core unit tests
+        shell: pwsh
+        run: >
+          ./scripts/build.ps1 -Configuration ${{ matrix.configuration }}
+          -TestArguments @('--reporter', 'console', '--reporter', 'JUnit::out=build/test-results-${{ matrix.configuration }}.xml')
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-results-${{ matrix.configuration }}
+          path: build/test-results-${{ matrix.configuration }}.xml
+          if-no-files-found: ignore
+
+      - name: Upload app (Release)
+        if: matrix.configuration == 'Release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ac-srv-manager-win-x64
+          path: |
+            build/bin/x64/Release/ac_srv_app/
+            !build/bin/x64/Release/ac_srv_app/*.pdb
+            !build/bin/x64/Release/ac_srv_app/*.lib
+            !build/bin/x64/Release/ac_srv_app/*.exp
+          if-no-files-found: error

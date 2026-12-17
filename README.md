@@ -1,0 +1,91 @@
+# ac-srv-manager
+
+A native Windows desktop application for creating, configuring, running, monitoring and
+exporting **Assetto Corsa** dedicated servers (Kunos `acServer.exe`).
+
+Built with WinUI 3 / Windows App SDK in C++20 / C++/WinRT, with a Fluent Design shell
+(Mica on Windows 11, Acrylic fallback, system light/dark theme).
+
+> **Status:** early development (v0.1.0). The repository currently contains the buildable
+> application shell, the core library and its test harness. Feature work is tracked in
+> [GitHub Issues](https://github.com/itsmrma/ac-srv-manager/issues); see the
+> [v1 specification](https://github.com/itsmrma/ac-srv-manager/issues/1).
+
+## Planned for v1
+
+- Automatic **Game Root** detection across all Steam libraries, plus a manual picker.
+- Cached **Mod Library** (cars, tracks, layouts, skins, weather) with one-click **Library Refresh**.
+- Isolated **Server Presets** with auto-saved **Draft State** and explicit **Committed Snapshots**.
+- Full `server_cfg.ini` / `entry_list.ini` coverage, including **CSP Extensions**.
+- **Preflight Checks**, concurrent **Server Instances** in isolated **Runtime Stages**,
+  a live **Console Stream** and Live Monitor.
+- A transparent **UDP Plugin Relay**, so built-in monitoring works alongside sTracker,
+  RealPenalty or Kissmyrank.
+- **Server Package** export for remote Windows and Linux hosts.
+
+Terms in bold are defined in the [glossary](GLOSSARY.md). Architectural decisions are recorded in
+[`docs/adr/`](docs/adr/).
+
+## Requirements
+
+**To run:** Windows 10 version 2004 (build 19041) or later, x64. The app is distributed
+**unpackaged and self-contained**, so you don't need to install the Windows App Runtime
+separately.
+
+**To build:**
+
+- Visual Studio 2022 (17.14+) or Visual Studio 2026, any edition, or the matching Build Tools,
+  with the **Desktop development with C++** workload (MSVC v143 or v145 toolset).
+- Windows 10/11 SDK 10.0.26100 or newer.
+- Internet access on the first build so NuGet can restore the Windows App SDK and C++/WinRT.
+
+You don't need vcpkg, the UWP workload or the WinUI project templates. Third-party C++
+dependencies are vendored under [`third_party/`](third_party/).
+
+## Building
+
+From a PowerShell prompt at the repository root:
+
+```powershell
+.\scripts\build.ps1                      # Release build of everything + core unit tests
+.\scripts\build.ps1 -Configuration Debug
+.\scripts\build.ps1 -CoreOnly            # core library + tests only (no WinUI)
+.\scripts\build.ps1 -PlatformToolset v145
+```
+
+The script finds MSBuild through `vswhere`. To call MSBuild yourself:
+
+```powershell
+msbuild ac-srv-manager.sln -restore -m -p:Configuration=Release -p:Platform=x64
+build\bin\x64\Release\ac_srv_core_tests\ac_srv_core_tests.exe
+```
+
+The platform toolset is picked from the Visual Studio version (v143 on VS 2022, v145 on VS 2026).
+To override it, pass `-p:PlatformToolset=...` or set the `AC_SRV_PLATFORM_TOOLSET` environment
+variable for the script.
+
+The app is written to `build\bin\x64\<Configuration>\ac_srv_app\ac-srv-manager.exe`, alongside
+the Windows App SDK runtime files it needs. You can copy that folder as a whole.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `src/core/` | `ac_srv_core`: pure C++20 static library with all domain logic. No WinUI/WinRT dependencies. |
+| `src/app/` | `ac_srv_app`: WinUI 3 presentation layer (`ac-srv-manager.exe`). |
+| `src/app/Strings/en-US/` | English UI strings (`Resources.resw`). |
+| `tests/core/` | Headless Catch2 tests for the public `ac_srv_core` interface. |
+| `third_party/` | Vendored dependencies (Catch2). |
+| `scripts/` | Build tooling. |
+| `docs/adr/` | Architecture Decision Records. |
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security issue,
+see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Vendored third-party components keep their own licenses: Catch2 is under the
+Boost Software License 1.0 (see `third_party/catch2/LICENSE.txt`). Assetto Corsa is a trademark of
+Kunos Simulazioni. This project is not affiliated with or endorsed by Kunos Simulazioni.
