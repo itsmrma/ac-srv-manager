@@ -149,6 +149,10 @@ namespace ac_srv::core
         // or nullopt when the preset is not running or the driver's GUID is unknown (the driver is
         // kicked all the same).
         std::optional<std::string> ban(std::string_view preset_id, int car_id, PresetStore& store);
+        // Same, handing the banned GUID to `add_to_blacklist` instead of the store, for a caller
+        // that owns the preset's in-memory working copy.
+        std::optional<std::string> ban(std::string_view preset_id, int car_id,
+                                       const std::function<void(const std::string& guid)>& add_to_blacklist);
 
         // Called with the preset id after every status change, from any thread, without locks held.
         void on_change(std::function<void(const std::string&)> listener);

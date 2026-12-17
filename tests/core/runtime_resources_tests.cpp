@@ -42,6 +42,10 @@ TEST_CASE("English resources define every Server Runtime, Console Stream and Sys
              "Console_SaveTitle", "Console_SaveFailed", "Console_Empty", "Console_NoMatches", "Console_Footer", "Console_SeverityInfo",
              "Console_SeverityWarning", "Console_SeverityError",
              "Tray_Open", "Tray_StopAll", "Tray_Exit",
+             "Live_Header", "Live_NoServer", "Live_WaitingUdp", "Live_Drivers", "Live_Chat", "Live_NoDrivers", "Live_NoChat",
+             "Live_ChatPlaceholder", "Live_Send", "Live_NextSession", "Live_RestartSession", "Live_Kick", "Live_Ban",
+             "Live_BanTitle", "Live_BanMessage", "Live_BanNoGuid", "Live_HealthHealthy", "Live_HealthUnreachable",
+             "Live_HealthUnknown", "Live_Drivers_Count", "Live_Laps", "Live_Best", "Live_Last", "Live_Server",
              "Close_Title", "Close_Message", "Close_Remember", "Close_Minimize", "Close_StopAndExit",
              "Settings_CloseAction", "Settings_CloseActionHint", "Settings_CloseAsk", "Settings_CloseMinimize", "Settings_CloseStop",
          })

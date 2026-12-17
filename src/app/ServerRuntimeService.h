@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -34,6 +35,16 @@ namespace AcSrvApp
         winrt::Windows::Foundation::IAsyncAction RestartAsync(winrt::Microsoft::UI::Xaml::XamlRoot root, std::string presetId);
         winrt::Windows::Foundation::IAsyncAction StopAsync(std::string presetId);
         winrt::Windows::Foundation::IAsyncAction StopAllAsync();
+
+        // Live telemetry and admin commands of a running instance (see ServerRuntime).
+        [[nodiscard]] std::optional<ac_srv::core::LiveSnapshot> Live(std::string const& presetId) const;
+        bool BroadcastChat(std::string const& presetId, std::string_view text);
+        bool Kick(std::string const& presetId, int carId);
+        bool NextSession(std::string const& presetId);
+        bool RestartSession(std::string const& presetId);
+        // Kicks the driver and bans their GUID into the active stage and the preset's Blacklist.
+        // Returns false when the GUID was unknown (the driver is kicked anyway).
+        bool Ban(std::string const& presetId, int carId);
 
         // What closing the window does while servers run.
         [[nodiscard]] ac_srv::core::CloseAction CloseAction() const noexcept { return m_settings.close_action; }

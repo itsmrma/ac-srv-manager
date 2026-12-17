@@ -13,6 +13,8 @@
 #include "Strings.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Input.h>
+#include <winrt/Windows.System.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 
 #include <algorithm>
@@ -146,7 +148,31 @@ namespace winrt::AcSrvApp::implementation
 
         m_pollTimer = DispatcherQueue().CreateTimer();
         m_pollTimer.Interval(std::chrono::milliseconds{250});
-        m_pollTimer.Tick([this](auto&&, auto&&) { PollConsole(); });
+        m_pollTimer.Tick([this](auto&&, auto&&) {
+            PollConsole();
+            PollLive();
+        });
+
+        LiveHeaderText().Text(Get(std::wstring_view{L"Live_Header"}));
+        DriversLabel().Text(Get(std::wstring_view{L"Live_Drivers"}));
+        ChatLabel().Text(Get(std::wstring_view{L"Live_Chat"}));
+        ChatBox().PlaceholderText(Get(std::wstring_view{L"Live_ChatPlaceholder"}));
+        SendChatButton().Content(box_value(Get(std::wstring_view{L"Live_Send"})));
+        NextSessionButton().Content(box_value(Get(std::wstring_view{L"Live_NextSession"})));
+        RestartSessionButton().Content(box_value(Get(std::wstring_view{L"Live_RestartSession"})));
+        AutomationProperties::SetName(ChatBox(), Get(std::wstring_view{L"Live_ChatPlaceholder"}));
+        AutomationProperties::SetName(DriversList(), Get(std::wstring_view{L"Live_Drivers"}));
+        AutomationProperties::SetName(ChatList(), Get(std::wstring_view{L"Live_Chat"}));
+        SendChatButton().Click([this](auto&&, auto&&) { OnSendChat(); });
+        ChatBox().KeyDown([this](auto&&, Input::KeyRoutedEventArgs const& args) {
+            if (args.Key() == Windows::System::VirtualKey::Enter)
+            {
+                OnSendChat();
+                args.Handled(true);
+            }
+        });
+        NextSessionButton().Click([this](auto&&, auto&&) { ServerRuntimeService::Current().NextSession(m_presetId); });
+        RestartSessionButton().Click([this](auto&&, auto&&) { ServerRuntimeService::Current().RestartSession(m_presetId); });
 
         Loaded([this](auto&&, auto&&) {
             m_runtimeToken = ServerRuntimeService::Current().Changed([this] {
@@ -210,6 +236,7 @@ namespace winrt::AcSrvApp::implementation
             return;
         }
         m_presetId = presetId;
+        m_liveRenderedFor.clear();
         m_console = std::move(console);
         RebuildPicker();
         UpdateStatus();
@@ -242,6 +269,7 @@ namespace winrt::AcSrvApp::implementation
         }
         ToolTipService::SetToolTip(StatusText(), details.empty() ? nullptr : box_value(hstring{details}));
         UpdateFooter();
+        PollLive();
     }
 
     ac_srv::core::ConsoleFilter LiveMonitorPage::CurrentFilter()
@@ -416,5 +444,206 @@ namespace winrt::AcSrvApp::implementation
     {
         auto lifetime = get_strong();
         co_await ServerRuntimeService::Current().RestartAsync(XamlRoot(), m_presetId);
+    }
+
+    namespace
+    {
+        std::wstring Clock(std::int64_t ms)
+        {
+            if (ms < 0) ms = 0;
+            auto const total = ms / 1000;
+            wchar_t buffer[32];
+            swprintf_s(buffer, L"%lld:%02lld", static_cast<long long>(total / 60), static_cast<long long>(total % 60));
+            return buffer;
+        }
+
+        std::wstring LapTime(std::uint32_t ms)
+        {
+            wchar_t buffer[32];
+            swprintf_s(buffer, L"%u:%02u.%03u", ms / 60000, (ms / 1000) % 60, ms % 1000);
+            return buffer;
+        }
+
+        TextBlock Cell(std::wstring const& text, double width = 0, bool secondary = false)
+        {
+            TextBlock block;
+            block.Text(text);
+            block.VerticalAlignment(VerticalAlignment::Center);
+            block.TextTrimming(TextTrimming::CharacterEllipsis);
+            if (width > 0)
+            {
+                block.Width(width);
+            }
+            if (secondary)
+            {
+                block.Foreground(Lookup(L"TextFillColorSecondaryBrush"));
+            }
+            return block;
+        }
+    }
+
+    void LiveMonitorPage::PollLive()
+    {
+        RenderLive(ServerRuntimeService::Current().Live(m_presetId));
+    }
+
+    void LiveMonitorPage::RenderLive(std::optional<ac_srv::core::LiveSnapshot> const& live)
+    {
+        bool const running = live.has_value();
+        NextSessionButton().IsEnabled(running);
+        RestartSessionButton().IsEnabled(running);
+        ChatBox().IsEnabled(running);
+        SendChatButton().IsEnabled(running);
+
+        if (!running)
+        {
+            LiveSummaryText().Text(L"");
+            HealthText().Text(L"");
+            DriversLabel().Text(Get(std::wstring_view{L"Live_Drivers"}));
+            if (m_liveRenderedFor != "stopped")
+            {
+                m_liveRenderedFor = "stopped";
+                DriversList().Items().Clear();
+                ChatList().Items().Clear();
+                auto empty = Cell(std::wstring{Get(std::wstring_view{L"Live_NoServer"})}, 0, true);
+                empty.TextWrapping(TextWrapping::WrapWholeWords);
+                DriversList().Items().Append(empty);
+            }
+            return;
+        }
+
+        // Summary line: session, timer, drivers and HTTP INFO health.
+        std::wstring summary;
+        auto const& s = live->session;
+        if (s.known)
+        {
+            summary = std::wstring{to_hstring(s.name)} + L" - " + std::wstring{to_hstring(s.track)} + L" - " + Clock(s.elapsed_ms);
+            if (s.time_minutes > 0)
+            {
+                summary += L" / " + std::to_wstring(s.time_minutes) + L" min";
+            }
+            else if (s.laps > 0)
+            {
+                summary += L" / " + std::to_wstring(s.laps) + L" " + std::wstring{Get(std::wstring_view{L"Live_Laps"})};
+            }
+        }
+        else
+        {
+            summary = std::wstring{Get(std::wstring_view{L"Live_WaitingUdp"})};
+        }
+        if (live->info && live->info->time_left_s >= 0 && !s.known)
+        {
+            summary += L" - " + Clock(static_cast<std::int64_t>(live->info->time_left_s) * 1000);
+        }
+        LiveSummaryText().Text(summary);
+        const wchar_t* health = live->health == ac_srv::core::ServerHealth::Healthy       ? L"Live_HealthHealthy"
+                                : live->health == ac_srv::core::ServerHealth::Unreachable ? L"Live_HealthUnreachable"
+                                                                                          : L"Live_HealthUnknown";
+        HealthText().Text(Get(std::wstring_view{health}));
+        DriversLabel().Text(Format(L"Live_Drivers_Count", to_hstring(static_cast<int>(live->drivers.size()))));
+
+        auto const key = m_presetId + "#" + std::to_string(live->version);
+        if (key == m_liveRenderedFor)
+        {
+            return;
+        }
+        m_liveRenderedFor = key;
+
+        auto drivers = DriversList().Items();
+        drivers.Clear();
+        if (live->drivers.empty())
+        {
+            drivers.Append(Cell(std::wstring{Get(std::wstring_view{L"Live_NoDrivers"})}, 0, true));
+        }
+        for (auto const& d : live->drivers)
+        {
+            Grid row;
+            row.ColumnSpacing(8);
+            for (double width : {170.0, 130.0, 90.0, 90.0})
+            {
+                ColumnDefinition column;
+                column.Width(GridLengthHelper::FromPixels(width));
+                row.ColumnDefinitions().Append(column);
+            }
+            for (int i = 0; i < 2; ++i)
+            {
+                ColumnDefinition column;
+                column.Width(GridLengthHelper::Auto());
+                row.ColumnDefinitions().Append(column);
+            }
+            std::wstring lap = d.best_lap_ms ? LapTime(*d.best_lap_ms) : L"-";
+            std::wstring last = d.last_lap_ms ? LapTime(*d.last_lap_ms) : L"-";
+            std::wstring const labelLaps{Get(std::wstring_view{L"Live_Laps"})};
+            std::wstring const labelBest{Get(std::wstring_view{L"Live_Best"})};
+            std::wstring const labelLast{Get(std::wstring_view{L"Live_Last"})};
+            std::vector<TextBlock> cells{Cell(std::wstring{to_hstring(d.name)}, 170), Cell(std::wstring{to_hstring(d.car_model)}, 130, true),
+                                         Cell(std::to_wstring(d.laps) + L" " + labelLaps, 90),
+                                         Cell(labelBest + L" " + lap + L" / " + labelLast + L" " + last, 90, true)};
+            cells[3].TextWrapping(TextWrapping::NoWrap);
+            ToolTipService::SetToolTip(cells[3], box_value(hstring{labelBest + L" " + lap + L"\n" + labelLast + L" " + last}));
+            for (int i = 0; i < 4; ++i)
+            {
+                Grid::SetColumn(cells[static_cast<std::size_t>(i)], i);
+                row.Children().Append(cells[static_cast<std::size_t>(i)]);
+            }
+            Button kick;
+            kick.Content(box_value(Get(std::wstring_view{L"Live_Kick"})));
+            kick.Click([this, id = d.car_id](auto&&, auto&&) { ServerRuntimeService::Current().Kick(m_presetId, id); });
+            Grid::SetColumn(kick, 4);
+            row.Children().Append(kick);
+            Button ban;
+            ban.Content(box_value(Get(std::wstring_view{L"Live_Ban"})));
+            ban.Click([this, id = d.car_id, name = d.name](auto&&, auto&&) { OnBan(id, name); });
+            Grid::SetColumn(ban, 5);
+            row.Children().Append(ban);
+            drivers.Append(row);
+        }
+
+        auto chat = ChatList().Items();
+        chat.Clear();
+        if (live->chat.empty())
+        {
+            chat.Append(Cell(std::wstring{Get(std::wstring_view{L"Live_NoChat"})}, 0, true));
+        }
+        for (auto const& line : live->chat)
+        {
+            auto const author = line.car_id ? std::wstring{to_hstring(line.author)} : std::wstring{Get(std::wstring_view{L"Live_Server"})};
+            auto block = Cell(author + L": " + std::wstring{to_hstring(line.text)});
+            block.TextWrapping(TextWrapping::WrapWholeWords);
+            chat.Append(block);
+        }
+        if (!live->chat.empty() && chat.Size() > 0)
+        {
+            ChatList().ScrollIntoView(chat.GetAt(chat.Size() - 1));
+        }
+    }
+
+    void LiveMonitorPage::OnSendChat()
+    {
+        auto const text = to_string(ChatBox().Text());
+        if (text.empty())
+        {
+            return;
+        }
+        if (ServerRuntimeService::Current().BroadcastChat(m_presetId, text))
+        {
+            ChatBox().Text(L"");
+        }
+    }
+
+    fire_and_forget LiveMonitorPage::OnBan(int carId, std::string name)
+    {
+        auto lifetime = get_strong();
+        auto const confirmed = co_await ::AcSrvApp::Dialogs::Confirm(
+            XamlRoot(), Format(L"Live_BanTitle", to_hstring(name)), Get(std::wstring_view{L"Live_BanMessage"}),
+            Get(std::wstring_view{L"Live_Ban"}));
+        if (!confirmed)
+        {
+            co_return;
+        }
+        if (!ServerRuntimeService::Current().Ban(m_presetId, carId))
+        {
+            co_await ::AcSrvApp::Dialogs::ShowError(XamlRoot(), Get(std::wstring_view{L"Live_BanNoGuid"}));
+        }
     }
 }

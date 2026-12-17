@@ -409,6 +409,21 @@ namespace ac_srv::core
 
     std::optional<std::string> ServerRuntime::ban(std::string_view preset_id, int car_id, PresetStore& store)
     {
+        const std::string id{preset_id};
+        return ban(preset_id, car_id, [&store, &id](const std::string& guid) {
+            auto config = store.working(id);
+            auto list = Blacklist::parse(config.blacklist);
+            if (list.add(guid) == BlacklistAddResult::Added)
+            {
+                config.blacklist = list.render();
+                store.save_draft(id, config);
+            }
+        });
+    }
+
+    std::optional<std::string> ServerRuntime::ban(std::string_view preset_id, int car_id,
+                                                  const std::function<void(const std::string& guid)>& add_to_blacklist)
+    {
         const auto monitor = running_monitor(m_shared->mutex, m_shared->instances, preset_id);
         if (!monitor)
         {
@@ -439,13 +454,7 @@ namespace ac_srv::core
         // Make acServer refuse the GUID for the rest of this run as well.
         monitor->admin_command("/ban_id " + std::to_string(car_id));
 
-        auto config = store.working(preset_id);
-        auto list = Blacklist::parse(config.blacklist);
-        if (list.add(*guid) == BlacklistAddResult::Added)
-        {
-            config.blacklist = list.render();
-            store.save_draft(preset_id, config);
-        }
+        add_to_blacklist(*guid);
         return guid;
     }
 

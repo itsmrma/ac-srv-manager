@@ -1739,4 +1739,76 @@
   <data name="Console_NoMatches" xml:space="preserve">
     <value>No lines match the search and severity filters.</value>
   </data>
+  <data name="Live_Header" xml:space="preserve">
+    <value>Live telemetry</value>
+  </data>
+  <data name="Live_NoServer" xml:space="preserve">
+    <value>Start this Server Instance to see live drivers, chat and session status.</value>
+  </data>
+  <data name="Live_WaitingUdp" xml:space="preserve">
+    <value>Waiting for the server to report in...</value>
+  </data>
+  <data name="Live_Drivers" xml:space="preserve">
+    <value>Drivers</value>
+  </data>
+  <data name="Live_Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Live_NoDrivers" xml:space="preserve">
+    <value>No drivers connected.</value>
+  </data>
+  <data name="Live_NoChat" xml:space="preserve">
+    <value>No chat messages yet.</value>
+  </data>
+  <data name="Live_ChatPlaceholder" xml:space="preserve">
+    <value>Message to all drivers</value>
+  </data>
+  <data name="Live_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Live_NextSession" xml:space="preserve">
+    <value>Next Session</value>
+  </data>
+  <data name="Live_RestartSession" xml:space="preserve">
+    <value>Restart Session</value>
+  </data>
+  <data name="Live_Kick" xml:space="preserve">
+    <value>Kick</value>
+  </data>
+  <data name="Live_Ban" xml:space="preserve">
+    <value>Ban</value>
+  </data>
+  <data name="Live_BanTitle" xml:space="preserve">
+    <value>Ban {0}?</value>
+  </data>
+  <data name="Live_BanMessage" xml:space="preserve">
+    <value>The driver is kicked now and their Steam64 GUID is added to the preset's Blacklist.</value>
+  </data>
+  <data name="Live_BanNoGuid" xml:space="preserve">
+    <value>The driver was kicked, but their Steam64 GUID is unknown, so they were not added to the Blacklist.</value>
+  </data>
+  <data name="Live_HealthHealthy" xml:space="preserve">
+    <value>HTTP INFO online</value>
+  </data>
+  <data name="Live_HealthUnreachable" xml:space="preserve">
+    <value>HTTP INFO not responding</value>
+  </data>
+  <data name="Live_HealthUnknown" xml:space="preserve">
+    <value>HTTP INFO not checked yet</value>
+  </data>
+  <data name="Live_Drivers_Count" xml:space="preserve">
+    <value>{0} drivers</value>
+  </data>
+  <data name="Live_Laps" xml:space="preserve">
+    <value>laps</value>
+  </data>
+  <data name="Live_Best" xml:space="preserve">
+    <value>best</value>
+  </data>
+  <data name="Live_Last" xml:space="preserve">
+    <value>last</value>
+  </data>
+  <data name="Live_Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
 </root>
