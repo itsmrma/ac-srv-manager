@@ -63,9 +63,15 @@
     <ClCompile Include="product_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="game_root_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="tolerant_json_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="library_fixtures.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">
