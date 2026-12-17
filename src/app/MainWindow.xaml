@@ -31,6 +31,12 @@
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 Style="{StaticResource CaptionTextBlockStyle}" />
+            <!-- Active Server Preset switcher with Save/Revert (interactive: see UpdateTitleBarPassthrough). -->
+            <local:PresetBar
+                x:Name="ActivePresetBar"
+                Grid.Column="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
         </Grid>
 
         <NavigationView
