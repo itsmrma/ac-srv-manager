@@ -1,6 +1,6 @@
 #include <ac_srv/core/config/session_schedule.hpp>
 
-#include "ini_text.hpp"
+#include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
 
@@ -8,8 +8,6 @@ namespace ac_srv::core
 {
     namespace
     {
-        using detail::get_int;
-        using detail::IniText;
 
         constexpr std::string_view kServer = "SERVER";
         constexpr std::string_view kBook = "BOOK";
@@ -47,7 +45,7 @@ namespace ac_srv::core
             return value ? "1" : "0";
         }
 
-        TimedSession read_timed(const IniText& ini, std::string_view section, TimedSession session)
+        TimedSession read_timed(const IniDocument& ini, std::string_view section, TimedSession session)
         {
             session.enabled = ini.has_section(section);
             if (!session.enabled)
@@ -55,12 +53,12 @@ namespace ac_srv::core
                 return session;
             }
             session.name = ini.get(section, "NAME").value_or(session.name);
-            session.minutes = get_int(ini, section, "TIME", session.minutes);
-            session.join = join_from(get_int(ini, section, "IS_OPEN", 1), false);
+            session.minutes = ini.get_int(section, "TIME", session.minutes);
+            session.join = join_from(ini.get_int(section, "IS_OPEN", 1), false);
             return session;
         }
 
-        void write_timed(IniText& ini, std::string_view section, const TimedSession& session)
+        void write_timed(IniDocument& ini, std::string_view section, const TimedSession& session)
         {
             if (!session.enabled)
             {
@@ -75,25 +73,25 @@ namespace ac_srv::core
 
     SessionSchedule read_session_schedule(std::string_view server_cfg)
     {
-        const IniText ini{server_cfg};
+        const auto ini = IniDocument::parse(server_cfg);
         SessionSchedule schedule;
 
-        schedule.pickup_mode = get_int(ini, kServer, "PICKUP_MODE_ENABLED", 1) != 0;
-        schedule.loop_mode = get_int(ini, kServer, "LOOP_MODE", 1) != 0;
-        schedule.locked_entry_list = get_int(ini, kServer, "LOCKED_ENTRY_LIST", 0) != 0;
-        schedule.start_rule = start_rule_from(get_int(ini, kServer, "START_RULE", 0));
-        schedule.pit_window_start = get_int(ini, kServer, "RACE_PIT_WINDOW_START", 0);
-        schedule.pit_window_end = get_int(ini, kServer, "RACE_PIT_WINDOW_END", 0);
-        schedule.reversed_grid_positions = get_int(ini, kServer, "REVERSED_GRID_RACE_POSITIONS", 0);
-        schedule.race_over_time = get_int(ini, kServer, "RACE_OVER_TIME", schedule.race_over_time);
-        schedule.result_screen_time = get_int(ini, kServer, "RESULT_SCREEN_TIME", schedule.result_screen_time);
-        schedule.qualify_max_wait_percent = get_int(ini, kServer, "QUALIFY_MAX_WAIT_PERC", schedule.qualify_max_wait_percent);
+        schedule.pickup_mode = ini.get_int(kServer, "PICKUP_MODE_ENABLED", 1) != 0;
+        schedule.loop_mode = ini.get_int(kServer, "LOOP_MODE", 1) != 0;
+        schedule.locked_entry_list = ini.get_int(kServer, "LOCKED_ENTRY_LIST", 0) != 0;
+        schedule.start_rule = start_rule_from(ini.get_int(kServer, "START_RULE", 0));
+        schedule.pit_window_start = ini.get_int(kServer, "RACE_PIT_WINDOW_START", 0);
+        schedule.pit_window_end = ini.get_int(kServer, "RACE_PIT_WINDOW_END", 0);
+        schedule.reversed_grid_positions = ini.get_int(kServer, "REVERSED_GRID_RACE_POSITIONS", 0);
+        schedule.race_over_time = ini.get_int(kServer, "RACE_OVER_TIME", schedule.race_over_time);
+        schedule.result_screen_time = ini.get_int(kServer, "RESULT_SCREEN_TIME", schedule.result_screen_time);
+        schedule.qualify_max_wait_percent = ini.get_int(kServer, "QUALIFY_MAX_WAIT_PERC", schedule.qualify_max_wait_percent);
 
         schedule.booking.enabled = ini.has_section(kBook);
         if (schedule.booking.enabled)
         {
             schedule.booking.name = ini.get(kBook, "NAME").value_or(schedule.booking.name);
-            schedule.booking.minutes = get_int(ini, kBook, "TIME", schedule.booking.minutes);
+            schedule.booking.minutes = ini.get_int(kBook, "TIME", schedule.booking.minutes);
         }
 
         schedule.practice = read_timed(ini, kPractice, schedule.practice);
@@ -104,8 +102,8 @@ namespace ac_srv::core
         if (race.enabled)
         {
             race.name = ini.get(kRace, "NAME").value_or(race.name);
-            const auto laps = get_int(ini, kRace, "LAPS", 0);
-            const auto minutes = get_int(ini, kRace, "TIME", 0);
+            const auto laps = ini.get_int(kRace, "LAPS", 0);
+            const auto minutes = ini.get_int(kRace, "TIME", 0);
             race.length = laps <= 0 && minutes > 0 ? RaceLength::Timed : RaceLength::Laps;
             if (laps > 0)
             {
@@ -115,17 +113,17 @@ namespace ac_srv::core
             {
                 race.minutes = minutes;
             }
-            race.wait_time_seconds = get_int(ini, kRace, "WAIT_TIME", race.wait_time_seconds);
-            race.join = join_from(get_int(ini, kRace, "IS_OPEN", 1), true);
+            race.wait_time_seconds = ini.get_int(kRace, "WAIT_TIME", race.wait_time_seconds);
+            race.join = join_from(ini.get_int(kRace, "IS_OPEN", 1), true);
         }
-        race.extra_lap = get_int(ini, kServer, "RACE_EXTRA_LAP", 0) != 0;
+        race.extra_lap = ini.get_int(kServer, "RACE_EXTRA_LAP", 0) != 0;
 
         return schedule;
     }
 
     std::string write_session_schedule(std::string_view server_cfg, const SessionSchedule& schedule)
     {
-        IniText ini{server_cfg};
+        auto ini = IniDocument::parse(server_cfg);
 
         ini.set(kServer, "PICKUP_MODE_ENABLED", text(schedule.pickup_mode));
         ini.set(kServer, "LOOP_MODE", text(schedule.loop_mode));
@@ -168,6 +166,6 @@ namespace ac_srv::core
             ini.set(kRace, "IS_OPEN", text(static_cast<int>(race.join)));
         }
 
-        return ini.str();
+        return ini.render();
     }
 }

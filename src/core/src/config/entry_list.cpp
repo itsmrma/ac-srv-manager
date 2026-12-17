@@ -1,6 +1,6 @@
 #include <ac_srv/core/config/entry_list.hpp>
 
-#include "ini_text.hpp"
+#include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
 #include <array>
@@ -62,18 +62,18 @@ namespace ac_srv::core
             return guids;
         }
 
-        EntrySlot read_slot(const detail::IniText& ini, const std::string& section)
+        EntrySlot read_slot(const IniDocument& ini, const std::string& section)
         {
             const auto value = [&](std::string_view key) { return ini.get(section, key).value_or(""); };
             EntrySlot slot;
             slot.model = value("MODEL");
             slot.skin = value("SKIN");
-            slot.spectator_mode = detail::get_int(ini, section, "SPECTATOR_MODE", 0) != 0;
+            slot.spectator_mode = ini.get_int(section, "SPECTATOR_MODE", 0) != 0;
             slot.driver_name = value("DRIVERNAME");
             slot.team = value("TEAM");
             slot.guids = split_guids(value("GUID"));
-            slot.ballast = detail::get_int(ini, section, "BALLAST", 0);
-            slot.restrictor = detail::get_int(ini, section, "RESTRICTOR", 0);
+            slot.ballast = ini.get_int(section, "BALLAST", 0);
+            slot.restrictor = ini.get_int(section, "RESTRICTOR", 0);
             slot.fixed_setup = value("FIXED_SETUP");
             for (auto& [key, text] : ini.entries(section))
             {
@@ -115,7 +115,7 @@ namespace ac_srv::core
 
         // Rewrites only the lines of fields whose value changes, so untouched lines keep their
         // spelling, spacing and formatting.
-        void update_slot(detail::IniText& ini, const std::string& section, const EntrySlot& current, const EntrySlot& slot)
+        void update_slot(IniDocument& ini, const std::string& section, const EntrySlot& current, const EntrySlot& slot)
         {
             if (current == slot)
             {
@@ -148,7 +148,7 @@ namespace ac_srv::core
         }
 
         // A new [CAR_n] section with every field acServer.exe reads (FIXED_SETUP only when set).
-        void add_slot(detail::IniText& ini, const std::string& section, const EntrySlot& slot)
+        void add_slot(IniDocument& ini, const std::string& section, const EntrySlot& slot)
         {
             const auto values = field_values(slot);
             for (std::size_t f = 0; f < kKnownKeys.size(); ++f)
@@ -164,7 +164,7 @@ namespace ac_srv::core
             }
         }
 
-        std::vector<EntrySlot> read_slots(const detail::IniText& ini)
+        std::vector<EntrySlot> read_slots(const IniDocument& ini)
         {
             std::vector<EntrySlot> slots;
             for (std::size_t i = 0; ini.has_section(section_name(i)); ++i)
@@ -177,12 +177,12 @@ namespace ac_srv::core
 
     std::vector<EntrySlot> read_entry_list(std::string_view entry_list_ini)
     {
-        return read_slots(detail::IniText{entry_list_ini});
+        return read_slots(IniDocument::parse(entry_list_ini));
     }
 
     std::string write_entry_list(std::string_view entry_list_ini, std::span<const EntrySlot> slots)
     {
-        detail::IniText ini{entry_list_ini};
+        auto ini = IniDocument::parse(entry_list_ini);
         const auto current = read_slots(ini);
         for (std::size_t i = 0; i < slots.size(); ++i)
         {
@@ -199,6 +199,6 @@ namespace ac_srv::core
         {
             ini.remove_section(section_name(i));
         }
-        return ini.str();
+        return ini.render();
     }
 }

@@ -112,8 +112,6 @@
     <ClCompile Include="src\entry_list_generator.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
-    <ClInclude Include="src\config\ini_text.hpp" />
-    <ClCompile Include="src\config\ini_text.cpp" />
     <ClInclude Include="include\ac_srv\core\config\session_schedule.hpp" />
     <ClCompile Include="src\config\session_schedule.cpp" />
     <ClInclude Include="include\ac_srv\core\config\weather_grip.hpp" />

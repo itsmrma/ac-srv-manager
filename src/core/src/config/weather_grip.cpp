@@ -1,6 +1,6 @@
 #include <ac_srv/core/config/weather_grip.hpp>
 
-#include "ini_text.hpp"
+#include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,8 +12,6 @@ namespace ac_srv::core
 {
     namespace
     {
-        using detail::get_int;
-        using detail::IniText;
 
         constexpr std::string_view kServer = "SERVER";
         constexpr std::string_view kDynamicTrack = "DYNAMIC_TRACK";
@@ -184,20 +182,20 @@ namespace ac_srv::core
 
     WeatherGrip read_weather_grip(std::string_view server_cfg)
     {
-        const IniText ini{server_cfg};
+        const auto ini = IniDocument::parse(server_cfg);
         WeatherGrip settings;
 
-        settings.sun_angle = get_int(ini, kServer, "SUN_ANGLE", settings.sun_angle);
-        settings.time_of_day_mult = get_int(ini, kServer, "TIME_OF_DAY_MULT", settings.time_of_day_mult);
+        settings.sun_angle = ini.get_int(kServer, "SUN_ANGLE", settings.sun_angle);
+        settings.time_of_day_mult = ini.get_int(kServer, "TIME_OF_DAY_MULT", settings.time_of_day_mult);
 
         auto& track = settings.dynamic_track;
         track.enabled = ini.has_section(kDynamicTrack);
         if (track.enabled)
         {
-            track.session_start = get_int(ini, kDynamicTrack, "SESSION_START", track.session_start);
-            track.randomness = get_int(ini, kDynamicTrack, "RANDOMNESS", track.randomness);
-            track.session_transfer = get_int(ini, kDynamicTrack, "SESSION_TRANSFER", track.session_transfer);
-            track.lap_gain = get_int(ini, kDynamicTrack, "LAP_GAIN", track.lap_gain);
+            track.session_start = ini.get_int(kDynamicTrack, "SESSION_START", track.session_start);
+            track.randomness = ini.get_int(kDynamicTrack, "RANDOMNESS", track.randomness);
+            track.session_transfer = ini.get_int(kDynamicTrack, "SESSION_TRANSFER", track.session_transfer);
+            track.lap_gain = ini.get_int(kDynamicTrack, "LAP_GAIN", track.lap_gain);
         }
 
         for (std::size_t index = 0;; ++index)
@@ -209,14 +207,14 @@ namespace ac_srv::core
             }
             WeatherSlot slot;
             slot.graphics = WeatherDescriptor::parse(ini.get(section, "GRAPHICS").value_or(slot.graphics.render()));
-            slot.ambient_temperature = get_int(ini, section, "BASE_TEMPERATURE_AMBIENT", slot.ambient_temperature);
-            slot.road_temperature = get_int(ini, section, "BASE_TEMPERATURE_ROAD", slot.road_temperature);
-            slot.ambient_variation = get_int(ini, section, "VARIATION_AMBIENT", slot.ambient_variation);
-            slot.road_variation = get_int(ini, section, "VARIATION_ROAD", slot.road_variation);
-            slot.wind_speed_min = get_int(ini, section, "WIND_BASE_SPEED_MIN", 0);
-            slot.wind_speed_max = get_int(ini, section, "WIND_BASE_SPEED_MAX", 0);
-            slot.wind_direction = get_int(ini, section, "WIND_BASE_DIRECTION", 0);
-            slot.wind_direction_variation = get_int(ini, section, "WIND_VARIATION_DIRECTION", 0);
+            slot.ambient_temperature = ini.get_int(section, "BASE_TEMPERATURE_AMBIENT", slot.ambient_temperature);
+            slot.road_temperature = ini.get_int(section, "BASE_TEMPERATURE_ROAD", slot.road_temperature);
+            slot.ambient_variation = ini.get_int(section, "VARIATION_AMBIENT", slot.ambient_variation);
+            slot.road_variation = ini.get_int(section, "VARIATION_ROAD", slot.road_variation);
+            slot.wind_speed_min = ini.get_int(section, "WIND_BASE_SPEED_MIN", 0);
+            slot.wind_speed_max = ini.get_int(section, "WIND_BASE_SPEED_MAX", 0);
+            slot.wind_direction = ini.get_int(section, "WIND_BASE_DIRECTION", 0);
+            slot.wind_direction_variation = ini.get_int(section, "WIND_VARIATION_DIRECTION", 0);
             for (auto& entry : ini.entries(section))
             {
                 if (!is_weather_key(entry.first))
@@ -231,7 +229,7 @@ namespace ac_srv::core
 
     std::string write_weather_grip(std::string_view server_cfg, const WeatherGrip& settings)
     {
-        IniText ini{server_cfg};
+        auto ini = IniDocument::parse(server_cfg);
 
         ini.set(kServer, "SUN_ANGLE", text(settings.sun_angle));
         ini.set_unless_default(kServer, "TIME_OF_DAY_MULT", text(settings.time_of_day_mult), "1");
@@ -288,6 +286,6 @@ namespace ac_srv::core
             }
         }
 
-        return ini.str();
+        return ini.render();
     }
 }

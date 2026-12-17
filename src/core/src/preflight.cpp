@@ -10,7 +10,6 @@
 #include <ac_srv/core/library/content_queries.hpp>
 #include <ac_srv/core/stage_export.hpp>
 
-#include "config/ini_text.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -396,7 +395,7 @@ namespace ac_srv::core
 
             void check_sessions()
             {
-                const detail::IniText ini{m_config.server_cfg};
+                const auto ini = IniDocument::parse(m_config.server_cfg);
                 bool any = false;
                 for (const auto section : {"BOOK", "PRACTICE", "QUALIFY"})
                 {
@@ -405,7 +404,7 @@ namespace ac_srv::core
                         continue;
                     }
                     any = true;
-                    if (detail::get_int(ini, section, "TIME", 0) <= 0)
+                    if (ini.get_int(section, "TIME", 0) <= 0)
                     {
                         add(SessionWithoutDuration, Error, ShellSection::Sessions, {section});
                     }
@@ -413,7 +412,7 @@ namespace ac_srv::core
                 if (ini.has_section("RACE"))
                 {
                     any = true;
-                    if (detail::get_int(ini, "RACE", "LAPS", 0) <= 0 && detail::get_int(ini, "RACE", "TIME", 0) <= 0)
+                    if (ini.get_int("RACE", "LAPS", 0) <= 0 && ini.get_int("RACE", "TIME", 0) <= 0)
                     {
                         add(RaceWithoutLength, Error, ShellSection::Sessions);
                     }
@@ -422,7 +421,7 @@ namespace ac_srv::core
                 {
                     add(NoSessions, Error, ShellSection::Sessions);
                 }
-                if (ini.has_section("BOOK") && detail::get_int(ini, "SERVER", "PICKUP_MODE_ENABLED", 1) != 0)
+                if (ini.has_section("BOOK") && ini.get_int("SERVER", "PICKUP_MODE_ENABLED", 1) != 0)
                 {
                     add(BookingIgnoredInPickupMode, Warning, ShellSection::Sessions);
                 }

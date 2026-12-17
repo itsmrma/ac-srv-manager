@@ -2,7 +2,6 @@
 
 #include <ac_srv/core/config/ini_document.hpp>
 
-#include "ini_text.hpp"
 
 #include <algorithm>
 #include <array>
@@ -291,7 +290,7 @@ namespace ac_srv::core
 
     std::string csp_rule_value(std::string_view csp_extra_options, const CspRule& rule)
     {
-        const auto value = detail::IniText{csp_extra_options}.get(rule.section, rule.key);
+        const auto value = IniDocument::parse(csp_extra_options).get(rule.section, rule.key);
         if (!value)
         {
             return std::string{rule.default_value};
@@ -307,7 +306,7 @@ namespace ac_srv::core
             throw std::invalid_argument{"Invalid value for " + std::string{rule.section} + "/" + std::string{rule.key} + ": " +
                                         std::string{value}};
         }
-        detail::IniText ini{csp_extra_options};
+        auto ini = IniDocument::parse(csp_extra_options);
         if (rule.kind == CspRuleKind::Choice && value.empty())
         {
             ini.erase(rule.section, rule.key);
@@ -316,7 +315,7 @@ namespace ac_srv::core
         {
             ini.set_unless_default(rule.section, rule.key, value, rule.default_value);
         }
-        return ini.str();
+        return ini.render();
     }
 
     std::string welcome_message_with_csp_options(std::string_view welcome_message, std::string_view csp_extra_options)

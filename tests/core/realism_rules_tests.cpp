@@ -68,7 +68,7 @@ TEST_CASE("Every Realism & Rules setting survives a round trip through server_cf
 TEST_CASE("Setting a rule rewrites only its line", "[rules]")
 {
     const std::string original = "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 1\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n";
-    CHECK(set_realism_rule(original, "ABS_ALLOWED", "0") == "[SERVER]\r\nNAME=x\r\nABS_ALLOWED =0\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n");
+    CHECK(set_realism_rule(original, "ABS_ALLOWED", "0") == "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 0\r\nCUSTOM=1\r\n\r\n[RACE]\r\nLAPS=5\r\n");
     CHECK(set_realism_rule(original, "VOTE_DURATION", "25") ==
           "[SERVER]\r\nNAME=x\r\nABS_ALLOWED = 1\r\nCUSTOM=1\r\nVOTE_DURATION=25\r\n\r\n[RACE]\r\nLAPS=5\r\n");
 }

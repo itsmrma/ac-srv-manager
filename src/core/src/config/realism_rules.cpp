@@ -1,6 +1,6 @@
 #include <ac_srv/core/config/realism_rules.hpp>
 
-#include "ini_text.hpp"
+#include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
 #include <array>
@@ -105,7 +105,7 @@ namespace ac_srv::core
         {
             return {};
         }
-        const auto value = detail::IniText{server_cfg}.get(kServer, key);
+        const auto value = IniDocument::parse(server_cfg).get(kServer, key);
         if (!value || !is_valid_realism_value(*rule, *value))
         {
             return std::string{rule->default_value};
@@ -124,8 +124,8 @@ namespace ac_srv::core
         {
             throw std::invalid_argument{"Invalid value for " + std::string{key} + ": " + std::string{value}};
         }
-        detail::IniText ini{server_cfg};
+        auto ini = IniDocument::parse(server_cfg);
         ini.set(kServer, key, value);
-        return ini.str();
+        return ini.render();
     }
 }

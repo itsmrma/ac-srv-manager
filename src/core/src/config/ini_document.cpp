@@ -1,6 +1,7 @@
 #include <ac_srv/core/config/ini_document.hpp>
 
 #include <algorithm>
+#include <charconv>
 
 namespace ac_srv::core
 {
@@ -218,4 +219,171 @@ namespace ac_srv::core
         }
         return "\n";
     }
-}
+
+    std::optional<std::pair<std::size_t, std::size_t>> IniDocument::find_section(std::string_view section) const
+    {
+        std::optional<std::size_t> header;
+        bool in_section = section.empty();
+        for (std::size_t i = 0; i < m_lines.size(); ++i)
+        {
+            const auto name = section_of(m_lines[i].text);
+            if (!name)
+            {
+                continue;
+            }
+            if (in_section)
+            {
+                return std::pair{header ? *header : std::string_view::npos, i};
+            }
+            if (equals_ignore_case(*name, section))
+            {
+                in_section = true;
+                header = i;
+            }
+        }
+        if (!in_section)
+        {
+            return std::nullopt;
+        }
+        return std::pair{header ? *header : std::string_view::npos, m_lines.size()};
+    }
+
+    bool IniDocument::has_section(std::string_view section) const
+    {
+        return find_section(section).has_value();
+    }
+
+    std::vector<std::string> IniDocument::section_names() const
+    {
+        std::vector<std::string> names;
+        for (const auto& line : m_lines)
+        {
+            if (const auto name = section_of(line.text))
+            {
+                names.emplace_back(*name);
+            }
+        }
+        return names;
+    }
+
+    std::vector<std::pair<std::string, std::string>> IniDocument::entries(std::string_view section) const
+    {
+        std::vector<std::pair<std::string, std::string>> result;
+        const auto range = find_section(section);
+        if (!range)
+        {
+            return result;
+        }
+        const auto first = range->first == std::string_view::npos ? 0 : range->first + 1;
+        for (auto i = first; i < range->second; ++i)
+        {
+            const auto k = key_of(m_lines[i].text);
+            if (!k || std::ranges::any_of(result, [&](const auto& entry) { return equals_ignore_case(entry.first, *k); }))
+            {
+                continue;
+            }
+            const auto& text = m_lines[i].text;
+            result.emplace_back(std::string{*k}, std::string{trim(std::string_view{text}.substr(text.find('=') + 1))});
+        }
+        return result;
+    }
+
+    void IniDocument::set_unless_default(std::string_view section, std::string_view key, std::string_view value,
+                                         std::string_view absent_default)
+    {
+        if (get(section, key) || value != absent_default)
+        {
+            set(section, key, value);
+        }
+    }
+
+    int IniDocument::get_int(std::string_view section, std::string_view key, int fallback) const
+    {
+        const auto value = get(section, key);
+        if (!value || value->empty())
+        {
+            return fallback;
+        }
+        int result = 0;
+        const auto* first = value->data();
+        const auto* last = value->data() + value->size();
+        if (*first == '+')
+        {
+            ++first;
+        }
+        const auto [ptr, ec] = std::from_chars(first, last, result);
+        if (ec != std::errc{} || ptr != last)
+        {
+            return fallback;
+        }
+        return result;
+    }
+
+    void IniDocument::erase(std::string_view section, std::string_view key)
+    {
+        const auto range = find_section(section);
+        if (!range)
+        {
+            return;
+        }
+        const auto first = range->first == std::string_view::npos ? 0 : range->first + 1;
+        for (auto i = range->second; i > first; --i)
+        {
+            const auto k = key_of(m_lines[i - 1].text);
+            if (k && equals_ignore_case(*k, key))
+            {
+                m_lines.erase(m_lines.begin() + static_cast<std::ptrdiff_t>(i - 1));
+            }
+        }
+    }
+
+    void IniDocument::remove_section(std::string_view section)
+    {
+        while (true)
+        {
+            const auto range = find_section(section);
+            if (!range || range->first == std::string_view::npos)
+            {
+                return;
+            }
+            // The section's own trailing blank lines keep separating its neighbours; the blank
+            // lines in front of it go with it. The first section of a file takes its trailing
+            // blank lines along instead.
+            auto begin = range->first;
+            while (begin > 0 && trim(m_lines[begin - 1].text).empty())
+            {
+                --begin;
+            }
+            auto end = range->second;
+            if (begin == 0)
+            {
+                while (end < m_lines.size() && trim(m_lines[end].text).empty())
+                {
+                    ++end;
+                }
+            }
+            else
+            {
+                while (end > range->first + 1 && trim(m_lines[end - 1].text).empty())
+                {
+                    --end;
+                }
+                if (end == m_lines.size() || end == range->second)
+                {
+                    // Last section, or no trailing blank lines: nothing separates the
+                    // neighbours any more, so keep the blank lines in front of it.
+                    begin = range->first;
+                    if (end == m_lines.size())
+                    {
+                        // Last section: drop the now dangling separator in front of it.
+                        while (begin > 0 && trim(m_lines[begin - 1].text).empty())
+                        {
+                            --begin;
+                        }
+                    }
+                }
+            }
+            m_lines.erase(m_lines.begin() + static_cast<std::ptrdiff_t>(begin),
+                          m_lines.begin() + static_cast<std::ptrdiff_t>(end));
+        }
+    }}
