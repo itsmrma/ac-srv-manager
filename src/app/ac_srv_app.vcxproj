@@ -228,6 +228,19 @@
     </ClCompile>
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
   </ItemGroup>
+  <ItemGroup Label="Track &amp; Cars page">
+    <Page Include="TrackCarsPage.xaml" />
+    <Midl Include="TrackCarsPage.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </Midl>
+    <ClInclude Include="TrackCarsPage.xaml.h">
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClCompile Include="TrackCarsPage.xaml.cpp">
+      <DependentUpon>TrackCarsPage.xaml</DependentUpon>
+    </ClCompile>
+  </ItemGroup>
   <ItemGroup>
     <PRIResource Include="Strings\en-US\Resources.resw" />
   </ItemGroup>

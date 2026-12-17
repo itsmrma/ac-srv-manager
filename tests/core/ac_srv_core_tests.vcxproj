@@ -96,6 +96,9 @@
     <ClCompile Include="content_queries_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="track_cars_resources_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="tyre_compound_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>

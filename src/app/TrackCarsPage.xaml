@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="AcSrvApp.TrackCarsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp"
+    Background="Transparent">
+    <Page.Resources>
+        <Style x:Key="TrackCarsCardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+        </Style>
+        <!-- Rows are built in code when a container is realized (ContainerContentChanging). -->
+        <DataTemplate x:Key="TrackCarsRowTemplate">
+            <Border />
+        </DataTemplate>
+        <Style x:Key="TrackCarsStretchItemStyle" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="36,24" Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock
+                    x:Name="SubtitleText"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
+
+            <InfoBar x:Name="LibraryInfo" IsClosable="False" Severity="Informational" />
+            <InfoBar x:Name="MissingInfo" IsClosable="False" Severity="Warning" />
+
+            <!-- Track and Track Layout -->
+            <TextBlock x:Name="TrackHeaderText" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                    <ColumnDefinition Width="1.4*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource TrackCarsCardStyle}">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="TrackSearchBox" />
+                        <ListView
+                            x:Name="TrackList"
+                            ItemTemplate="{StaticResource TrackCarsRowTemplate}"
+                            Grid.Row="1"
+                            Height="380"
+                            ItemContainerStyle="{StaticResource TrackCarsStretchItemStyle}"
+                            SelectionMode="Single" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource TrackCarsCardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="TrackNameText" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="WrapWholeWords" />
+                        <TextBlock
+                            x:Name="TrackProblemText"
+                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                            TextWrapping="WrapWholeWords"
+                            Visibility="Collapsed" />
+                        <ComboBox x:Name="LayoutCombo" MinWidth="280" />
+                        <Grid x:Name="LayoutDetails" ColumnSpacing="12" RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Image x:Name="LayoutPreview" MaxHeight="220" HorizontalAlignment="Left" Stretch="Uniform" />
+                            <Image x:Name="LayoutOutline" Grid.Column="1" MaxHeight="220" Stretch="Uniform" />
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="32">
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="LengthLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="LengthValue" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="PitboxesLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="PitboxesValue" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="CountryLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="CountryValue" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Cars -->
+            <TextBlock x:Name="CarsHeaderText" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.6*" />
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource TrackCarsCardStyle}">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="160" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CarSearchBox" />
+                            <ComboBox x:Name="BrandFilter" Grid.Column="1" MinWidth="130" MaxWidth="200" />
+                            <ComboBox x:Name="ClassFilter" Grid.Column="2" MinWidth="120" MaxWidth="180" />
+                            <ComboBox x:Name="TagFilter" Grid.Column="3" MinWidth="120" MaxWidth="200" />
+                        </Grid>
+                        <TextBlock
+                            x:Name="CarCountText"
+                            Grid.Row="1"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ListView
+                            x:Name="CarList"
+                            ItemTemplate="{StaticResource TrackCarsRowTemplate}"
+                            Grid.Row="2"
+                            Height="440"
+                            ItemContainerStyle="{StaticResource TrackCarsStretchItemStyle}"
+                            SelectionMode="None" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource TrackCarsCardStyle}">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="SelectedCarsText" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock
+                            x:Name="NoSelectedCarsText"
+                            Grid.Row="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="WrapWholeWords" />
+                        <ListView
+                            x:Name="SelectedCarList"
+                            Grid.Row="2"
+                            Height="440"
+                            ItemContainerStyle="{StaticResource TrackCarsStretchItemStyle}"
+                            SelectionMode="None" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- LEGAL_TYRES -->
+            <TextBlock x:Name="TyresHeaderText" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <Border Style="{StaticResource TrackCarsCardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        x:Name="TyresDescriptionText"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextWrapping="WrapWholeWords" />
+                    <VariableSizedWrapGrid x:Name="TyrePanel" ItemWidth="240" Orientation="Horizontal" />
+                    <TextBlock x:Name="TyresStatusText" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="WrapWholeWords" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

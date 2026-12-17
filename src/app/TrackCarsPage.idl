@@ -1,0 +1,8 @@
+namespace AcSrvApp
+{
+    [default_interface]
+    runtimeclass TrackCarsPage : Microsoft.UI.Xaml.Controls.Page
+    {
+        TrackCarsPage();
+    }
+}
