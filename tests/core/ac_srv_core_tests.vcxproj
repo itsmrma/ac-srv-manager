@@ -178,6 +178,9 @@
     <ClCompile Include="console_stream_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="kunos_udp_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
     <ClCompile Include="server_runtime_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
