@@ -1,4 +1,4 @@
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
 #include <ac_srv/core/config/content_selection.hpp>
 #include <ac_srv/core/config/csp_extensions.hpp>

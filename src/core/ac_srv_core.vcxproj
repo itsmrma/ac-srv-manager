@@ -122,7 +122,7 @@
     <ClCompile Include="src\config\realism_rules.cpp" />
   </ItemGroup>
   <ItemGroup Label="Preflight, Import, Stage &amp; Export">
-    <ClInclude Include="include\ac_srv\core\stage_export.hpp" />
+    <ClInclude Include="include\ac_srv\core\stage\stage_export.hpp" />
     <ClCompile Include="src\stage\stage_export.cpp" />
     <ClInclude Include="src\stage\zip_writer.hpp" />
     <ClCompile Include="src\stage\zip_writer.cpp" />

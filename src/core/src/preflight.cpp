@@ -8,7 +8,7 @@
 #include <ac_srv/core/config/mod_download_links.hpp>
 #include <ac_srv/core/config/server_settings.hpp>
 #include <ac_srv/core/library/content_queries.hpp>
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 
 
 #include <nlohmann/json.hpp>

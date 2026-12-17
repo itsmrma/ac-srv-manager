@@ -7,7 +7,7 @@
 #include <ac_srv/core/library/mod_library.hpp>
 #include <ac_srv/core/preflight.hpp>
 #include <ac_srv/core/preset_import.hpp>
-#include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/stage/stage_export.hpp>
 #include <ac_srv/core/config/ini_document.hpp>
 #include <ac_srv/core/runtime/server_runtime.hpp>
 
