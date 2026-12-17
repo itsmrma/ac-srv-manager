@@ -99,6 +99,10 @@
     </ClCompile>
     <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
+  <ItemGroup Label="Entry List">
+    <ClInclude Include="include\ac_srv\core\config\entry_list.hpp" />
+    <ClCompile Include="src\config\entry_list.cpp" />
+  </ItemGroup>
   <ItemGroup Label="Sessions, Weather &amp; Grip, Realism &amp; Rules">
     <ClInclude Include="src\config\ini_text.hpp" />
     <ClCompile Include="src\config\ini_text.cpp" />
