@@ -32,7 +32,13 @@
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 Style="{StaticResource CaptionTextBlockStyle}" />
-            <!-- Persistent Library Refresh (interactive: excluded from the drag region in code). -->
+            <!-- Active Server Preset switcher with Save/Revert (interactive: see UpdateTitleBarPassthrough). -->
+            <local:PresetBar
+                x:Name="ActivePresetBar"
+                Grid.Column="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+            <!-- Persistent Library Refresh (interactive: see UpdateTitleBarPassthrough). -->
             <local:LibraryRefreshControl
                 x:Name="LibraryRefresh"
                 Grid.Column="3"

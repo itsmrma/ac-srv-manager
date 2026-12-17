@@ -57,6 +57,87 @@
   <data name="Nav_LiveMonitor" xml:space="preserve">
     <value>Live Monitor</value>
   </data>
+  <data name="Preset_DefaultName" xml:space="preserve">
+    <value>My Server</value>
+    <comment>Name of the Server Preset created on first launch.</comment>
+  </data>
+  <data name="Preset_Unsaved" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="Preset_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Preset_Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="Preset_RevertTooltip" xml:space="preserve">
+    <value>Discard the draft and restore the last saved configuration</value>
+  </data>
+  <data name="Preset_SwitcherTooltip" xml:space="preserve">
+    <value>Active server preset</value>
+  </data>
+  <data name="Preset_NamePlaceholder" xml:space="preserve">
+    <value>Preset name</value>
+  </data>
+  <data name="Dialog_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Dashboard_Subtitle" xml:space="preserve">
+    <value>Each server preset is stored separately from your Assetto Corsa installation. Edits are kept as a draft until you save them.</value>
+  </data>
+  <data name="Dashboard_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Dashboard_New" xml:space="preserve">
+    <value>New preset</value>
+  </data>
+  <data name="Dashboard_Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Dashboard_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Dashboard_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Dashboard_NewTitle" xml:space="preserve">
+    <value>New server preset</value>
+  </data>
+  <data name="Dashboard_NewDefaultName" xml:space="preserve">
+    <value>New Server</value>
+  </data>
+  <data name="Dashboard_DuplicateTitle" xml:space="preserve">
+    <value>Duplicate server preset</value>
+  </data>
+  <data name="Dashboard_CopyName" xml:space="preserve">
+    <value>{0} (copy)</value>
+    <comment>{0} is the name of the preset being duplicated.</comment>
+  </data>
+  <data name="Dashboard_RenameTitle" xml:space="preserve">
+    <value>Rename server preset</value>
+  </data>
+  <data name="Dashboard_DeleteTitle" xml:space="preserve">
+    <value>Delete server preset?</value>
+  </data>
+  <data name="Dashboard_DeleteMessage" xml:space="preserve">
+    <value>“{0}” and its saved configuration will be permanently deleted.</value>
+    <comment>{0} is the preset name.</comment>
+  </data>
+  <data name="RawIni_Subtitle" xml:space="preserve">
+    <value>The configuration files rendered from the active server preset. Edits are saved to the draft automatically.</value>
+  </data>
+  <data name="RawIni_DiffHeader" xml:space="preserve">
+    <value>Changes since last save</value>
+  </data>
+  <data name="RawIni_NoChanges" xml:space="preserve">
+    <value>No changes since the last save.</value>
+  </data>
   <data name="Nav_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>

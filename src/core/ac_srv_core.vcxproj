@@ -50,6 +50,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="include\ac_srv\core\product.hpp" />
+    <ClInclude Include="include\ac_srv\core\preset_store.hpp" />
     <ClInclude Include="include\ac_srv\core\shell_sections.hpp" />
     <ClInclude Include="include\ac_srv\core\library\game_root.hpp" />
     <ClInclude Include="include\ac_srv\core\library\game_root_settings.hpp" />
@@ -58,9 +59,11 @@
     <ClInclude Include="src\library\content_scanner.hpp" />
     <ClInclude Include="src\library\library_cache.hpp" />
     <ClInclude Include="src\library\library_io.hpp" />
+    <ClInclude Include="include\ac_srv\core\unified_diff.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\product.cpp" />
+    <ClCompile Include="src\preset_store.cpp" />
     <ClCompile Include="src\shell_sections.cpp" />
     <ClCompile Include="src\library\content_scanner.cpp" />
     <ClCompile Include="src\library\game_root.cpp" />
@@ -78,6 +81,7 @@
       <LanguageStandard_C>Default</LanguageStandard_C>
       <PreprocessorDefinitions>SQLITE_DQS=0;SQLITE_DEFAULT_MEMSTATUS=0;SQLITE_OMIT_LOAD_EXTENSION;SQLITE_OMIT_DEPRECATED;SQLITE_THREADSAFE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="src\unified_diff.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

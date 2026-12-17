@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Title-bar controls for the active Server Preset: switcher, unsaved-changes indicator, Save and Revert. -->
+<UserControl
+    x:Class="AcSrvApp.PresetBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AcSrvApp">
+    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ComboBox x:Name="PresetPicker" MinWidth="220" MaxWidth="320" VerticalAlignment="Center" />
+        <StackPanel
+            x:Name="ModifiedIndicator"
+            Orientation="Horizontal"
+            Spacing="6"
+            VerticalAlignment="Center"
+            Visibility="Collapsed">
+            <Ellipse Width="8" Height="8" Fill="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center" />
+            <TextBlock x:Name="ModifiedText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" />
+        </StackPanel>
+        <Button x:Name="SaveButton" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" VerticalAlignment="Center">
+            <Button.KeyboardAccelerators>
+                <KeyboardAccelerator Key="S" Modifiers="Control" />
+            </Button.KeyboardAccelerators>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon FontSize="14" Glyph="&#xE74E;" />
+                <TextBlock x:Name="SaveText" />
+            </StackPanel>
+        </Button>
+        <Button x:Name="RevertButton" IsEnabled="False" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                <TextBlock x:Name="RevertText" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

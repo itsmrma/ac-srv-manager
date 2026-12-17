@@ -12,6 +12,8 @@ namespace winrt::AcSrvApp::implementation
         void ConfigureTitleBar();
         void ApplyBackdrop();
         void BuildNavigation();
+        void InitializePresets();
+        void UpdateTitleBarPassthrough();
         void OnNavSelectionChanged(Microsoft::UI::Xaml::Controls::NavigationView const& sender,
                                    Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args);
 
@@ -20,7 +22,6 @@ namespace winrt::AcSrvApp::implementation
         // Mod Library integration (MainWindow.Library.cpp).
         void InitializeLibrary();
         void UpdateGameRootSetup();
-        void UpdateTitleBarPassthrough();
         winrt::event_token m_libraryChangedToken{};
         bool m_inGameRootSetup = false;
     };
