@@ -101,6 +101,9 @@
     <ClCompile Include="weather_grip_tests.cpp">
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
+    <ClCompile Include="realism_rules_tests.cpp">
+      <TreatWarningAsError>true</TreatWarningAsError>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(AcSrvRoot)src\core\ac_srv_core.vcxproj">
