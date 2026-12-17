@@ -132,6 +132,33 @@ namespace ac_srv::core
             add(data / "drs_zones.ini", std::nullopt); // only tracks with DRS zones have one
         }
 
+        // Fixed setups named by Entry Slots (FIXED_SETUP, relative to the server's setups folder),
+        // copied from <Game Root>/server/setups when they exist there. Names that would leave that
+        // folder are ignored.
+        void plan_fixed_setups(StagePlan& plan, const fs::path& game_root, std::string_view entry_list)
+        {
+            const auto setups = game_root / "server" / "setups";
+            std::vector<fs::path> planned;
+            for (const auto& slot : read_entry_list(entry_list))
+            {
+                if (slot.fixed_setup.empty())
+                {
+                    continue;
+                }
+                const auto relative = fs::path{slot.fixed_setup}.lexically_normal();
+                if (relative.is_absolute() || relative.has_root_name() || relative.empty() || *relative.begin() == "..")
+                {
+                    continue;
+                }
+                std::error_code ec;
+                if (fs::is_regular_file(setups / relative, ec) && std::ranges::find(planned, relative) == planned.end())
+                {
+                    planned.push_back(relative);
+                    plan.copies.push_back({setups / relative, fs::path{"setups"} / relative});
+                }
+            }
+        }
+
         std::string read_binary(const fs::path& file)
         {
             std::ifstream in{file, std::ios::binary};
@@ -210,6 +237,7 @@ namespace ac_srv::core
             plan_car(plan, game_root, car);
         }
         plan_track(plan, game_root, selection, raw_track);
+        plan_fixed_setups(plan, game_root, config.entry_list);
 
         const auto system_surfaces = game_root / "system" / "data" / "surfaces.ini";
         if (std::error_code ec; fs::is_regular_file(system_surfaces, ec))
@@ -300,6 +328,56 @@ namespace ac_srv::core
             fs::remove_all(partial, ec);
             throw;
         }
+    }
+
+    void refresh_runtime_stage(const StagePlan& plan, const fs::path& folder)
+    {
+        const auto fresh = partial_sibling(folder);
+        write_stage_folder(plan, fresh);
+
+        std::error_code ec;
+        if (!fs::exists(folder, ec))
+        {
+            fs::rename(fresh, folder, ec);
+            if (ec)
+            {
+                fs::remove_all(fresh, ec);
+                throw StageError{"Cannot create the Runtime Stage " + folder.string()};
+            }
+            return;
+        }
+
+        // Move the old stage aside first: Windows refuses while a process still works in it,
+        // and the old stage is then left as it was.
+        auto old = folder;
+        old += ".old-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        fs::rename(folder, old, ec);
+        if (ec)
+        {
+            std::error_code ignored;
+            fs::remove_all(fresh, ignored);
+            throw StageError{"Cannot replace the Runtime Stage " + folder.string() + ": " + ec.message()};
+        }
+        fs::rename(fresh, folder, ec);
+        if (ec)
+        {
+            std::error_code ignored;
+            fs::rename(old, folder, ignored);
+            fs::remove_all(fresh, ignored);
+            throw StageError{"Cannot replace the Runtime Stage " + folder.string() + ": " + ec.message()};
+        }
+
+        // Session results of earlier runs survive restaging.
+        if (fs::is_directory(old / "results", ec))
+        {
+            fs::remove_all(folder / "results", ec);
+            fs::rename(old / "results", folder / "results", ec);
+            if (ec)
+            {
+                fs::create_directories(folder / "results", ec);
+            }
+        }
+        fs::remove_all(old, ec);
     }
 
     void write_stage_zip(const StagePlan& plan, const fs::path& zip_file)

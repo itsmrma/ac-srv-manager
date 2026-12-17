@@ -3,6 +3,7 @@
 
 #include "LibraryService.h"
 #include "PresetSession.h"
+#include "ServerRuntimeService.h"
 #include "Strings.h"
 
 #include <ac_srv/core/shell_sections.hpp>
@@ -57,8 +58,8 @@ namespace AcSrvApp::PreflightUi
             }
             try
             {
-                // Server Instances arrive with the Server Runtime; until then no peer is running.
-                peers.push_back({preset.id, preset.name, session.WorkingOf(preset.id).server_cfg, false});
+                peers.push_back({preset.id, preset.name, session.WorkingOf(preset.id).server_cfg,
+                                 ServerRuntimeService::Current().IsRunning(preset.id)});
             }
             catch (std::exception const&)
             {
@@ -72,7 +73,11 @@ namespace AcSrvApp::PreflightUi
         context.cars = cars;
         context.tracks = tracks;
         context.peers = peers;
-        context.port_in_use = ac_srv::core::is_os_port_in_use;
+        // A running preset holds its own ports; probing them would only find itself.
+        if (!ServerRuntimeService::Current().IsRunning(presetId))
+        {
+            context.port_in_use = ac_srv::core::is_os_port_in_use;
+        }
         return ac_srv::core::run_preflight(config, context);
     }
 

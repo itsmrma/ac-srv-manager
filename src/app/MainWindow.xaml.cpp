@@ -6,6 +6,7 @@
 
 #include "CspPage.xaml.h"
 #include "DashboardPage.xaml.h"
+#include "LiveMonitorPage.xaml.h"
 #include "EntryListPage.xaml.h"
 #include "PresetSession.h"
 #include "RawIniPage.xaml.h"
@@ -64,6 +65,7 @@ namespace winrt::AcSrvApp::implementation
         ApplyBackdrop();
         BuildNavigation();
         InitializeLibrary();
+        InitializeRuntime();
         InitializePreflight();
 
         AppWindow().Resize({1280, 820});
@@ -103,7 +105,8 @@ namespace winrt::AcSrvApp::implementation
 
         std::vector<Windows::Graphics::RectInt32> rects;
         for (FrameworkElement const element :
-             {ActivePresetBar().as<FrameworkElement>(), PreflightButton().as<FrameworkElement>(), LibraryRefresh().as<FrameworkElement>()})
+             {ActivePresetBar().as<FrameworkElement>(), ServerControls().as<FrameworkElement>(), PreflightButton().as<FrameworkElement>(),
+              LibraryRefresh().as<FrameworkElement>()})
         {
             if (element.ActualWidth() <= 0)
             {
@@ -227,6 +230,11 @@ namespace winrt::AcSrvApp::implementation
             if (section->id == ShellSection::RawIniDiff)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::RawIniPage>());
+                return;
+            }
+            if (section->id == ShellSection::LiveMonitor)
+            {
+                ContentFrame().Navigate(xaml_typename<AcSrvApp::LiveMonitorPage>());
                 return;
             }
             if (section->id == ShellSection::Server)

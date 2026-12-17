@@ -1575,4 +1575,168 @@
     <value>The Server Package was written to {0}</value>
     <comment>{0} is the folder or ZIP file path.</comment>
   </data>
+  <data name="Runtime_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Runtime_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Runtime_Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Runtime_StatusStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Runtime_StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Runtime_StatusError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Runtime_StatusBusy" xml:space="preserve">
+    <value>Working…</value>
+    <comment>A Server Instance is being started or stopped.</comment>
+  </data>
+  <data name="Runtime_NoneRunning" xml:space="preserve">
+    <value>No servers running</value>
+  </data>
+  <data name="Runtime_OneRunning" xml:space="preserve">
+    <value>1 server running</value>
+  </data>
+  <data name="Runtime_ManyRunning" xml:space="preserve">
+    <value>{0} servers running</value>
+    <comment>{0} is the number of running Server Instances (2 or more).</comment>
+  </data>
+  <data name="Runtime_NoGameRoot" xml:space="preserve">
+    <value>Choose your Assetto Corsa folder in Settings before starting a server.</value>
+  </data>
+  <data name="Runtime_BlockedTitle" xml:space="preserve">
+    <value>The server can't start</value>
+  </data>
+  <data name="Runtime_BlockedMessage" xml:space="preserve">
+    <value>The Preflight Check found errors. Fix them, then start the server again.</value>
+  </data>
+  <data name="Runtime_WarningsTitle" xml:space="preserve">
+    <value>Start with warnings?</value>
+  </data>
+  <data name="Runtime_WarningsMessage" xml:space="preserve">
+    <value>The Preflight Check found possible problems. You can start the server anyway.</value>
+  </data>
+  <data name="Runtime_StartAnyway" xml:space="preserve">
+    <value>Start anyway</value>
+  </data>
+  <data name="Runtime_StartFailed" xml:space="preserve">
+    <value>The server didn't start. {0}</value>
+    <comment>{0} is the reason reported by the Server Runtime.</comment>
+  </data>
+  <data name="Console_Subtitle" xml:space="preserve">
+    <value>Live output of a server running in its own Runtime Stage. Search it, filter by severity, copy lines or save the log.</value>
+  </data>
+  <data name="Console_InstancePicker" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Console_RunningPreset" xml:space="preserve">
+    <value>{0} (running)</value>
+    <comment>{0} is the Server Preset name.</comment>
+  </data>
+  <data name="Console_StageFolder" xml:space="preserve">
+    <value>Runtime Stage: {0}</value>
+    <comment>{0} is the Runtime Stage folder.</comment>
+  </data>
+  <data name="Console_SearchPlaceholder" xml:space="preserve">
+    <value>Search the log</value>
+  </data>
+  <data name="Console_Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Console_Warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Console_Errors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="Console_AutoScroll" xml:space="preserve">
+    <value>Auto-scroll</value>
+  </data>
+  <data name="Console_AutoScrollTooltip" xml:space="preserve">
+    <value>Keep the newest line in view</value>
+  </data>
+  <data name="Console_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Console_CopyTooltip" xml:space="preserve">
+    <value>Copy the selected lines, or every shown line when none is selected</value>
+  </data>
+  <data name="Console_Save" xml:space="preserve">
+    <value>Save log</value>
+  </data>
+  <data name="Console_SaveTooltip" xml:space="preserve">
+    <value>Save the shown lines to a text file</value>
+  </data>
+  <data name="Console_SaveTitle" xml:space="preserve">
+    <value>Save the server log</value>
+  </data>
+  <data name="Console_SaveFailed" xml:space="preserve">
+    <value>The log couldn't be written to {0}</value>
+    <comment>{0} is the file path.</comment>
+  </data>
+  <data name="Console_Empty" xml:space="preserve">
+    <value>No output yet. Start the server to see its log here.</value>
+  </data>
+  <data name="Console_Footer" xml:space="preserve">
+    <value>{0} of {1} lines shown</value>
+    <comment>{0} is the number of lines matching the filters, {1} the number of buffered lines.</comment>
+  </data>
+  <data name="Console_SeverityInfo" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Console_SeverityWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Console_SeverityError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open window</value>
+  </data>
+  <data name="Tray_StopAll" xml:space="preserve">
+    <value>Stop all servers</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Close_Title" xml:space="preserve">
+    <value>Servers are still running</value>
+  </data>
+  <data name="Close_Message" xml:space="preserve">
+    <value>{0}. Keep them running in the notification area, or stop them and exit?</value>
+    <comment>{0} is “1 server running” or “3 servers running”.</comment>
+  </data>
+  <data name="Close_Remember" xml:space="preserve">
+    <value>Remember my choice</value>
+  </data>
+  <data name="Close_Minimize" xml:space="preserve">
+    <value>Minimize to tray</value>
+  </data>
+  <data name="Close_StopAndExit" xml:space="preserve">
+    <value>Stop servers and exit</value>
+  </data>
+  <data name="Settings_CloseAction" xml:space="preserve">
+    <value>When closing the window while servers run</value>
+  </data>
+  <data name="Settings_CloseActionHint" xml:space="preserve">
+    <value>Servers stop when ac-srv-manager exits. Minimizing to the notification area keeps them running.</value>
+  </data>
+  <data name="Settings_CloseAsk" xml:space="preserve">
+    <value>Ask every time</value>
+  </data>
+  <data name="Settings_CloseMinimize" xml:space="preserve">
+    <value>Minimize to tray</value>
+  </data>
+  <data name="Settings_CloseStop" xml:space="preserve">
+    <value>Stop servers and exit</value>
+  </data>
+  <data name="Console_NoMatches" xml:space="preserve">
+    <value>No lines match the search and severity filters.</value>
+  </data>
 </root>

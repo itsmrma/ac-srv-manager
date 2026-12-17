@@ -3,6 +3,7 @@
 #include <ac_srv/core/preset_store.hpp>
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <string>
@@ -64,6 +65,8 @@ namespace AcSrvApp
         // The working configuration of any preset: the in-memory copy for the active one,
         // the Draft State or Committed Snapshot on disk for the others.
         [[nodiscard]] ac_srv::core::PresetConfig WorkingOf(std::string const& id) const;
+        // The preset's Runtime Stage folder (see PresetStore::runtime_stage_dir).
+        [[nodiscard]] std::filesystem::path RuntimeStageDir(std::string const& id) const;
 
         // Replaces one file of the working copy; the Draft State is written after a short pause.
         void Edit(std::string ac_srv::core::PresetConfig::*file, std::string text);

@@ -332,3 +332,64 @@ TEST_CASE("A Server Package reports a missing server binary and never overwrites
     CHECK(read_file(out / "existing" / "keep.txt") == "mine");
     CHECK(files_below(out.path()) == std::set<std::string>{"existing/keep.txt"}); // no partial output left
 }
+
+TEST_CASE("Restaging a Runtime Stage replaces its files and keeps the results of earlier sessions", "[stage][runtime]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    TempDir presets;
+    const auto stage = presets / "club" / "runtime";
+
+    auto config = preset(kMagioneCfg, kOneAbarth);
+    config.welcome_message = "First event";
+    ac_srv::core::refresh_runtime_stage(ac_srv::core::plan_runtime_stage(config, game_root.path()), stage);
+    CHECK(read_file(stage / "welcome_message.txt").starts_with("First event"));
+
+    // acServer wrote a session result and the host left a stray file in the stage.
+    write_file(stage / "results" / "2026_12_17_20_00_RACE.json", "{\"Type\":\"RACE\"}");
+    write_file(stage / "stray.txt", "left over");
+
+    config.welcome_message = {};
+    config.blacklist = "76561198000000002\n";
+    ac_srv::core::refresh_runtime_stage(ac_srv::core::plan_runtime_stage(config, game_root.path()), stage);
+
+    CHECK(files_below(stage) == std::set<std::string>{
+                                    "blacklist.txt",
+                                    "cfg/entry_list.ini",
+                                    "cfg/server_cfg.ini",
+                                    "content/cars/abarth500/data.acd",
+                                    "content/tracks/magione/data/drs_zones.ini",
+                                    "content/tracks/magione/data/surfaces.ini",
+                                    "content/tracks/magione/models.ini",
+                                    "results/2026_12_17_20_00_RACE.json",
+                                    "system/data/surfaces.ini",
+                                });
+    CHECK(read_file(stage / "blacklist.txt") == "76561198000000002\n");
+    CHECK(read_file(stage / "results" / "2026_12_17_20_00_RACE.json") == "{\"Type\":\"RACE\"}");
+    // Nothing is left beside the stage.
+    std::set<std::string> siblings;
+    for (const auto& entry : fs::directory_iterator(presets / "club"))
+    {
+        siblings.insert(entry.path().filename().string());
+    }
+    CHECK(siblings == std::set<std::string>{"runtime"});
+}
+
+TEST_CASE("A Runtime Stage carries the fixed setups its Entry Slots name from the Game Root server folder", "[stage]")
+{
+    TempDir game_root;
+    make_basic_root(game_root.path());
+    write_file(game_root / "server" / "setups" / "abarth500" / "league.ini", "[FRONT_WING]\nVALUE=3\n");
+    const auto entry_list = kOneAbarth + "FIXED_SETUP=abarth500/league.ini\n"
+                                         "[CAR_1]\nMODEL=abarth500\nSKIN=red\nFIXED_SETUP=abarth500/missing.ini\n"
+                                         "[CAR_2]\nMODEL=abarth500\nSKIN=red\nFIXED_SETUP=../../system/data/surfaces.ini\n";
+
+    const auto plan = ac_srv::core::plan_runtime_stage(preset(kMagioneCfg, entry_list), game_root.path());
+    TempDir out;
+    ac_srv::core::write_stage_folder(plan, out / "stage");
+
+    CHECK(read_file(out / "stage" / "setups" / "abarth500" / "league.ini") == "[FRONT_WING]\nVALUE=3\n");
+    CHECK_FALSE(fs::exists(out / "stage" / "setups" / "abarth500" / "missing.ini"));
+    // A setup name never reaches outside the Game Root's server/setups folder.
+    CHECK(files_below(out / "stage" / "setups") == std::set<std::string>{"abarth500/league.ini"});
+}

@@ -8,12 +8,15 @@
 #include <ac_srv/core/preflight.hpp>
 #include <ac_srv/core/preset_import.hpp>
 #include <ac_srv/core/stage_export.hpp>
+#include <ac_srv/core/config/ini_document.hpp>
+#include <ac_srv/core/runtime/server_runtime.hpp>
 
 #include "zip_reader.hpp"
 
 #include <chrono>
 #include <windows.h>
 #include <iostream>
+#include <thread>
 
 using namespace ac_srv::core::library;
 using namespace library_fixtures;
@@ -129,4 +132,54 @@ TEST_CASE("Real installation: detection and a full Library Refresh", "[.][smoke]
     CHECK(library.cars().size() == inspection.car_count);
     CHECK(library.tracks().size() == inspection.track_count);
     CHECK(incremental.scanned == 0);
+}
+
+TEST_CASE("Real installation: two Server Instances of the Kunos preset run side by side in their Runtime Stages", "[.][smoke]")
+{
+    const auto root = smoke_game_root();
+    if (!root) SKIP("no Assetto Corsa installation found");
+    const auto presets = ac_srv::core::find_content_manager_presets(*root);
+    if (presets.empty()) SKIP("no server presets in server/presets");
+    const auto imported = ac_srv::core::import_content_manager_preset(presets.front().folder);
+
+    // Private servers on unusual ports, never registered to the lobby.
+    auto config_for = [&](const std::string& name, int port, int http) {
+        auto config = imported.config;
+        auto cfg = ac_srv::core::IniDocument::parse(config.server_cfg);
+        cfg.set("SERVER", "NAME", name);
+        cfg.set("SERVER", "REGISTER_TO_LOBBY", "0");
+        cfg.set("SERVER", "UDP_PORT", std::to_string(port));
+        cfg.set("SERVER", "TCP_PORT", std::to_string(port));
+        cfg.set("SERVER", "HTTP_PORT", std::to_string(http));
+        cfg.set("SERVER", "UDP_PLUGIN_LOCAL_PORT", "0");
+        cfg.set("SERVER", "UDP_PLUGIN_ADDRESS", "");
+        config.server_cfg = cfg.render();
+        return config;
+    };
+
+    TempDir tmp;
+    ac_srv::core::ServerRuntime runtime{ac_srv::core::make_process_launcher()};
+    runtime.start({"smoke-a", config_for("ac-srv-manager smoke A", 19611, 18111), *root, tmp / "a" / "runtime"});
+    runtime.start({"smoke-b", config_for("ac-srv-manager smoke B", 19612, 18112), *root, tmp / "b" / "runtime"});
+    std::this_thread::sleep_for(std::chrono::seconds{8});
+
+    for (const auto* id : {"smoke-a", "smoke-b"})
+    {
+        const auto state = runtime.state(id);
+        std::cout << id << ": status " << static_cast<int>(state.status) << " " << state.error << "\n";
+        for (const auto& line : runtime.console(id)->lines_after())
+        {
+            std::cout << "  [" << static_cast<int>(line.severity) << "] " << line.text << "\n";
+        }
+        CHECK(state.status == ac_srv::core::InstanceStatus::Running);
+    }
+    CHECK(runtime.running_count() == 2);
+    CHECK_FALSE(ac_srv::core::is_os_port_in_use(ac_srv::core::PortProtocol::Tcp, 19613));
+    CHECK(ac_srv::core::is_os_port_in_use(ac_srv::core::PortProtocol::Tcp, 19611));
+    CHECK(ac_srv::core::is_os_port_in_use(ac_srv::core::PortProtocol::Tcp, 19612));
+
+    runtime.stop_all();
+    CHECK(runtime.running_count() == 0);
+    CHECK(runtime.state("smoke-a").status == ac_srv::core::InstanceStatus::Stopped);
+    CHECK_FALSE(ac_srv::core::is_os_port_in_use(ac_srv::core::PortProtocol::Tcp, 19611));
 }

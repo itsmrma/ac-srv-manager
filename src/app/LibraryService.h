@@ -11,6 +11,9 @@
 
 namespace AcSrvApp
 {
+    // %LocalAppData%\ac-srv-manager: the application's own data (library cache, settings).
+    std::filesystem::path AppDataFolder();
+
     // App-wide owner of the Mod Library: the saved Game Root, the cached index and
     // background Library Refresh runs. Lives for the whole process; use from the UI thread.
     class LibraryService

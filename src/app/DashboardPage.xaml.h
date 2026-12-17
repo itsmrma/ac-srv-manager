@@ -28,8 +28,13 @@ namespace winrt::AcSrvApp::implementation
         Windows::Foundation::IAsyncAction FinishImport(ac_srv::core::ImportedPreset imported);
         fire_and_forget OnExport(ac_srv::core::ServerPlatform platform, bool zip);
         fire_and_forget ShowError(hstring message);
+        fire_and_forget OnStart();
+        fire_and_forget OnStop();
+        fire_and_forget OnRestart();
+        void UpdateRunning();
 
         std::int64_t m_subscription{};
+        winrt::event_token m_runtimeToken{};
         bool m_updatingList{};
         bool m_rebuildQueued{};
         bool m_exporting{};
