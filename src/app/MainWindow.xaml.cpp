@@ -6,6 +6,7 @@
 
 #include "CspPage.xaml.h"
 #include "DashboardPage.xaml.h"
+#include "EntryListPage.xaml.h"
 #include "PresetSession.h"
 #include "RawIniPage.xaml.h"
 #include "SectionPage.xaml.h"
@@ -214,6 +215,11 @@ namespace winrt::AcSrvApp::implementation
             if (section->id == ShellSection::CspExtensions)
             {
                 ContentFrame().Navigate(xaml_typename<AcSrvApp::CspPage>());
+                return;
+            }
+            if (section->id == ShellSection::EntryList)
+            {
+                ContentFrame().Navigate(xaml_typename<AcSrvApp::EntryListPage>());
                 return;
             }
             if (section->id == ShellSection::RawIniDiff)
