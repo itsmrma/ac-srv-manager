@@ -1211,7 +1211,7 @@
     <value>No download links yet.</value>
   </data>
   <data name="TrackCars_Subtitle" xml:space="preserve">
-    <value>Choose the Track Layout, the cars and the legal tyre compounds of this Server Preset. Selections that are no longer in the Mod Library stay selected and are highlighted.</value>
+    <value>Pick the track and layout, then tick the cars that are allowed on this server. Only the cars ticked here can be assigned to a slot in the Entry List. Selections that are no longer in the Mod Library stay selected and are highlighted.</value>
   </data>
   <data name="TrackCars_TrackHeader" xml:space="preserve">
     <value>Track</value>
@@ -1250,7 +1250,7 @@
     <comment>{0} is the CONFIG_TRACK value.</comment>
   </data>
   <data name="TrackCars_CarsHeader" xml:space="preserve">
-    <value>Cars</value>
+    <value>Cars allowed on the server</value>
   </data>
   <data name="TrackCars_CarSearch" xml:space="preserve">
     <value>Search cars</value>
@@ -1269,11 +1269,11 @@
     <comment>{0} is the number of cars matching the filters, {1} the number of installed cars.</comment>
   </data>
   <data name="TrackCars_SelectedCars" xml:space="preserve">
-    <value>Selected cars ({0})</value>
+    <value>Allowed cars ({0})</value>
     <comment>{0} is the number of cars in CARS.</comment>
   </data>
   <data name="TrackCars_NoSelectedCars" xml:space="preserve">
-    <value>No cars selected yet. Tick cars in the list to allow them on the server.</value>
+    <value>No cars allowed yet. Tick cars in the list; only ticked cars can be placed in the Entry List.</value>
   </data>
   <data name="TrackCars_CarNotInstalled" xml:space="preserve">
     <value>Not in the Mod Library</value>

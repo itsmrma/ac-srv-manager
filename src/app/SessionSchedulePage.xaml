@@ -6,7 +6,7 @@
     xmlns:local="using:AcSrvApp"
     Background="Transparent">
     <!-- Setting cards are built in code from the ac_srv_core tables (SettingsCards.h). -->
-    <ScrollViewer>
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel x:Name="Body" Padding="36,24,36,36" Spacing="4" MaxWidth="1100" HorizontalAlignment="Stretch" />
     </ScrollViewer>
 </Page>

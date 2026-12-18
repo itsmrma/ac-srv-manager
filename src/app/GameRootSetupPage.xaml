@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:AcSrvApp"
     Background="Transparent">
-    <ScrollViewer>
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="760" Padding="48,32" Spacing="16" HorizontalAlignment="Left">
             <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
             <TextBlock

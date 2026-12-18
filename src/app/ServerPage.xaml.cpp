@@ -5,6 +5,7 @@
 #endif
 
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
@@ -110,6 +111,7 @@ namespace winrt::AcSrvApp::implementation
     ServerPage::ServerPage()
     {
         InitializeComponent();
+        ::AcSrvApp::Ui::ChainWheelScroll(BlacklistScroll());
 
         HeaderText().Text(Get(std::wstring_view{L"Nav_Server"}));
         SubtitleText().Text(Get(std::wstring_view{L"Server_Subtitle"}));
