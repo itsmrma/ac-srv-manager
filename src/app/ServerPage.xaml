@@ -20,7 +20,7 @@
         <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Courier New</FontFamily>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="36,24" Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
             <StackPanel Spacing="4">
                 <TextBlock x:Name="HeaderText" Style="{StaticResource TitleTextBlockStyle}" />
@@ -86,7 +86,7 @@
                         TextWrapping="WrapWholeWords" />
                     <TextBox x:Name="BlacklistSearch" />
                     <TextBlock x:Name="BlacklistEmpty" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed" />
-                    <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer x:Name="BlacklistScroll" MaxHeight="280" VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="BlacklistItems" Spacing="2" />
                     </ScrollViewer>
                 </StackPanel>

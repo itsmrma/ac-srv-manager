@@ -123,6 +123,11 @@ namespace winrt::AcSrvApp::implementation
         Automation::AutomationProperties::SetName(ClassFilter(), Get(std::wstring_view{L"TrackCars_AllClasses"}));
         Automation::AutomationProperties::SetName(TagFilter(), Get(std::wstring_view{L"TrackCars_AllTags"}));
 
+        for (auto const& list : {TrackList().as<FrameworkElement>(), CarList().as<FrameworkElement>(), SelectedCarList().as<FrameworkElement>()})
+        {
+            Ui::ChainWheelScroll(list);
+        }
+
         // Rows are built only for realized (visible) containers, so thumbnails load lazily.
         TrackList().ContainerContentChanging([this](ListViewBase const&, ContainerContentChangingEventArgs const& args) {
             if (args.InRecycleQueue()) return;
@@ -352,11 +357,35 @@ namespace winrt::AcSrvApp::implementation
 
     UIElement TrackCarsPage::BuildTrackRow(std::string const& id) const
     {
-        StackPanel row;
+        Grid row;
+        row.ColumnSpacing(12);
         row.Padding(ThicknessHelper::FromLengths(0, 4, 0, 4));
+        for (auto const width : {GridLengthHelper::FromPixels(88), GridLengthHelper::FromValueAndType(1, GridUnitType::Star)})
+        {
+            ColumnDefinition column;
+            column.Width(width);
+            row.ColumnDefinitions().Append(column);
+        }
         auto const* track = FindTrack(id);
         if (!track) return row;
-        row.Children().Append(Strong(Text(track->name)));
+
+        // Preview of the first layout that has one, so tracks are recognisable without selecting them.
+        auto const withPreview = std::ranges::find_if(track->layouts, [](auto const& l) { return !l.preview.empty() || !l.outline.empty(); });
+        if (withPreview != track->layouts.end())
+        {
+            Image preview;
+            preview.Width(88);
+            preview.Height(50);
+            preview.Stretch(Media::Stretch::Uniform);
+            preview.Source(LoadImage(!withPreview->preview.empty() ? withPreview->preview : withPreview->outline, 176));
+            row.Children().Append(preview);
+        }
+
+        StackPanel info;
+        info.VerticalAlignment(VerticalAlignment::Center);
+        Grid::SetColumn(info, 1);
+        row.Children().Append(info);
+        info.Children().Append(Strong(Text(track->name)));
         std::wstring details = to_hstring(track->id).c_str();
         if (track->layouts.size() > 1)
         {
@@ -368,7 +397,7 @@ namespace winrt::AcSrvApp::implementation
             details += L" \u00B7 ";
             details += to_hstring(track->layouts.front().country);
         }
-        row.Children().Append(Secondary(hstring{details}));
+        info.Children().Append(Secondary(hstring{details}));
         return row;
     }
 
@@ -475,7 +504,7 @@ namespace winrt::AcSrvApp::implementation
         Grid row;
         row.ColumnSpacing(12);
         row.Padding(ThicknessHelper::FromLengths(0, 4, 0, 4));
-        for (auto const width : {GridLengthHelper::Auto(), GridLengthHelper::FromPixels(40), GridLengthHelper::FromValueAndType(1, GridUnitType::Star), GridLengthHelper::Auto()})
+        for (auto const width : {GridLengthHelper::Auto(), GridLengthHelper::FromPixels(72), GridLengthHelper::FromValueAndType(1, GridUnitType::Star), GridLengthHelper::Auto()})
         {
             ColumnDefinition column;
             column.Width(width);
@@ -499,9 +528,11 @@ namespace winrt::AcSrvApp::implementation
         row.Children().Append(check);
 
         Image badge;
-        badge.Width(32);
-        badge.Height(32);
-        badge.Source(LoadImage(car->badge, 64));
+        badge.Width(72);
+        badge.Height(40);
+        badge.Stretch(Media::Stretch::Uniform);
+        auto const skin = std::ranges::find_if(car->skins, [](auto const& s) { return !s.preview.empty(); });
+        badge.Source(LoadImage(skin != car->skins.end() ? skin->preview : car->badge, 144));
         Grid::SetColumn(badge, 1);
         row.Children().Append(badge);
 

@@ -11,6 +11,7 @@
 #include "RuntimeUi.h"
 #include "ServerRuntimeService.h"
 #include "Strings.h"
+#include "UiHelpers.h"
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
@@ -107,6 +108,11 @@ namespace winrt::AcSrvApp::implementation
         ToolTipService::SetToolTip(CopyButton(), box_value(Get(std::wstring_view{L"Console_CopyTooltip"})));
         ToolTipService::SetToolTip(SaveButton(), box_value(Get(std::wstring_view{L"Console_SaveTooltip"})));
         ToolTipService::SetToolTip(AutoScrollToggle(), box_value(Get(std::wstring_view{L"Console_AutoScrollTooltip"})));
+
+        for (auto const& list : {DriversList().as<FrameworkElement>(), ChatList().as<FrameworkElement>(), ConsoleList().as<FrameworkElement>()})
+        {
+            ::AcSrvApp::Ui::ChainWheelScroll(list);
+        }
 
         m_items = single_threaded_observable_vector<IInspectable>();
         ConsoleList().ItemsSource(m_items);
@@ -205,6 +211,17 @@ namespace winrt::AcSrvApp::implementation
         {
             m_presetId = PresetSession::Current().ActiveId();
         }
+        // Runtime changes arrive with every log line; only touch the picker when it would differ.
+        std::wstring signature = to_hstring(m_presetId).c_str();
+        for (auto const& preset : presets)
+        {
+            signature += L'\n' + std::wstring{to_hstring(preset.name)} + (ServerRuntimeService::Current().IsRunning(preset.id) ? L"*" : L"");
+        }
+        if (signature == m_pickerSignature && InstancePicker().Items().Size() == presets.size())
+        {
+            return;
+        }
+        m_pickerSignature = std::move(signature);
         m_updatingPicker = true;
         auto items = InstancePicker().Items();
         items.Clear();
@@ -542,13 +559,31 @@ namespace winrt::AcSrvApp::implementation
         HealthText().Text(Get(std::wstring_view{health}));
         DriversLabel().Text(Format(L"Live_Drivers_Count", to_hstring(static_cast<int>(live->drivers.size()))));
 
-        auto const key = m_presetId + "#" + std::to_string(live->version);
-        if (key == m_liveRenderedFor)
+        // The telemetry version moves on every UDP event; only rebuild a list when what it
+        // shows has changed, so the rows (and their scroll position) do not flicker.
+        if (m_liveRenderedFor != m_presetId)
         {
-            return;
+            m_liveRenderedFor = m_presetId;
+            m_driversSignature.clear();
+            m_chatSignature.clear();
         }
-        m_liveRenderedFor = key;
 
+        std::wstring driversSignature = L"d";
+        for (auto const& d : live->drivers)
+        {
+            driversSignature += std::to_wstring(d.car_id) + L'|' + std::wstring{to_hstring(d.name)} + L'|' + std::wstring{to_hstring(d.car_model)} + L'|' +
+                                std::to_wstring(d.laps) + L'|' + std::to_wstring(d.best_lap_ms.value_or(0)) + L'|' +
+                                std::to_wstring(d.last_lap_ms.value_or(0)) + L';';
+        }
+        std::wstring chatSignature = L"c";
+        for (auto const& line : live->chat)
+        {
+            chatSignature += std::to_wstring(line.car_id.value_or(-1)) + L'|' + std::wstring{to_hstring(line.author)} + L'|' + std::wstring{to_hstring(line.text)} + L';';
+        }
+
+        if (driversSignature != m_driversSignature)
+        {
+        m_driversSignature = std::move(driversSignature);
         auto drivers = DriversList().Items();
         drivers.Clear();
         if (live->drivers.empty())
@@ -598,7 +633,13 @@ namespace winrt::AcSrvApp::implementation
             row.Children().Append(ban);
             drivers.Append(row);
         }
+        }
 
+        if (chatSignature == m_chatSignature)
+        {
+            return;
+        }
+        m_chatSignature = std::move(chatSignature);
         auto chat = ChatList().Items();
         chat.Clear();
         if (live->chat.empty())

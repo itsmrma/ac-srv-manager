@@ -23,10 +23,14 @@
 #include "WeatherGripPage.xaml.h"
 
 #include <winrt/Microsoft.UI.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
+#include <winrt/Windows.System.h>
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
 using namespace Microsoft::UI::Xaml::Controls;
+using Windows::Foundation::IInspectable;
 namespace Backdrops = Microsoft::UI::Composition::SystemBackdrops;
 
 namespace
@@ -51,6 +55,56 @@ namespace
         }
         return L"\uE7C3";
     }
+
+    bool IsWithin(DependencyObject node, DependencyObject const& ancestor)
+    {
+        while (node)
+        {
+            if (node == ancestor) return true;
+            node = Media::VisualTreeHelper::GetParent(node);
+        }
+        return false;
+    }
+
+    // The focused text field inside the workspace, or null. For a NumberBox this is the
+    // NumberBox itself, so its spin buttons count as part of the field.
+    DependencyObject FocusedTextField(XamlRoot const& root, Frame const& workspace)
+    {
+        auto const focused = Input::FocusManager::GetFocusedElement(root).try_as<DependencyObject>();
+        if (!focused || !focused.try_as<TextBox>() || !IsWithin(focused, workspace)) return nullptr;
+        for (auto node = focused; node; node = Media::VisualTreeHelper::GetParent(node))
+        {
+            if (node.try_as<NumberBox>()) return node;
+        }
+        return focused;
+    }
+
+    // A text field keeps keyboard focus until the user picks another control, so clicking
+    // empty space or pressing Esc releases it (a NumberBox commits its value on the way out).
+    void InstallFocusRelease(FrameworkElement const& root, Frame const& workspace)
+    {
+        auto release = [workspace] {
+            workspace.IsTabStop(true);
+            workspace.UseSystemFocusVisuals(false);
+            workspace.Focus(FocusState::Programmatic);
+        };
+        root.AddHandler(UIElement::PointerPressedEvent(),
+                        box_value(Input::PointerEventHandler{[root, workspace, release](IInspectable const&, Input::PointerRoutedEventArgs const& args) {
+                            auto const field = FocusedTextField(root.XamlRoot(), workspace);
+                            auto const source = args.OriginalSource().try_as<DependencyObject>();
+                            if (field && !(source && IsWithin(source, field))) release();
+                        }}),
+                        true);
+        root.AddHandler(UIElement::KeyDownEvent(),
+                        box_value(Input::KeyEventHandler{[root, workspace, release](IInspectable const&, Input::KeyRoutedEventArgs const& args) {
+                            if (args.Key() == Windows::System::VirtualKey::Escape && FocusedTextField(root.XamlRoot(), workspace))
+                            {
+                                release();
+                                args.Handled(true);
+                            }
+                        }}),
+                        false);
+    }
 }
 
 namespace winrt::AcSrvApp::implementation
@@ -66,6 +120,7 @@ namespace winrt::AcSrvApp::implementation
         InitializeLibrary();
         InitializeRuntime();
         InitializePreflight();
+        InstallFocusRelease(RootGrid(), ContentFrame());
 
         AppWindow().Resize({1280, 820});
     }

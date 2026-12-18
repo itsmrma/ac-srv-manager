@@ -56,15 +56,33 @@ namespace AcSrvApp::SettingsCards
 
     StackPanel AddGroup(Panel const& parent, hstring const& title)
     {
+        // Groups are collapsible so a long page reads as a few sections; the first one starts open.
+        bool first = true;
+        for (auto const& child : parent.Children())
+        {
+            if (child.try_as<Expander>())
+            {
+                first = false;
+                break;
+            }
+        }
+
         TextBlock heading;
         heading.Text(title);
         heading.Style(ThemeStyle(L"BodyStrongTextBlockStyle"));
-        heading.Margin(ThicknessHelper::FromLengths(0, 16, 0, 4));
-        parent.Children().Append(heading);
 
         StackPanel cards;
         cards.Spacing(4);
-        parent.Children().Append(cards);
+
+        Expander group;
+        group.Header(heading);
+        group.Content(cards);
+        group.IsExpanded(first);
+        group.HorizontalAlignment(HorizontalAlignment::Stretch);
+        group.HorizontalContentAlignment(HorizontalAlignment::Stretch);
+        group.Margin(ThicknessHelper::FromLengths(0, 8, 0, 0));
+        Automation::AutomationProperties::SetName(group, title);
+        parent.Children().Append(group);
         return cards;
     }
 

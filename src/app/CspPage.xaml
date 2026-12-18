@@ -22,7 +22,7 @@
         <Pivot x:Name="Tabs" Grid.Row="1" MaxWidth="1124" HorizontalAlignment="Stretch">
             <!-- Minimum CSP version, extended physics and structured csp_extra_options.ini rules. -->
             <PivotItem x:Name="RulesTab">
-                <ScrollViewer>
+                <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="RulesBody" Padding="0,0,12,24" Spacing="4" />
                 </ScrollViewer>
             </PivotItem>
@@ -56,7 +56,7 @@
 
             <!-- Mod Download Links for the preset's Track and Cars (cm_content/content.json). -->
             <PivotItem x:Name="LinksTab">
-                <ScrollViewer>
+                <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="LinksBody" Padding="0,0,12,24" Spacing="4" />
                 </ScrollViewer>
             </PivotItem>

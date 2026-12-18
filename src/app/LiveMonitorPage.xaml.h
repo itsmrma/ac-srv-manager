@@ -48,6 +48,9 @@ namespace winrt::AcSrvApp::implementation
         winrt::event_token m_runtimeToken{};
         std::int64_t m_presetSubscription{};
         std::string m_liveRenderedFor;
+        std::wstring m_driversSignature;
+        std::wstring m_pickerSignature;
+        std::wstring m_chatSignature;
         bool m_updatingPicker{};
     };
 }
